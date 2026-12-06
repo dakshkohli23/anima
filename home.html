@@ -209,13 +209,14 @@ async function boot() {
 async function load() {
   $("content").innerHTML = skeleton();
   try {
-    const q = F.query(F.collection(db, "content"), F.where("published", "==", true), F.orderBy("createdAt", "desc"), F.limit(300));
+    const q = F.query(F.collection(db, "content"), F.where("published", "==", true), F.limit(300));
     const snap = await F.getDocs(q);
-    all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    all = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   } catch (e) {
+    console.error("[home] library load failed:", e.code, e.message);
     const denied = e.code === "permission-denied";
     $("hero").innerHTML = "";
-    $("content").innerHTML = `<p class="err" role="alert">${denied ? "You don't have access to the library yet. Ask the administrator." : "Couldn't load the library. Try again in a moment."}</p>`;
+    $("content").innerHTML = `<p class="err" role="alert">${denied ? "You don't have access to the library yet. Ask the administrator." : "Couldn't load the library. Try again in a moment."}<br><small>Error: ${e.code || "unknown"}</small></p>`;
     return;
   }
   render();
