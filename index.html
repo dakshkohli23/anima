@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in · Anima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#000; --violet:#7E3BED; --violet-deep:#6527d1; --violet-50:#F6F1FE;
+    --white:#fff; --lime:#C6FF34; --mute:#6b6676; --line:#e7e4ec; --danger:#b42318; --danger-bg:#fef3f2;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{font-family:Nunito,system-ui,sans-serif;color:var(--black);background:var(--white);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .page{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+  .left{display:flex;flex-direction:column;padding:28px clamp(20px,5vw,64px)}
+  .brand{color:inherit;text-decoration:none;font-family:Bungee,sans-serif;font-size:24px;letter-spacing:.02em;display:inline-flex;align-items:center;gap:8px;line-height:1}
+  .brand i{width:.7em;height:.7em;background:var(--lime);border-radius:2px;box-shadow:0 0 0 2px #000;display:inline-block}
+  main{flex:1;width:100%;max-width:400px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;padding:40px 0}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:44px;line-height:1.05;letter-spacing:-.01em;margin-top:8px}
+  form{margin-top:28px;display:grid;gap:20px}
+  label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+  .row{display:flex;justify-content:space-between;align-items:baseline}
+  .row a{font-size:12px;font-weight:800;color:var(--violet);text-decoration:none}
+  .row a:hover{text-decoration:underline}
+  .field{position:relative}
+  input[type=email],input[type=password],input[type=text]{width:100%;min-height:46px;border:1px solid rgba(0,0,0,.25);border-radius:6px;padding:0 14px;font:600 15px Nunito,sans-serif;color:#000;background:#fff;transition:border-color .15s,box-shadow .15s}
+  input:hover{border-color:rgba(0,0,0,.5)}
+  input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(126,59,237,.25)}
+  input[aria-invalid=true]{border-color:var(--danger)}
+  .field input{padding-right:48px}
+  .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:6px;background:none;cursor:pointer;display:grid;place-items:center;color:#46424f}
+  .eye:hover{background:#f7f6f9}
+  .err{font-size:12px;font-weight:800;color:var(--danger);margin-top:5px}
+  .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer;margin:0}
+  .check input{width:16px;height:16px;accent-color:var(--violet)}
+  .btn{min-height:48px;border:0;border-radius:6px;background:var(--violet);color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s}
+  .btn:hover{background:var(--violet-deep)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;display:none}
+  .loading .spin{display:inline-block}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .alert{border:1px solid rgba(180,35,24,.3);background:var(--danger-bg);color:var(--danger);border-radius:6px;padding:10px 14px;font-size:14px;font-weight:700}
+  .alert.ok{border-color:rgba(47,107,0,.3);background:#f1fbe0;color:#2f6b00}
+  .note{margin-top:28px;font-size:14px;color:#46424f}
+  footer{font-size:12px;color:var(--mute)}
+  :focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:3px}
+  .right{background:var(--violet-50);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(32px,4vw,56px)}
+  .big{font-family:Bungee,sans-serif;font-size:clamp(52px,7.4vw,116px);line-height:.95;color:var(--violet)}
+  .big span{display:inline-block;margin-top:14px;padding:2px 10px 6px;background:var(--lime);color:#000;line-height:1}
+  .tag{margin-top:24px;max-width:360px;font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600}
+  @media(max-width:900px){
+    .page{grid-template-columns:1fr}
+    .right{display:none}
+    h1{font-size:38px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="left">
+    <a class="brand" href="index.html" aria-label="Anima"><i></i>ANIMA</a>
+    <main id="main">
+      <p class="eyebrow">Members</p>
+      <h1>Sign in</h1>
+
+      <form id="form" novalidate>
+        <div id="alert" role="alert" hidden></div>
+
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required>
+          <p class="err" id="email-err" hidden></p>
+        </div>
+
+        <div>
+          <div class="row"><label for="password">Password</label><a href="#" id="forgot">Forgot password?</a></div>
+          <div class="field">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="eye" type="button" id="eye" aria-label="Show password" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="err" id="pw-err" hidden></p>
+        </div>
+
+        <label class="check"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
+
+        <button class="btn" id="submit" type="submit"><span class="spin" aria-hidden="true"></span><span id="label">Sign in</span></button>
+      </form>
+
+      <p class="note">There's no sign-up. Your account is created by the administrator.</p>
+    </main>
+    <footer>Private library · members only</footer>
+  </div>
+
+  <aside class="right" aria-hidden="true">
+    <p class="big">MEMBERS<br><span>ONLY.</span></p>
+    <p class="tag">A small, curated library of anime, series and films.</p>
+  </aside>
+</div>
+
+<script type="module">
+/* ============ 1. PASTE YOUR FIREBASE WEB CONFIG (Project settings → General → Your apps) ============ */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID",
+};
+/* ============ 2. Where to go after a successful login ============ */
+const REDIRECT_AFTER_LOGIN = "home.html";
+/* ================================================================================================ */
+
+const $ = (id) => document.getElementById(id);
+const form = $("form"), alertBox = $("alert"), btn = $("submit");
+
+const MESSAGES = {
+  "auth/invalid-credential": "Email or password is incorrect.",
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/user-disabled": "This account has been disabled. Contact the administrator.",
+  "auth/too-many-requests": "Too many attempts. Wait a few minutes or reset your password.",
+  "auth/network-request-failed": "Network problem. Check your connection and try again.",
+};
+
+function show(msg, ok = false) { alertBox.textContent = msg; alertBox.className = "alert" + (ok ? " ok" : ""); alertBox.hidden = false; }
+function fieldErr(id, input, msg) { const e = $(id); e.textContent = msg || ""; e.hidden = !msg; $(input).setAttribute("aria-invalid", msg ? "true" : "false"); }
+function busy(on) { btn.disabled = on; btn.classList.toggle("loading", on); $("label").textContent = on ? "Signing in…" : "Sign in"; }
+
+$("eye").addEventListener("click", () => {
+  const p = $("password"), show = p.type === "password";
+  p.type = show ? "text" : "password";
+  $("eye").setAttribute("aria-pressed", String(show));
+  $("eye").setAttribute("aria-label", show ? "Hide password" : "Show password");
+});
+
+let fb;
+async function load() {
+  if (fb) return fb;
+  const V = "12.0.0";
+  const [app, auth] = await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+  ]);
+  const a = auth.getAuth(app.initializeApp(firebaseConfig));
+  fb = { auth, a };
+  return fb;
+}
+
+// Already signed in? Skip the form.
+load().then(({ auth, a }) => auth.onAuthStateChanged(a, (u) => u && location.replace(REDIRECT_AFTER_LOGIN))).catch(() => {});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  alertBox.hidden = true;
+  const email = $("email").value.trim(), password = $("password").value;
+  fieldErr("email-err", "email", /^\S+@\S+\.\S+$/.test(email) ? "" : "Enter a valid email address.");
+  fieldErr("pw-err", "password", password ? "" : "Enter your password.");
+  if (!/^\S+@\S+\.\S+$/.test(email) || !password) return;
+
+  busy(true);
+  try {
+    const { auth, a } = await load();
+    await auth.setPersistence(a, $("remember").checked ? auth.browserLocalPersistence : auth.browserSessionPersistence);
+    await auth.signInWithEmailAndPassword(a, email, password);
+    location.replace(REDIRECT_AFTER_LOGIN);
+  } catch (err) {
+    show(MESSAGES[err.code] || (err.code ? "Couldn't sign in. Try again." : "Couldn't load sign-in. Check your connection."));
+    busy(false);
+  }
+});
+
+$("forgot").addEventListener("click", async (e) => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) { fieldErr("email-err", "email", "Enter your email above first."); $("email").focus(); return; }
+  fieldErr("email-err", "email", "");
+  try {
+    const { auth, a } = await load();
+    await auth.sendPasswordResetEmail(a, email);
+  } catch (err) {
+    if (err.code === "auth/too-many-requests" || err.code === "auth/network-request-failed") return show(MESSAGES[err.code]);
+  }
+  show("If that email belongs to a member, a reset link is on its way.", true); // same message either way
+});
+</script>
+</body>
+</html>

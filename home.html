@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Home · Anima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--black:#000;--violet:#7E3BED;--violet-deep:#6527d1;--violet-50:#F6F1FE;--white:#fff;--lime:#C6FF34;--mute:#6b6676;--soft:#46424f;--line:#e7e4ec;--surface:#f7f6f9;--max:1360px}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Nunito,system-ui,sans-serif;color:#000;background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:3px}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .serif{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+
+  /* gate: hide page until auth is confirmed */
+  body.gated #app{display:none}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:100}
+  body:not(.gated) #boot{display:none}
+  .spin{width:28px;height:28px;border:3px solid var(--violet-50);border-top-color:var(--violet);border-radius:50%;animation:s .7s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+
+  /* header */
+  header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #000}
+  .bar{height:56px;display:flex;align-items:center;gap:20px}
+  .brand{font-family:Bungee,sans-serif;font-size:21px;display:inline-flex;align-items:center;gap:8px;line-height:1;letter-spacing:.02em}
+  .brand i{width:.7em;height:.7em;background:var(--lime);border-radius:2px;box-shadow:0 0 0 2px #000}
+  nav.main{display:flex;align-self:stretch}
+  nav.main button{border:0;background:none;padding:0 14px;font-weight:800;font-size:14px;position:relative;color:#000}
+  nav.main button:hover{color:var(--violet)}
+  nav.main button[aria-current=true]{color:var(--violet)}
+  nav.main button[aria-current=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;background:var(--violet)}
+  .sp{flex:1}
+  .search{position:relative;width:260px}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute)}
+  .search input{width:100%;min-height:40px;border:1px solid rgba(0,0,0,.25);border-radius:6px;padding:0 12px 0 36px;font:600 14px Nunito,sans-serif}
+  .search input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(126,59,237,.25)}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px #000;display:grid;place-items:center;font:400 14px Bungee,sans-serif;border:0;color:#000}
+  .menu{position:relative}
+  .pop{position:absolute;right:0;top:calc(100% + 8px);width:250px;background:#fff;border:1px solid #000;border-radius:10px;box-shadow:0 8px 0 rgba(0,0,0,.06);padding:6px 0;display:none}
+  .pop.open{display:block}
+  .pop .who{padding:8px 16px 10px;border-bottom:1px solid var(--line);font-size:13px}
+  .pop .who b{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis}
+  .pop .who span{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;display:block}
+  .pop button{width:100%;min-height:44px;border:0;background:none;text-align:left;padding:0 16px;font-weight:700;font-size:14px}
+  .pop button:hover{background:var(--surface)}
+
+  /* hero */
+  .hero{border-bottom:1px solid #000}
+  .hero .grid{display:grid;grid-template-columns:5fr 7fr;align-items:stretch}
+  .hero .copy{padding:56px 48px 56px 0;display:flex;flex-direction:column;justify-content:center}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .tag{display:inline-block;background:var(--violet-50);color:var(--violet-deep);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+  .tag.lime{background:var(--lime);color:#000}
+  .hero h1{font-size:clamp(34px,4.6vw,58px);line-height:1.02;margin-top:12px}
+  .meta{margin-top:10px;font-size:14px;font-weight:800;color:var(--soft)}
+  .hero p.syn{margin-top:14px;font-size:17px;color:var(--soft);max-width:54ch;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .cta{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{min-height:46px;padding:0 22px;border-radius:6px;border:1px solid transparent;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+  .btn.p{background:var(--violet);color:#fff}.btn.p:hover{background:var(--violet-deep)}
+  .btn.s{background:#fff;border-color:#000}.btn.s:hover{background:var(--surface)}
+  .hero .art{position:relative;min-height:380px;background:var(--violet-50)}
+  .hero .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .art::before{content:"";position:absolute;inset:0 auto 0 0;width:90px;background:linear-gradient(to right,#fff,transparent);z-index:1}
+  .dots{display:flex;gap:6px;margin-top:26px}
+  .dots button{width:36px;height:44px;border:0;background:none;display:grid;align-items:center}
+  .dots button span{display:block;height:6px;border-radius:3px;background:rgba(0,0,0,.2)}
+  .dots button[aria-selected=true] span{background:var(--violet)}
+
+  /* rails */
+  section.rail{padding:36px 0 8px}
+  .rh{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #000;padding-bottom:10px;margin-bottom:18px}
+  .rh h2{font-size:clamp(22px,2.4vw,28px)}
+  .rh span{font-size:13px;font-weight:700;color:var(--mute)}
+  .row{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;scrollbar-width:none}
+  .row::-webkit-scrollbar{display:none}
+  .grid-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 20px}
+  .card{display:block;width:176px;flex:none;scroll-snap-align:start}
+  .grid-all .card{width:auto}
+  .poster{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--violet-50);transition:transform .2s,box-shadow .2s}
+  .card:hover .poster,.card:focus-visible .poster{transform:translateY(-2px);box-shadow:0 6px 0 var(--violet)}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .poster .fb{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+  .fb b{font:400 38px/1 Bungee,sans-serif;color:rgba(126,59,237,.85)}
+  .fb span{font:600 14px/1.2 Fraunces,Georgia,serif}
+  .card h3{margin-top:10px;font-size:15px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card:hover h3{color:var(--violet)}
+  .card p{font-size:12px;font-weight:700;color:var(--mute);margin-top:2px}
+
+  .empty{margin:56px 0;border:1px dashed rgba(0,0,0,.3);border-radius:10px;padding:56px 24px;text-align:center}
+  .empty h2{font-size:28px}
+  .empty p{max-width:520px;margin:10px auto 0;color:var(--soft)}
+  .empty code{background:var(--surface);padding:1px 6px;border-radius:4px;font-size:13px}
+  .err{margin:24px 0;padding:12px 16px;border:1px solid rgba(180,35,24,.3);background:#fef3f2;color:#b42318;border-radius:6px;font-weight:700}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:24px 0;font-size:12px;color:var(--mute)}
+
+  @media(max-width:900px){
+    nav.main{display:none}
+    .search{width:auto;flex:1;max-width:none}
+    .hero .grid{grid-template-columns:1fr;padding-top:16px}
+    .hero .art{order:-1;min-height:0;aspect-ratio:16/9;border-radius:6px;overflow:hidden}
+    .hero .art::before{display:none}
+    .hero .copy{padding:22px 0 32px}
+    .card{width:132px}
+    .row{gap:14px}
+  }
+  @media(max-width:900px){.mnav{display:flex!important}}
+  .mnav{display:none;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none;border-top:1px solid var(--line)}
+  .mnav button{flex:none;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:13px}
+  .mnav button[aria-current=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body class="gated">
+<div id="boot" role="status" aria-label="Loading"><div class="spin"></div></div>
+
+<div id="app">
+  <header>
+    <div class="wrap">
+      <div class="bar">
+        <a class="brand" href="home.html" aria-label="Anima home"><i></i>ANIMA</a>
+        <nav class="main" aria-label="Primary" id="nav"></nav>
+        <div class="sp"></div>
+        <div class="search" role="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label for="q" style="position:absolute;left:-9999px">Search the library</label>
+          <input id="q" type="search" placeholder="Search titles, genres" autocomplete="off" maxlength="80">
+        </div>
+        <div class="menu">
+          <button class="avatar" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">?</button>
+          <div class="pop" id="pop" role="menu">
+            <div class="who"><b id="who-name"></b><span id="who-mail"></span></div>
+            <button role="menuitem" id="signout">Sign out</button>
+          </div>
+        </div>
+      </div>
+      <nav class="mnav" id="mnav" aria-label="Primary mobile"></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="hero"></div>
+    <div class="wrap" id="content"></div>
+  </main>
+
+  <footer><div class="wrap">Private library · members only</div></footer>
+</div>
+
+<script type="module">
+/* ====== Same Firebase web config as the login page ====== */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID",
+};
+const LOGIN_PAGE = "index.html";
+const WATCH_PAGE = "watch.html";   // next page: watch.html?id=<contentId>
+/* ======================================================== */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
+const TYPE = { anime: "Anime", series: "Series", movie: "Movie" };
+
+let all = [];          // published content
+let tab = "home";      // home | anime | series | movie
+let query = "";
+let heroIdx = 0;
+
+/* ---------- Firebase ---------- */
+const V = "12.0.0";
+let A, F, auth, db;
+async function boot() {
+  try {
+    const [app, a, f] = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
+    ]);
+    A = a; F = f;
+    const fbApp = app.initializeApp(firebaseConfig);
+    auth = A.getAuth(fbApp); db = F.getFirestore(fbApp);
+  } catch {
+    document.body.classList.remove("gated");
+    $("content").innerHTML = `<p class="err" role="alert">Couldn't load. Check your connection and refresh.</p>`;
+    return;
+  }
+  A.onAuthStateChanged(auth, async (user) => {
+    if (!user) return location.replace(LOGIN_PAGE);   // not signed in → login
+    document.body.classList.remove("gated");
+    const name = user.displayName || user.email.split("@")[0];
+    $("avatar").textContent = name.trim().charAt(0).toUpperCase();
+    $("who-name").textContent = name;
+    $("who-mail").textContent = user.email;
+    await load();
+  });
+}
+
+async function load() {
+  $("content").innerHTML = skeleton();
+  try {
+    const q = F.query(F.collection(db, "content"), F.where("published", "==", true), F.orderBy("createdAt", "desc"), F.limit(300));
+    const snap = await F.getDocs(q);
+    all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch (e) {
+    const denied = e.code === "permission-denied";
+    $("hero").innerHTML = "";
+    $("content").innerHTML = `<p class="err" role="alert">${denied ? "You don't have access to the library yet. Ask the administrator." : "Couldn't load the library. Try again in a moment."}</p>`;
+    return;
+  }
+  render();
+}
+
+/* ---------- Rendering ---------- */
+function skeleton() {
+  return `<div style="padding:40px 0" aria-busy="true"><div style="display:flex;gap:20px;overflow:hidden">${Array.from({ length: 8 }, () => `<div style="width:176px;flex:none"><div style="aspect-ratio:2/3;background:#f7f6f9;border-radius:6px"></div><div style="height:14px;width:70%;background:#f7f6f9;margin-top:12px;border-radius:4px"></div></div>`).join("")}</div></div>`;
+}
+
+function card(c) {
+  const poster = safeUrl(c.poster);
+  const sub = [TYPE[c.type] || "", c.year || ""].filter(Boolean).join(" · ");
+  return `<a class="card" href="${WATCH_PAGE}?id=${encodeURIComponent(c.id)}">
+    <div class="poster">${poster ? `<img src="${esc(poster)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      <div class="fb" aria-hidden="true" ${poster ? 'style="z-index:-1"' : ""}><b>${esc((c.title || "?").trim().charAt(0).toUpperCase())}</b><span>${esc(c.title)}</span></div></div>
+    <h3>${esc(c.title)}</h3><p>${esc(sub)}</p></a>`;
+}
+
+function rail(title, items, id) {
+  if (!items.length) return "";
+  return `<section class="rail" aria-labelledby="${id}"><div class="rh"><h2 class="serif" id="${id}">${esc(title)}</h2><span>${items.length} title${items.length === 1 ? "" : "s"}</span></div><div class="row">${items.map(card).join("")}</div></section>`;
+}
+
+function hero(items) {
+  if (!items.length) return "";
+  const c = items[heroIdx % items.length];
+  const art = safeUrl(c.backdrop) || safeUrl(c.poster);
+  const meta = [TYPE[c.type], c.year, Array.isArray(c.genres) ? c.genres.slice(0, 3).join(" / ") : ""].filter(Boolean).join("  ·  ");
+  return `<section class="hero" aria-label="Featured"><div class="wrap"><div class="grid">
+    <div class="copy">
+      <div class="badges"><span class="tag lime">${esc(c.featuredBadge || "Featured")}</span>${typeof c.rating === "number" ? `<span class="tag">★ ${c.rating.toFixed(1)}</span>` : ""}</div>
+      <h1 class="serif">${esc(c.title)}</h1>
+      <p class="meta">${esc(meta)}</p>
+      ${c.synopsis ? `<p class="syn">${esc(c.synopsis)}</p>` : ""}
+      <div class="cta"><a class="btn p" href="${WATCH_PAGE}?id=${encodeURIComponent(c.id)}">▶ Watch now</a></div>
+      ${items.length > 1 ? `<div class="dots" role="tablist" aria-label="Featured titles">${items.map((x, i) => `<button role="tab" aria-selected="${i === heroIdx % items.length}" aria-label="Show ${esc(x.title)}" data-i="${i}"><span></span></button>`).join("")}</div>` : ""}
+    </div>
+    <div class="art">${art ? `<img src="${esc(art)}" alt="" onerror="this.remove()">` : ""}</div>
+  </div></div></section>`;
+}
+
+function render() {
+  const q = query.trim().toLowerCase();
+  const matches = (c) => !q || [c.title, ...(c.alternativeTitles || []), ...(c.genres || []), c.studio].filter(Boolean).join(" ").toLowerCase().includes(q);
+  let list = all.filter(matches);
+  if (tab !== "home") list = list.filter((c) => c.type === tab);
+
+  // nav
+  const tabs = [["home", "Home"], ["anime", "Anime"], ["series", "Series"], ["movie", "Movies"]];
+  const btns = tabs.map(([k, l]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="true"' : ""}>${l}</button>`).join("");
+  $("nav").innerHTML = btns; $("mnav").innerHTML = btns;
+
+  if (all.length === 0) {
+    $("hero").innerHTML = "";
+    $("content").innerHTML = `<div class="empty"><p class="eyebrow">Library</p><h2 class="serif">Nothing here yet.</h2><p>Titles you add will appear here. Add documents to the Firestore collection <code>content</code> with <code>published: true</code>.</p></div>`;
+    return;
+  }
+  if (list.length === 0) {
+    $("hero").innerHTML = "";
+    $("content").innerHTML = `<div class="empty"><h2 class="serif">No results${q ? ` for “${esc(query.trim())}”` : ""}.</h2><p>Try another search or switch category.</p></div>`;
+    return;
+  }
+
+  if (tab === "home" && !q) {
+    const feat = all.filter((c) => c.featured);
+    $("hero").innerHTML = hero(feat.length ? feat.slice(0, 5) : []);
+    $("content").innerHTML =
+      rail("Recently added", all.slice(0, 14), "r-new") +
+      rail("Anime", all.filter((c) => c.type === "anime").slice(0, 14), "r-anime") +
+      rail("Series", all.filter((c) => c.type === "series").slice(0, 14), "r-series") +
+      rail("Movies", all.filter((c) => c.type === "movie").slice(0, 14), "r-movie");
+  } else {
+    $("hero").innerHTML = "";
+    const title = q ? `Results for “${esc(query.trim())}”` : { anime: "Anime", series: "Series", movie: "Movies" }[tab];
+    const sorted = [...list].sort((a, b) => String(a.title).localeCompare(String(b.title)));
+    $("content").innerHTML = `<section class="rail"><div class="rh"><h2 class="serif">${title}</h2><span>${list.length} title${list.length === 1 ? "" : "s"}</span></div><div class="grid-all">${sorted.map(card).join("")}</div></section>`;
+  }
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tab]");
+  if (t) { tab = t.dataset.tab; query = ""; $("q").value = ""; render(); return; }
+  const d = e.target.closest("[data-i]");
+  if (d) { heroIdx = Number(d.dataset.i); render(); return; }
+  if (e.target.closest("#avatar")) { const o = $("pop").classList.toggle("open"); $("avatar").setAttribute("aria-expanded", String(o)); return; }
+  if (!e.target.closest("#pop")) { $("pop").classList.remove("open"); $("avatar").setAttribute("aria-expanded", "false"); }
+});
+document.addEventListener("keydown", (e) => e.key === "Escape" && $("pop").classList.remove("open"));
+let timer; $("q").addEventListener("input", (e) => { clearTimeout(timer); timer = setTimeout(() => { query = e.target.value; render(); }, 200); });
+$("signout").addEventListener("click", async () => { try { await A.signOut(auth); } finally { location.replace(LOGIN_PAGE); } });
+
+boot();
+</script>
+</body>
+</html>
