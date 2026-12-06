@@ -112,6 +112,8 @@ const firebaseConfig = {
   apiKey: "AIzaSyCwlFY76Ze5IAz1UCUhlEOLdB_IA5aZA7E",
   authDomain: "anima-dd505.firebaseapp.com",
   projectId: "anima-dd505",
+  storageBucket: "anima-dd505.firebasestorage.app",
+  messagingSenderId: "304073723866",
   appId: "1:304073723866:web:1b4d9115c7612422247ae3",
 };
 /* ============ 2. Where to go after a successful login ============ */
@@ -143,7 +145,7 @@ $("eye").addEventListener("click", () => {
 let fb;
 async function load() {
   if (fb) return fb;
-  const V = "12.0.0";
+  const V = "13.4.0";
   const [app, auth] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
@@ -154,7 +156,11 @@ async function load() {
 }
 
 // Already signed in? Skip the form.
-load().then(({ auth, a }) => auth.onAuthStateChanged(a, (u) => u && location.replace(REDIRECT_AFTER_LOGIN))).catch(() => {});
+// No automatic redirect here (that caused a redirect loop). If already signed in, offer a link instead.
+load().then(({ auth, a }) => auth.onAuthStateChanged(a, (u) => {
+  console.log("[login] auth state:", u ? "signed in as " + u.email : "signed out");
+  if (u) show("You're already signed in as " + u.email + ". ", true), alertBox.insertAdjacentHTML("beforeend", '<a href="' + REDIRECT_AFTER_LOGIN + '" style="font-weight:800;text-decoration:underline">Continue to home →</a>');
+})).catch((e) => console.error("[login] firebase failed to load", e));
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
