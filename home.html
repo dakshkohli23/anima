@@ -158,6 +158,8 @@ const firebaseConfig = {
   apiKey: "AIzaSyCwlFY76Ze5IAz1UCUhlEOLdB_IA5aZA7E",
   authDomain: "anima-dd505.firebaseapp.com",
   projectId: "anima-dd505",
+  storageBucket: "anima-dd505.firebasestorage.app",
+  messagingSenderId: "304073723866",
   appId: "1:304073723866:web:1b4d9115c7612422247ae3",
 };
 const LOGIN_PAGE = "index.html";
@@ -175,7 +177,7 @@ let query = "";
 let heroIdx = 0;
 
 /* ---------- Firebase ---------- */
-const V = "12.0.0";
+const V = "13.4.0";
 let A, F, auth, db;
 async function boot() {
   try {
@@ -193,6 +195,7 @@ async function boot() {
     return;
   }
   A.onAuthStateChanged(auth, async (user) => {
+    console.log("[home] auth state:", user ? "signed in as " + user.email : "signed out");
     if (!user) return location.replace(LOGIN_PAGE);   // not signed in → login
     document.body.classList.remove("gated");
     const name = user.displayName || user.email.split("@")[0];
