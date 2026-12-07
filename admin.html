@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · AniPulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fff;--panel:#f7f4ff;--violet:#895efa;--violet-deep:#6f45e0;--lav:#D5C8FC;--mint:#00c39a;--text:#0c0e1f;--mute:#6b6880;--soft:#4a4660;--line:#e4ddf7;--danger:#b4233f}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Nunito,system-ui,sans-serif;color:var(--text);background:var(--panel);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;color:inherit}
+  :focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:3px}
+  body.gated #app{display:none}
+  #denied{display:none}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:100}
+  body:not(.gated) #boot{display:none}
+  .spin{width:28px;height:28px;border:3px solid var(--lav);border-top-color:var(--violet);border-radius:50%;animation:s .7s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .brand{font-family:Bungee,sans-serif;font-size:20px;display:inline-flex;align-items:center;gap:8px;line-height:1}
+  .brand i{width:.7em;height:.7em;background:var(--violet);border-radius:3px;box-shadow:0 0 0 2px var(--lav)}
+  .brand small{font:800 10px Nunito;letter-spacing:.12em;background:var(--violet);color:#fff;padding:2px 6px;border-radius:4px}
+
+  #app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  aside{background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  aside .brand{padding:0 8px 18px}
+  aside button.nav{border:0;background:none;text-align:left;min-height:42px;padding:0 12px;border-radius:9px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:10px;color:var(--soft)}
+  aside button.nav:hover{background:var(--panel)}
+  aside button.nav[aria-current=true]{background:var(--violet);color:#fff}
+  aside .sp{flex:1}
+  aside .me{font-size:12px;color:var(--mute);padding:8px 10px;word-break:break-all}
+  main{padding:28px clamp(16px,3vw,40px) 60px;min-width:0}
+  h1{font-size:26px;font-weight:900}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .sub{color:var(--mute);font-size:14px}
+
+  .btn{min-height:40px;padding:0 18px;border-radius:30px;border:1px solid transparent;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(-45deg,#aa8df9,#895efa);color:#fff}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.o{background:#fff;border-color:var(--violet);color:var(--violet-deep)}.btn.o:hover{background:var(--violet);color:#fff}
+  .btn.d{background:#fff;border-color:#f0b8c4;color:var(--danger)}.btn.d:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .btn.sm{min-height:32px;padding:0 12px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat b{display:block;font-size:30px;font-weight:900;color:var(--violet-deep);line-height:1.1}
+  .stat span{font-size:13px;font-weight:700;color:var(--mute)}
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+  .box h2{font-size:16px;font-weight:900;margin-bottom:6px}
+  .box ol,.box ul{margin:8px 0 0 20px;color:var(--soft);font-size:14px}
+
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  input,select,textarea{font:600 14px Nunito,sans-serif;color:var(--text);border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 12px;min-height:40px;width:100%}
+  textarea{padding:10px 12px;min-height:90px;resize:vertical;line-height:1.4}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(137,94,250,.25)}
+  .tools input[type=search]{max-width:340px}
+  .tools select{max-width:170px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th{background:#efe9ff;text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;color:var(--violet-deep)}
+  td{padding:9px 12px;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
+  td.act{white-space:nowrap;text-align:right}
+  td.act .btn{margin-left:6px}
+  .thumb{width:36px;height:50px;border-radius:5px;object-fit:cover;background:#ece6ff;display:block}
+  .nm{font-weight:800;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .idl{font-size:12px;color:var(--mute)}
+  .chip{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px;background:#efe9ff;color:var(--violet-deep);margin-right:4px}
+  .chip.g{background:#e6f8f3;color:#08755e}.chip.r{background:#fdecef;color:var(--danger)}.chip.y{background:#fff3df;color:#9a5b00}
+  .tablewrap{overflow-x:auto}
+  .more{display:block;margin:16px auto 0}
+
+  dialog{border:0;border-radius:16px;padding:0;width:min(760px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(40,20,100,.35)}
+  dialog::backdrop{background:rgba(12,14,31,.5)}
+  .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+  .dh h2{font-size:18px;font-weight:900}
+  .dh button{border:0;background:none;font-size:22px;line-height:1;width:36px;height:36px;border-radius:8px}
+  .dh button:hover{background:var(--panel)}
+  form.f{padding:18px 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  form.f .full{grid-column:1/-1}
+  label{display:block;font-size:12px;font-weight:800;margin-bottom:4px;color:var(--soft)}
+  .hint{font-size:12px;color:var(--mute);margin-top:3px}
+  .checks{display:flex;gap:18px;flex-wrap:wrap}
+  .checks label{display:flex;align-items:center;gap:8px;font-size:14px;margin:0;color:var(--text);cursor:pointer}
+  .checks input{width:16px;height:16px;min-height:0;accent-color:var(--violet)}
+  .fa{display:flex;justify-content:flex-end;gap:10px;padding-top:6px}
+  .ferr{color:var(--danger);font-weight:800;font-size:13px}
+  .inline{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:end}
+
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200}
+  #toast.show{opacity:1}
+  .banner{background:#fdecef;border:1px solid #f0b8c4;color:var(--danger);border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:16px;font-size:14px}
+  .center{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}
+  .center .box{max-width:440px}
+
+  @media(max-width:860px){
+    #app{grid-template-columns:1fr}
+    aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}
+    aside .brand{padding:0 8px 0 4px}aside .sp,aside .me{display:none}
+    form.f{grid-template-columns:1fr}.inline{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body class="gated">
+<div id="boot" role="status" aria-label="Loading"><div class="spin"></div></div>
+
+<div id="denied" class="center">
+  <div class="box"><span class="brand"><i></i>ANIPULSE</span>
+    <h2 style="margin-top:14px">Admins only</h2>
+    <p class="sub" style="margin:6px 0 16px">This account isn't the administrator.</p>
+    <a class="btn" href="home.html">Go to home</a></div>
+</div>
+
+<div id="app">
+  <aside>
+    <div class="brand"><i></i>ANIPULSE <small>ADMIN</small></div>
+    <button class="nav" data-view="dash" aria-current="true">📊 Dashboard</button>
+    <button class="nav" data-view="anime">🎬 Anime</button>
+    <button class="nav" data-view="members">👥 Members</button>
+    <div class="sp"></div>
+    <a class="nav btn o sm" href="home.html" style="justify-content:center">← View site</a>
+    <button class="nav" id="signout">Sign out</button>
+    <div class="me" id="me"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dh"><h2 id="dlg-title">Add anime</h2><button type="button" id="dlg-x" aria-label="Close">×</button></div>
+  <form class="f" id="form" novalidate>
+    <div><label for="f-name">Title *</label><input id="f-name" maxlength="200"></div>
+    <div><label for="f-jname">Japanese / romaji title</label><input id="f-jname" maxlength="200"></div>
+    <div><label for="f-id">Anime ID (URL slug) *</label><input id="f-id" maxlength="120" placeholder="solo-leveling-season-2"><p class="hint">Small letters, numbers and dashes. Can't be changed later.</p></div>
+    <div><label for="f-type">Type *</label>
+      <select id="f-type"><option value="tv">TV</option><option value="movie">Movie</option><option value="ova">OVA</option><option value="ona">ONA</option><option value="special">Special</option></select></div>
+    <div><label for="f-sub">Sub episodes</label><input id="f-sub" maxlength="6" inputmode="numeric"></div>
+    <div><label for="f-dub">Dub episodes</label><input id="f-dub" maxlength="6" inputmode="numeric"></div>
+    <div><label for="f-hindi">Hindi episodes</label><input id="f-hindi" maxlength="6" inputmode="numeric"></div>
+    <div><label for="f-total">Total episodes</label><input id="f-total" maxlength="6" inputmode="numeric"></div>
+    <div><label for="f-year">Release year</label><input id="f-year" maxlength="4" inputmode="numeric"></div>
+    <div><label for="f-genres">Genres</label><input id="f-genres" placeholder="Action, Drama, Fantasy"></div>
+    <div class="full"><label for="f-img">Poster image URL (https) *</label><input id="f-img" type="url" placeholder="https://..."></div>
+    <div class="full"><label for="f-cover">Cover / banner URL (https)</label><input id="f-cover" type="url" placeholder="https://... (used in Editor's Pick)"></div>
+    <div class="full"><label for="f-desc">Description</label><textarea id="f-desc"></textarea></div>
+    <div class="full"><label for="f-eps">Episodes <span class="idl">(one per line: number | title | server 1 id | server 2 id)</span></label>
+      <textarea id="f-eps" style="min-height:110px;font-family:ui-monospace,monospace;font-size:13px" placeholder="1 | The Beginning | abc123 | def456"></textarea></div>
+    <div class="full checks">
+      <label><input type="checkbox" id="f-pick"> Editor's Pick (shown in the home slider)</label>
+      <label><input type="checkbox" id="f-adult"> 18+</label>
+      <label><input type="checkbox" id="f-hidden"> Hidden from the site</label>
+    </div>
+    <div class="full"><p class="ferr" id="f-err" role="alert" hidden></p></div>
+    <div class="full fa"><button type="button" class="btn o" id="f-cancel">Cancel</button><button type="submit" class="btn" id="f-save">Save</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* ====== Same Firebase config as the other pages ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCwlFY76Ze5IAz1UCUhlEOLdB_IA5aZA7E",
+  authDomain: "anima-dd505.firebaseapp.com",
+  projectId: "anima-dd505",
+  storageBucket: "anima-dd505.firebasestorage.app",
+  messagingSenderId: "304073723866",
+  appId: "1:304073723866:web:1b4d9115c7612422247ae3",
+};
+const ADMIN_EMAIL = "dlaize@dlaize.com";   // must match firestore.rules
+const LOGIN_PAGE = "index.html";
+const API = "https://raw.githubusercontent.com/dakshkohli23/animenation-api/main";
+/* ====================================================== */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const httpsOk = (u) => /^https:\/\/\S+$/i.test(u);
+const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); };
+const adultOf = (c) => c.isAdult === true || String(c.isAdult).toUpperCase() === "TRUE";
+const genresOf = (c) => { if (Array.isArray(c.genres)) return c.genres; try { const g = JSON.parse(c.genres); return Array.isArray(g) ? g : []; } catch { return []; } };
+
+let A, F, auth, db, fbApp, appMod;
+let view = "dash", q = "", srcFilter = "all", shown = 50;
+let api = [], apiPicks = [], custom = new Map(), members = [], loadErr = "";
+
+/* ---------------- boot ---------------- */
+const V = "13.4.0";
+(async function boot() {
+  try {
+    [appMod, A, F] = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
+    ]);
+    fbApp = appMod.initializeApp(firebaseConfig);
+    auth = A.getAuth(fbApp); db = F.getFirestore(fbApp);
+  } catch {
+    document.body.classList.remove("gated");
+    document.body.innerHTML = '<div class="center"><p class="banner">Couldn\'t load. Check your connection and refresh.</p></div>';
+    return;
+  }
+  A.onAuthStateChanged(auth, async (user) => {
+    if (!user) return location.replace(LOGIN_PAGE);
+    document.body.classList.remove("gated");
+    if (user.email.toLowerCase() !== ADMIN_EMAIL) { $("app").style.display = "none"; $("denied").style.display = "grid"; return; }
+    $("me").textContent = user.email;
+    await loadAll();
+  });
+})();
+
+async function getJson(p) { const r = await fetch(`${API}/${p}`); if (!r.ok) throw new Error(`${p} → HTTP ${r.status}`); return r.json(); }
+
+async function loadAll() {
+  $("main").innerHTML = '<div class="center" style="min-height:50vh"><div class="spin"></div></div>';
+  loadErr = "";
+  const [a, p, an, mm] = await Promise.allSettled([
+    getJson("getAllAnime/az-list"), getJson("editor-pick"),
+    F.getDocs(F.collection(db, "anime")), F.getDocs(F.collection(db, "members")),
+  ]);
+  api = a.status === "fulfilled" && Array.isArray(a.value) ? a.value : [];
+  apiPicks = p.status === "fulfilled" && Array.isArray(p.value) ? p.value : [];
+  custom = new Map(); members = [];
+  const errs = [];
+  if (a.status === "rejected") errs.push("Couldn't read your API (" + a.reason.message + ").");
+  if (an.status === "fulfilled") an.value.docs.forEach((d) => custom.set(d.id, { animeId: d.id, ...d.data() })); else errs.push("Firestore 'anime': " + (an.reason.code || an.reason.message));
+  if (mm.status === "fulfilled") members = mm.value.docs.map((d) => ({ id: d.id, ...d.data() })); else errs.push("Firestore 'members': " + (mm.reason.code || mm.reason.message));
+  if (errs.length) loadErr = errs.join(" ") + (errs.some((e) => /permission|Firestore/.test(e)) ? " → Create the Firestore database and publish firestore.rules (see the guide)." : "");
+  render();
+}
+
+/* ---------------- views ---------------- */
+function render() {
+  document.querySelectorAll("aside .nav[data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
+  const banner = loadErr ? `<div class="banner" role="alert">${esc(loadErr)}</div>` : "";
+  $("main").innerHTML = banner + (view === "dash" ? vDash() : view === "anime" ? vAnime() : vMembers());
+}
+
+function rows() {
+  const apiMap = new Map(api.map((c) => [c.animeId, c]));
+  const ids = new Set([...apiMap.keys(), ...custom.keys()]);
+  const out = [];
+  ids.forEach((id) => {
+    const a = apiMap.get(id), c = custom.get(id);
+    const m = { ...(a || {}), ...(c || {}), animeId: id };
+    m.source = c && a ? (c.stub ? "api" : "override") : c ? "custom" : "api";
+    m.isHidden = !!(c && c.hidden);
+    out.push(m);
+  });
+  return out.sort((x, y) => (y.source === "custom") - (x.source === "custom") || (y.createdAt || 0) - (x.createdAt || 0) || String(x.name).localeCompare(String(y.name)));
+}
+
+function vDash() {
+  const r = rows();
+  const active = members.filter((m) => m.active).length;
+  return `<div class="top"><div><h1>Dashboard</h1><p class="sub">Manage the whole AniPulse library from here.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn" data-act="add">+ Add anime</button><button class="btn o" data-act="reload">↻ Refresh</button></div></div>
+    <div class="stats">
+      <div class="stat"><b>${r.length}</b><span>Titles on the site</span></div>
+      <div class="stat"><b>${r.filter((x) => x.source === "custom").length}</b><span>Added from admin</span></div>
+      <div class="stat"><b>${r.filter((x) => x.isHidden).length}</b><span>Hidden</span></div>
+      <div class="stat"><b>${apiPicks.length + [...custom.values()].filter((c) => c.editorPick && !c.hidden).length}</b><span>Editor's picks</span></div>
+      <div class="stat"><b>${active}<small style="font-size:16px;color:var(--mute)"> / ${members.length}</small></b><span>Active members</span></div>
+    </div>
+    <div class="box"><h2>How it works</h2><ul>
+      <li><b>Your existing API</b> titles show up under Anime with the “API” tag. You can edit them (creates an override), or hide them.</li>
+      <li><b>Titles you add here</b> are saved in Firestore and appear at the top of the home page instantly.</li>
+      <li><b>Members</b> must be approved here before they can see anything — even if their login exists.</li></ul></div>`;
+}
+
+function srcChip(m) {
+  return m.isHidden ? '<span class="chip r">Hidden</span>' : m.source === "custom" ? '<span class="chip g">Custom</span>' : m.source === "override" ? '<span class="chip y">Edited</span>' : '<span class="chip">API</span>';
+}
+
+function vAnime() {
+  const ql = q.trim().toLowerCase();
+  let r = rows();
+  if (srcFilter !== "all") r = r.filter((x) => srcFilter === "hidden" ? x.isHidden : x.source === srcFilter);
+  if (ql) r = r.filter((x) => `${x.name || ""} ${x.jname || ""} ${x.animeId}`.toLowerCase().includes(ql));
+  const page = r.slice(0, shown);
+  return `<div class="top"><div><h1>Anime</h1><p class="sub">${r.length} title${r.length === 1 ? "" : "s"}</p></div><button class="btn" data-act="add">+ Add anime</button></div>
+    <div class="tools"><input type="search" id="q" placeholder="Search title or ID…" value="${esc(q)}" aria-label="Search">
+      <select id="srcf" aria-label="Filter"><option value="all">All</option><option value="custom">Custom</option><option value="override">Edited</option><option value="api">API</option><option value="hidden">Hidden</option></select></div>
+    <div class="tablewrap"><table><thead><tr><th></th><th>Title</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>
+    ${page.map((m) => `<tr>
+      <td style="width:50px">${httpsOk(m.imgUrl || "") ? `<img class="thumb" src="${esc(m.imgUrl)}" alt="" loading="lazy">` : '<span class="thumb"></span>'}</td>
+      <td><div class="nm" title="${esc(m.name)}">${esc(m.name)}</div><div class="idl">${esc(m.animeId)}</div></td>
+      <td>${esc(String(m.type || "").toUpperCase())}</td>
+      <td>${srcChip(m)}${m.editorPick ? '<span class="chip">★ Pick</span>' : ""}${adultOf(m) ? '<span class="chip r">18+</span>' : ""}</td>
+      <td class="act">
+        <button class="btn o sm" data-act="edit" data-id="${esc(m.animeId)}">Edit</button>
+        ${m.isHidden ? `<button class="btn o sm" data-act="unhide" data-id="${esc(m.animeId)}">Unhide</button>` : `<button class="btn o sm" data-act="hide" data-id="${esc(m.animeId)}">Hide</button>`}
+        ${m.source === "custom" ? `<button class="btn d sm" data-act="del" data-id="${esc(m.animeId)}">Delete</button>` : m.source === "override" ? `<button class="btn d sm" data-act="del" data-id="${esc(m.animeId)}">Reset</button>` : ""}
+      </td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--mute)">Nothing found.</td></tr>'}
+    </tbody></table></div>
+    ${r.length > shown ? '<button class="btn o more" data-act="more">Show more</button>' : ""}`;
+}
+
+function vMembers() {
+  const list = [...members].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  return `<div class="top"><div><h1>Members</h1><p class="sub">Only approved emails can open the library.</p></div></div>
+    <div class="box"><h2>Approve a member</h2>
+      <form id="mform" class="inline" novalidate>
+        <div><label for="m-email">Email</label><input id="m-email" type="email" autocomplete="off" placeholder="friend@example.com"></div>
+        <div><label for="m-pw">Password <span class="idl">(optional — creates the login)</span></label><input id="m-pw" type="text" autocomplete="off" placeholder="min 8 characters"></div>
+        <button class="btn" type="submit" id="m-save">Approve</button>
+      </form>
+      <p class="hint">Leave the password empty if you already created the user in Firebase → Authentication. To create the login from here, “Enable create (sign-up)” must be ON in Firebase → Authentication → Settings → User actions — the library stays private anyway because unapproved emails can't read anything.</p>
+      <p class="ferr" id="m-err" role="alert" hidden></p></div>
+    <div class="tablewrap"><table><thead><tr><th>Email</th><th>Status</th><th>Added</th><th></th></tr></thead><tbody>
+    ${list.map((m) => `<tr><td><b>${esc(m.email || m.id)}</b></td>
+      <td>${m.active ? '<span class="chip g">Active</span>' : '<span class="chip r">Disabled</span>'}</td>
+      <td class="idl">${m.createdAt ? new Date(m.createdAt).toLocaleDateString() : "—"}</td>
+      <td class="act">
+        <button class="btn o sm" data-act="toggle" data-id="${esc(m.id)}">${m.active ? "Disable" : "Enable"}</button>
+        <button class="btn o sm" data-act="reset" data-id="${esc(m.id)}">Reset password</button>
+        <button class="btn d sm" data-act="rmmem" data-id="${esc(m.id)}">Remove</button></td></tr>`).join("") || '<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--mute)">No members yet. Approve someone above.</td></tr>'}
+    </tbody></table></div>
+    <p class="hint" style="margin-top:10px">Removing a member revokes access to the library. To also delete their login, remove the user in Firebase → Authentication.</p>`;
+}
+
+/* ---------------- anime form ---------------- */
+const dlg = $("dlg"); let editingId = null;
+const fld = (id) => $("f-" + id);
+const slugify = (s) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120);
+
+function openForm(id) {
+  editingId = id || null;
+  const m = id ? rows().find((x) => x.animeId === id) : null;
+  $("dlg-title").textContent = id ? "Edit anime" : "Add anime";
+  $("f-err").hidden = true;
+  $("form").reset();
+  fld("id").disabled = !!id;
+  if (m) {
+    fld("name").value = m.name || ""; fld("jname").value = m.jname || ""; fld("id").value = m.animeId;
+    fld("type").value = String(m.type || "tv").toLowerCase();
+    fld("sub").value = m.sub || ""; fld("dub").value = m.dub || ""; fld("hindi").value = m.hindi || ""; fld("total").value = m.totalEpisodes || "";
+    fld("year").value = m.releaseDate || ""; fld("genres").value = genresOf(m).join(", ");
+    fld("img").value = m.imgUrl || ""; fld("cover").value = m.cover || ""; fld("desc").value = m.description || "";
+    fld("eps").value = (Array.isArray(m.episodes) ? m.episodes : []).map((e) => [e.number, e.title, e.server1, e.server2].map((x) => x ?? "").join(" | ")).join("\n");
+    fld("pick").checked = !!m.editorPick; fld("adult").checked = adultOf(m); fld("hidden").checked = !!m.isHidden;
+  }
+  dlg.showModal();
+  fld("name").focus();
+}
+
+fld("name").addEventListener("input", () => { if (!editingId && !fld("id").dataset.touched) fld("id").value = slugify(fld("name").value); });
+fld("id").addEventListener("input", () => { fld("id").dataset.touched = "1"; });
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = (m) => { $("f-err").textContent = m; $("f-err").hidden = false; };
+  const id = editingId || fld("id").value.trim();
+  const name = fld("name").value.trim();
+  if (!name) return err("Title is required.");
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) return err("Anime ID: small letters, numbers and single dashes only.");
+  if (!editingId && rows().some((x) => x.animeId === id)) return err("This Anime ID already exists. Edit it instead, or pick another ID.");
+  const img = fld("img").value.trim(), cover = fld("cover").value.trim();
+  if (!httpsOk(img)) return err("Poster image must be a full https:// link.");
+  if (cover && !httpsOk(cover)) return err("Cover must be a full https:// link (or leave empty).");
+  const nums = ["sub", "dub", "hindi", "total", "year"].map((k) => fld(k).value.trim());
+  if (nums.some((n) => n && !/^\d{1,6}$/.test(n))) return err("Episode counts and year must be numbers.");
+  const episodes = [];
+  for (const line of fld("eps").value.split("\n")) {
+    if (!line.trim()) continue;
+    const p = line.split("|").map((x) => x.trim());
+    const n = parseInt(p[0], 10);
+    if (!(n > 0)) return err(`Episode line not understood: “${line.slice(0, 40)}”. Start each line with the episode number.`);
+    episodes.push({ number: n, title: p[1] || "", server1: p[2] || "", server2: p[3] || "" });
+  }
+  const prev = custom.get(id);
+  const data = {
+    animeId: id, name, jname: fld("jname").value.trim(), type: fld("type").value,
+    sub: nums[0], dub: nums[1], hindi: nums[2], totalEpisodes: nums[3], releaseDate: nums[4],
+    genres: fld("genres").value.split(",").map((g) => g.trim()).filter(Boolean),
+    imgUrl: img, cover, description: fld("desc").value.trim(), episodes,
+    isAdult: fld("adult").checked, editorPick: fld("pick").checked, hidden: fld("hidden").checked,
+    createdAt: prev?.createdAt || Date.now(), updatedAt: Date.now(),
+  };
+  $("f-save").disabled = true;
+  try {
+    await F.setDoc(F.doc(db, "anime", id), data);
+    custom.set(id, data); dlg.close(); toast("Saved"); render();
+  } catch (ex) { err("Couldn't save: " + (ex.code || ex.message)); }
+  finally { $("f-save").disabled = false; }
+});
+$("dlg-x").onclick = $("f-cancel").onclick = () => dlg.close();
+
+/* ---------------- actions ---------------- */
+async function act(a, id) {
+  try {
+    if (a === "add") return openForm();
+    if (a === "edit") return openForm(id);
+    if (a === "reload") return loadAll();
+    if (a === "more") { shown += 50; return render(); }
+    if (a === "hide") {
+      const ex = custom.get(id);
+      const d = ex ? { ...ex, hidden: true } : { animeId: id, hidden: true, stub: true, createdAt: Date.now() };
+      await F.setDoc(F.doc(db, "anime", id), d); custom.set(id, d); toast("Hidden"); return render();
+    }
+    if (a === "unhide") {
+      const ex = custom.get(id);
+      if (ex && ex.stub) { await F.deleteDoc(F.doc(db, "anime", id)); custom.delete(id); }
+      else { const d = { ...ex, hidden: false }; await F.setDoc(F.doc(db, "anime", id), d); custom.set(id, d); }
+      toast("Visible again"); return render();
+    }
+    if (a === "del") {
+      const isOv = api.some((c) => c.animeId === id);
+      if (!confirm(isOv ? "Reset this title back to your API's version?" : "Delete this title permanently?")) return;
+      await F.deleteDoc(F.doc(db, "anime", id)); custom.delete(id); toast(isOv ? "Reset" : "Deleted"); return render();
+    }
+    if (a === "toggle") {
+      const m = members.find((x) => x.id === id); const active = !m.active;
+      await F.setDoc(F.doc(db, "members", id), { email: m.email || id, active, createdAt: m.createdAt || Date.now() }); m.active = active; toast(active ? "Enabled" : "Disabled"); return render();
+    }
+    if (a === "reset") { await A.sendPasswordResetEmail(auth, id); return toast("Reset email sent"); }
+    if (a === "rmmem") {
+      if (!confirm("Remove " + id + "? They will lose access to the library.")) return;
+      await F.deleteDoc(F.doc(db, "members", id)); members = members.filter((x) => x.id !== id); toast("Removed"); return render();
+    }
+  } catch (ex) { console.error(ex); toast("Failed: " + (ex.code || ex.message)); }
+}
+
+document.addEventListener("click", (e) => {
+  const n = e.target.closest("aside [data-view]");
+  if (n) { view = n.dataset.view; shown = 50; return render(); }
+  const b = e.target.closest("[data-act]");
+  if (b) act(b.dataset.act, b.dataset.id);
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "q") { q = e.target.value; clearTimeout(document._t); document._t = setTimeout(() => { shown = 50; const pos = e.target.selectionStart; render(); const el = $("q"); el.focus(); el.setSelectionRange(pos, pos); }, 250); }
+});
+document.addEventListener("change", (e) => { if (e.target.id === "srcf") { srcFilter = e.target.value; shown = 50; render(); $("srcf").value = srcFilter; } });
+$("signout").onclick = async () => { try { await A.signOut(auth); } finally { location.replace(LOGIN_PAGE); } };
+
+/* approve member (+ optionally create the login with a secondary app so the admin stays signed in) */
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "mform") return;
+  e.preventDefault();
+  const err = $("m-err"); err.hidden = true;
+  const email = $("m-email").value.trim().toLowerCase(), pw = $("m-pw").value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Enter a valid email."; err.hidden = false; return; }
+  if (pw && pw.length < 8) { err.textContent = "Password must be at least 8 characters."; err.hidden = false; return; }
+  $("m-save").disabled = true;
+  try {
+    let note = "";
+    if (pw) {
+      let sec;
+      try {
+        sec = appMod.initializeApp(firebaseConfig, "creator-" + Date.now());
+        await A.createUserWithEmailAndPassword(A.getAuth(sec), email, pw);
+        note = " · login created";
+      } catch (ex) {
+        if (ex.code === "auth/email-already-in-use") note = " · login already existed";
+        else { err.textContent = ex.code === "auth/admin-restricted-operation" ? "Sign-up is switched off in Firebase, so I couldn't create the login. Create the user in Firebase → Authentication → Users, then approve the email here without a password." : "Couldn't create login: " + (ex.code || ex.message); err.hidden = false; return; }
+      } finally { if (sec) { try { await A.signOut(A.getAuth(sec)); } catch {} } }
+    }
+    const rec = { email, active: true, createdAt: members.find((m) => m.id === email)?.createdAt || Date.now() };
+    await F.setDoc(F.doc(db, "members", email), rec);
+    const i = members.findIndex((m) => m.id === email); if (i >= 0) members[i] = { id: email, ...rec }; else members.push({ id: email, ...rec });
+    toast("Approved" + note); render();
+  } catch (ex) { err.textContent = "Couldn't save: " + (ex.code || ex.message); err.hidden = false; }
+  finally { const s = $("m-save"); if (s) s.disabled = false; }
+});
+</script>
+</body>
+</html>

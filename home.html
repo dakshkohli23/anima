@@ -4,115 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Home · Anima</title>
+<title>Home · AniPulse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--black:#000;--violet:#7E3BED;--violet-deep:#6527d1;--violet-50:#F6F1FE;--white:#fff;--lime:#C6FF34;--mute:#6b6676;--soft:#46424f;--line:#e7e4ec;--surface:#f7f6f9;--max:1360px}
+  :root{--bg:#fff;--panel:#f7f4ff;--violet:#895efa;--violet-deep:#6f45e0;--mute:#6b6880;--soft:#4a4660;--line:#e4ddf7;--text:#0c0e1f;--mint:#00c39a;--max:1500px}
   *{box-sizing:border-box;margin:0}
-  body{font-family:Nunito,system-ui,sans-serif;color:#000;background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+  body{font-family:Nunito,system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;font-weight:500;overflow-x:hidden}
   a{color:inherit;text-decoration:none}
-  button{font:inherit;cursor:pointer}
+  button{font:inherit;cursor:pointer;color:inherit}
   :focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:3px}
-  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+  ::-webkit-scrollbar{width:14px}::-webkit-scrollbar-thumb{background:var(--violet);border-radius:10px;border:4px solid transparent;background-clip:content-box}::-webkit-scrollbar-track{background:var(--panel)}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 clamp(12px,2.5vw,28px)}
   .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-  .serif{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+  .serif{font-weight:800}
 
-  /* gate: hide page until auth is confirmed */
   body.gated #app{display:none}
-  #boot{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:100}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:100}
   body:not(.gated) #boot{display:none}
-  .spin{width:28px;height:28px;border:3px solid var(--violet-50);border-top-color:var(--violet);border-radius:50%;animation:s .7s linear infinite}
+  .spin{width:28px;height:28px;border:3px solid var(--panel);border-top-color:var(--violet);border-radius:50%;animation:s .7s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
 
-  /* header */
-  header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #000}
-  .bar{height:56px;display:flex;align-items:center;gap:20px}
-  .brand{font-family:Bungee,sans-serif;font-size:21px;display:inline-flex;align-items:center;gap:8px;line-height:1;letter-spacing:.02em}
-  .brand i{width:.7em;height:.7em;background:var(--lime);border-radius:2px;box-shadow:0 0 0 2px #000}
+  header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .bar{height:64px;display:flex;align-items:center;gap:20px}
+  .brand{font-family:Bungee,sans-serif;font-size:22px;display:inline-flex;align-items:center;gap:8px;line-height:1;letter-spacing:.02em}
+  .brand i{width:.7em;height:.7em;background:var(--violet);border-radius:3px;box-shadow:0 0 0 2px #cfbefd}
   nav.main{display:flex;align-self:stretch}
-  nav.main button{border:0;background:none;padding:0 14px;font-weight:800;font-size:14px;position:relative;color:#000}
-  nav.main button:hover{color:var(--violet)}
-  nav.main button[aria-current=true]{color:var(--violet)}
+  nav.main button{border:0;background:none;padding:0 14px;font-weight:800;font-size:14px;position:relative}
+  nav.main button:hover,nav.main button[aria-current=true]{color:var(--violet)}
   nav.main button[aria-current=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;background:var(--violet)}
   .sp{flex:1}
-  .search{position:relative;width:260px}
-  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute)}
-  .search input{width:100%;min-height:40px;border:1px solid rgba(0,0,0,.25);border-radius:6px;padding:0 12px 0 36px;font:600 14px Nunito,sans-serif}
-  .search input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(126,59,237,.25)}
-  .avatar{width:34px;height:34px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px #000;display:grid;place-items:center;font:400 14px Bungee,sans-serif;border:0;color:#000}
+  .search{position:relative;width:280px}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}
+  .search input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:0 12px 0 38px;font:600 14px Nunito,sans-serif;background:var(--panel);color:var(--text)}
+  .search input::placeholder{color:var(--mute)}
+  .search input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(137,94,250,.3)}
+  .avatar{width:36px;height:36px;border-radius:50%;background:var(--violet);display:grid;place-items:center;font:400 14px Bungee,sans-serif;border:0;color:#fff}
   .menu{position:relative}
-  .pop{position:absolute;right:0;top:calc(100% + 8px);width:250px;background:#fff;border:1px solid #000;border-radius:10px;box-shadow:0 8px 0 rgba(0,0,0,.06);padding:6px 0;display:none}
+  .pop{position:absolute;right:0;top:calc(100% + 8px);width:250px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(60,40,120,.18);padding:6px 0;display:none}
   .pop.open{display:block}
   .pop .who{padding:8px 16px 10px;border-bottom:1px solid var(--line);font-size:13px}
   .pop .who b{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis}
   .pop .who span{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;display:block}
+  .pop a:hover{background:var(--panel)}
+  .pop a[hidden]{display:none!important}
   .pop button{width:100%;min-height:44px;border:0;background:none;text-align:left;padding:0 16px;font-weight:700;font-size:14px}
-  .pop button:hover{background:var(--surface)}
+  .pop button:hover{background:var(--panel)}
 
-  /* hero */
-  .hero{border-bottom:1px solid #000}
-  .hero .grid{display:grid;grid-template-columns:5fr 7fr;align-items:stretch}
-  .hero .copy{padding:56px 48px 56px 0;display:flex;flex-direction:column;justify-content:center}
+  /* hero (Editor's Pick) */
+  .hero{padding:24px 0 0}
+  .hcard{position:relative;border-radius:14px;overflow:hidden;min-height:340px;background:var(--panel) center/cover no-repeat;display:flex;align-items:center;box-shadow:0 8px 20px rgba(60,40,120,.15)}
+  .hcard::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.96) 45%,rgba(213,200,252,.55) 100%)}
+  .hcard .copy{position:relative;padding:36px clamp(20px,4vw,56px);max-width:640px}
   .badges{display:flex;gap:8px;flex-wrap:wrap}
-  .tag{display:inline-block;background:var(--violet-50);color:var(--violet-deep);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
-  .tag.lime{background:var(--lime);color:#000}
-  .hero h1{font-size:clamp(34px,4.6vw,58px);line-height:1.02;margin-top:12px}
-  .meta{margin-top:10px;font-size:14px;font-weight:800;color:var(--soft)}
-  .hero p.syn{margin-top:14px;font-size:17px;color:var(--soft);max-width:54ch;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .cta{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
-  .btn{min-height:46px;padding:0 22px;border-radius:6px;border:1px solid transparent;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px}
-  .btn.p{background:var(--violet);color:#fff}.btn.p:hover{background:var(--violet-deep)}
-  .btn.s{background:#fff;border-color:#000}.btn.s:hover{background:var(--surface)}
-  .hero .art{position:relative;min-height:380px;background:var(--violet-50)}
-  .hero .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .hero .art::before{content:"";position:absolute;inset:0 auto 0 0;width:90px;background:linear-gradient(to right,#fff,transparent);z-index:1}
-  .dots{display:flex;gap:6px;margin-top:26px}
-  .dots button{width:36px;height:44px;border:0;background:none;display:grid;align-items:center}
-  .dots button span{display:block;height:6px;border-radius:3px;background:rgba(0,0,0,.2)}
+  .tag{display:inline-block;background:var(--violet);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:5px}
+  .hcard h1{font-size:clamp(26px,3.6vw,44px);line-height:1.1;margin-top:12px;font-weight:900}
+  .meta{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--violet-deep)}
+  .syn{margin-top:12px;font-size:14px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .cta{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+  .btn{min-height:42px;padding:0 20px;border-radius:30px;border:1px solid transparent;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+  .btn.p{background:linear-gradient(-45deg,#aa8df9,#895efa);color:#fff}.btn.p:hover{filter:brightness(1.1)}
+  .btn.s{background:transparent;border-color:var(--violet)}.btn.s:hover{background:var(--violet);color:#fff}
+  .dots{display:flex;gap:6px;margin-top:18px}
+  .dots button{width:34px;height:30px;border:0;background:none;display:grid;align-items:center}
+  .dots button span{display:block;height:5px;border-radius:3px;background:rgba(137,94,250,.25)}
   .dots button[aria-selected=true] span{background:var(--violet)}
 
-  /* rails */
-  section.rail{padding:36px 0 8px}
-  .rh{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #000;padding-bottom:10px;margin-bottom:18px}
-  .rh h2{font-size:clamp(22px,2.4vw,28px)}
+  /* sections */
+  section.rail{padding:28px 0 6px}
+  .rh{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}
+  .rh h2{font-size:clamp(20px,2.2vw,26px);border-bottom:2px solid var(--violet);padding-bottom:2px;font-weight:900}
   .rh span{font-size:13px;font-weight:700;color:var(--mute)}
-  .row{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;scrollbar-width:none}
-  .row::-webkit-scrollbar{display:none}
-  .grid-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 20px}
-  .card{display:block;width:176px;flex:none;scroll-snap-align:start}
-  .grid-all .card{width:auto}
-  .poster{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--violet-50);transition:transform .2s,box-shadow .2s}
-  .card:hover .poster,.card:focus-visible .poster{transform:translateY(-2px);box-shadow:0 6px 0 var(--violet)}
-  .poster img{width:100%;height:100%;object-fit:cover;display:block}
-  .poster .fb{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
-  .fb b{font:400 38px/1 Bungee,sans-serif;color:rgba(126,59,237,.85)}
-  .fb span{font:600 14px/1.2 Fraunces,Georgia,serif}
-  .card h3{margin-top:10px;font-size:15px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .card:hover h3{color:var(--violet)}
-  .card p{font-size:12px;font-weight:700;color:var(--mute);margin-top:2px}
+  .az{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+  .az button{min-width:34px;height:32px;padding:0 8px;border:0;border-radius:6px;background:var(--panel);font-weight:800;font-size:13px}
+  .az button:hover{background:#eadfff}.az button[aria-pressed=true]{background:var(--violet);color:#fff}
+  .grid-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s}
+  .card:hover,.card:focus-visible{border-color:var(--violet);box-shadow:0 6px 16px rgba(137,94,250,.25)}
+  .poster{position:relative;aspect-ratio:100/135;overflow:hidden;background:#ece6ff}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+  .card:hover .poster img{transform:scale(1.05)}
+  .adult{position:absolute;top:6px;right:6px;background:#c84361;font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px}
+  .info{padding:8px 10px 0;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .stat{display:flex}
+  .stat span{font-size:11px;font-weight:700;height:16px;padding:0 4px;display:flex;align-items:center;background:#eee;color:#0c0e1f}
+  .stat span:first-child{border-radius:4px 0 0 4px}.stat span:last-child{border-radius:0 4px 4px 0}.stat span:only-child{border-radius:4px}
+  .stat .sub{background:#a2e2fc;color:#0c0e1f}.stat .dub{background:#f8cfb9;color:#0c0e1f}.stat .hindi{background:#a1eebd;color:#0c0e1f}.stat .ep{background:#eee;color:#0c0e1f}
+  .type{font-size:11px;font-weight:800;text-transform:uppercase;color:#0c0e1f;padding:1px 6px;border-radius:4px;background:#d5c8fc}
+  .type.movie{background:#78e3aa}.type.ova{background:#f4a6c0}.type.ona{background:#c4cffb}.type.special{background:#ebb68f}
+  .card h3{padding:6px 10px 10px;font-size:14px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card:hover h3{color:var(--violet-deep)}
 
-  .empty{margin:56px 0;border:1px dashed rgba(0,0,0,.3);border-radius:10px;padding:56px 24px;text-align:center}
-  .empty h2{font-size:28px}
+  .more{display:block;margin:22px auto 0;min-height:42px;padding:0 28px;border-radius:30px;border:1px solid var(--violet);background:none;font-weight:800}
+  .more:hover{background:var(--violet);color:#fff}
+  .empty{margin:56px 0;border:1px dashed var(--line);border-radius:12px;padding:56px 24px;text-align:center}
+  .empty h2{font-size:26px}
   .empty p{max-width:520px;margin:10px auto 0;color:var(--soft)}
-  .empty code{background:var(--surface);padding:1px 6px;border-radius:4px;font-size:13px}
-  .err{margin:24px 0;padding:12px 16px;border:1px solid rgba(180,35,24,.3);background:#fef3f2;color:#b42318;border-radius:6px;font-weight:700}
-  footer{margin-top:56px;border-top:1px solid var(--line);padding:24px 0;font-size:12px;color:var(--mute)}
+  .err{margin:24px 0;padding:12px 16px;border:1px solid rgba(180,35,63,.3);background:#fdecef;color:#b4233f;border-radius:8px;font-weight:700}
+  footer{margin-top:56px;background:var(--panel);border-top:1px solid var(--line);padding:24px 0;font-size:12px;color:var(--mute)}
+  .sk{aspect-ratio:100/160;background:var(--panel);border-radius:10px;animation:p 1.2s ease-in-out infinite alternate}
+  @keyframes p{to{opacity:.5}}
 
   @media(max-width:900px){
     nav.main{display:none}
-    .search{width:auto;flex:1;max-width:none}
-    .hero .grid{grid-template-columns:1fr;padding-top:16px}
-    .hero .art{order:-1;min-height:0;aspect-ratio:16/9;border-radius:6px;overflow:hidden}
-    .hero .art::before{display:none}
-    .hero .copy{padding:22px 0 32px}
-    .card{width:132px}
-    .row{gap:14px}
+    .search{width:auto;flex:1}
+    .hcard{min-height:300px}
+    .grid-all{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
   }
-  @media(max-width:900px){.mnav{display:flex!important}}
-  .mnav{display:none;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none;border-top:1px solid var(--line)}
-  .mnav button{flex:none;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:13px}
+  .mnav{display:none;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+  @media(max-width:900px){.mnav{display:flex}}
+  .mnav button{flex:none;min-height:36px;padding:0 16px;border-radius:30px;border:1px solid var(--line);background:none;font-weight:800;font-size:13px}
   .mnav button[aria-current=true]{background:var(--violet);border-color:var(--violet);color:#fff}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 </style>
@@ -124,18 +126,19 @@
   <header>
     <div class="wrap">
       <div class="bar">
-        <a class="brand" href="home.html" aria-label="Anima home"><i></i>ANIMA</a>
+        <a class="brand" href="home.html" aria-label="AniPulse home"><i></i>ANIPULSE</a>
         <nav class="main" aria-label="Primary" id="nav"></nav>
         <div class="sp"></div>
         <div class="search" role="search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <label for="q" style="position:absolute;left:-9999px">Search the library</label>
-          <input id="q" type="search" placeholder="Search titles, genres" autocomplete="off" maxlength="80">
+          <input id="q" type="search" placeholder="Search anime..." autocomplete="off" maxlength="80">
         </div>
         <div class="menu">
           <button class="avatar" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">?</button>
           <div class="pop" id="pop" role="menu">
             <div class="who"><b id="who-name"></b><span id="who-mail"></span></div>
+            <a role="menuitem" id="admin-link" href="admin.html" hidden style="display:block;min-height:44px;line-height:44px;padding:0 16px;font-weight:700;font-size:14px">Admin panel</a>
             <button role="menuitem" id="signout">Sign out</button>
           </div>
         </div>
@@ -153,7 +156,7 @@
 </div>
 
 <script type="module">
-/* ====== Same Firebase web config as the login page ====== */
+/* ====== Same Firebase web config as the login page (used only to check who is signed in) ====== */
 const firebaseConfig = {
   apiKey: "AIzaSyCwlFY76Ze5IAz1UCUhlEOLdB_IA5aZA7E",
   authDomain: "anima-dd505.firebaseapp.com",
@@ -163,20 +166,26 @@ const firebaseConfig = {
   appId: "1:304073723866:web:1b4d9115c7612422247ae3",
 };
 const LOGIN_PAGE = "index.html";
-const WATCH_PAGE = "watch.html";   // next page: watch.html?id=<contentId>
-/* ======================================================== */
+const ADMIN_EMAIL = "dlaize@dlaize.com";   // same email as in firestore.rules
+const ADMIN_PAGE = "admin.html";
+const ANIME_PAGE = "anime.html";   // next page: anime.html?id=<animeId>
+/* Your anime API (same as $mainApi in your PHP site). Change here if yours differs. */
+const API = "https://raw.githubusercontent.com/dakshkohli23/animenation-api/main";
+/* ================================================================================================ */
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
-const TYPE = { anime: "Anime", series: "Series", movie: "Movie" };
+const PAGE = 48;
 
-let all = [];          // published content
-let tab = "home";      // home | anime | series | movie
+let all = [];      // az-list
+let picks = [];    // editor-pick
+let tab = "home";  // home | TV | MOVIE | OVA | ONA | SPECIAL
+let letter = "*";
 let query = "";
 let heroIdx = 0;
+let shown = PAGE;
 
-/* ---------- Firebase ---------- */
 const V = "13.4.0";
 let A, F, auth, db;
 async function boot() {
@@ -196,118 +205,157 @@ async function boot() {
   }
   A.onAuthStateChanged(auth, async (user) => {
     console.log("[home] auth state:", user ? "signed in as " + user.email : "signed out");
-    if (!user) return location.replace(LOGIN_PAGE);   // not signed in → login
+    if (!user) return location.replace(LOGIN_PAGE);
     document.body.classList.remove("gated");
     const name = user.displayName || user.email.split("@")[0];
     $("avatar").textContent = name.trim().charAt(0).toUpperCase();
     $("who-name").textContent = name;
     $("who-mail").textContent = user.email;
-    await load();
+    const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
+    if (isAdmin) $("admin-link").hidden = false;
+    // invite-only gate: the administrator must approve each email (Admin panel → Members)
+    if (!isAdmin) {
+      try {
+        const m = await F.getDoc(F.doc(db, "members", user.email.toLowerCase()));
+        if (!m.exists() || m.data().active !== true) return blocked();
+      } catch (e) {
+        console.error("[home] member check failed:", e.code, e.message);
+        $("content").innerHTML = `<p class="err" role="alert">Couldn't verify your access. Try again in a moment.<br><small>${esc(e.code || "unknown")}</small></p>`;
+        return;
+      }
+    }
+    await load(isAdmin);
   });
 }
 
+function blocked() {
+  $("hero").innerHTML = "";
+  $("content").innerHTML = `<div class="empty"><p class="eyebrow">Private library</p><h2 class="serif">Your account isn't approved yet.</h2><p>Ask the administrator to approve <b>${esc(auth.currentUser.email)}</b>.</p></div>`;
+}
+
+async function getJson(path) {
+  const r = await fetch(`${API}/${path}`);
+  if (!r.ok) throw new Error(`${path} → HTTP ${r.status}`);
+  return r.json();
+}
+
 async function load() {
-  $("content").innerHTML = skeleton();
+  $("content").innerHTML = `<div class="grid-all" style="padding-top:28px" aria-busy="true">${Array.from({ length: 12 }, () => '<div class="sk"></div>').join("")}</div>`;
+  let list = [], pk = [], custom = [];
   try {
-    const q = F.query(F.collection(db, "content"), F.where("published", "==", true), F.limit(300));
-    const snap = await F.getDocs(q);
-    all = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    [list, pk] = await Promise.all([getJson("getAllAnime/az-list"), getJson("editor-pick").catch(() => [])]);
   } catch (e) {
-    console.error("[home] library load failed:", e.code, e.message);
-    const denied = e.code === "permission-denied";
+    console.error("[home] API load failed:", e.message);
+  }
+  try {   // titles added / edited / hidden from the admin panel
+    const snap = await F.getDocs(F.collection(db, "anime"));
+    custom = snap.docs.map((d) => ({ animeId: d.id, ...d.data() }));
+  } catch (e) { console.warn("[home] admin titles unavailable:", e.code); }
+
+  const map = new Map();
+  (Array.isArray(list) ? list : []).forEach((c) => map.set(c.animeId, c));
+  const fresh = [];
+  custom.forEach((c) => { if (map.has(c.animeId)) map.set(c.animeId, { ...map.get(c.animeId), ...c }); else { map.set(c.animeId, c); fresh.push(c.animeId); } });
+  const freshSet = new Set(fresh);
+  const rest = [...map.values()].filter((c) => !freshSet.has(c.animeId));
+  const added = fresh.map((id) => map.get(id)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  all = [...added, ...rest].filter((c) => !c.hidden && c.name);
+
+  const hidden = new Set(custom.filter((c) => c.hidden).map((c) => c.animeId));
+  picks = [
+    ...custom.filter((c) => c.editorPick && !c.hidden).map((c) => ({ ...c, cover: c.cover || c.imgUrl })),
+    ...(Array.isArray(pk) ? pk : []).filter((c) => !hidden.has(c.animeId)),
+  ].slice(0, 10);
+
+  if (!all.length) {
     $("hero").innerHTML = "";
-    $("content").innerHTML = `<p class="err" role="alert">${denied ? "You don't have access to the library yet. Ask the administrator." : "Couldn't load the library. Try again in a moment."}<br><small>Error: ${e.code || "unknown"}</small></p>`;
+    $("content").innerHTML = `<p class="err" role="alert">Couldn't load the library. Try again in a moment.</p>`;
     return;
   }
   render();
 }
 
-/* ---------- Rendering ---------- */
-function skeleton() {
-  return `<div style="padding:40px 0" aria-busy="true"><div style="display:flex;gap:20px;overflow:hidden">${Array.from({ length: 8 }, () => `<div style="width:176px;flex:none"><div style="aspect-ratio:2/3;background:#f7f6f9;border-radius:6px"></div><div style="height:14px;width:70%;background:#f7f6f9;margin-top:12px;border-radius:4px"></div></div>`).join("")}</div></div>`;
-}
+const isAdult = (c) => c.isAdult === true || String(c.isAdult).toUpperCase() === "TRUE";
+const genresOf = (c) => { if (Array.isArray(c.genres)) return c.genres; try { const g = JSON.parse(c.genres); return Array.isArray(g) ? g : []; } catch { return []; } };
+const typeKey = (c) => String(c.type || "").toLowerCase();
+const letterOf = (c) => { const ch = String(c.name || "?").trim().charAt(0).toUpperCase(); return /[0-9]/.test(ch) ? "0-9" : /[A-Z]/.test(ch) ? ch : "#"; };
 
 function card(c) {
-  const poster = safeUrl(c.poster);
-  const sub = [TYPE[c.type] || "", c.year || ""].filter(Boolean).join(" · ");
-  return `<a class="card" href="${WATCH_PAGE}?id=${encodeURIComponent(c.id)}">
-    <div class="poster">${poster ? `<img src="${esc(poster)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-      <div class="fb" aria-hidden="true" ${poster ? 'style="z-index:-1"' : ""}><b>${esc((c.title || "?").trim().charAt(0).toUpperCase())}</b><span>${esc(c.title)}</span></div></div>
-    <h3>${esc(c.title)}</h3><p>${esc(sub)}</p></a>`;
+  const img = safeUrl(c.imgUrl);
+  const b = [];
+  if (c.sub) b.push(`<span class="sub">${esc(c.sub)}</span>`);
+  if (c.dub) b.push(`<span class="dub">${esc(c.dub)}</span>`);
+  if (c.hindi) b.push(`<span class="hindi">${esc(c.hindi)}</span>`);
+  if (c.totalEpisodes) b.push(`<span class="ep">${esc(c.totalEpisodes)}</span>`);
+  return `<a class="card" href="${ANIME_PAGE}?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}">
+    <div class="poster">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${isAdult(c) ? '<span class="adult">18+</span>' : ""}</div>
+    <div class="info"><div class="stat">${b.join("")}</div><span class="type ${esc(typeKey(c))}">${esc(c.type || "")}</span></div>
+    <h3>${esc(c.name)}</h3></a>`;
 }
 
-function rail(title, items, id) {
-  if (!items.length) return "";
-  return `<section class="rail" aria-labelledby="${id}"><div class="rh"><h2 class="serif" id="${id}">${esc(title)}</h2><span>${items.length} title${items.length === 1 ? "" : "s"}</span></div><div class="row">${items.map(card).join("")}</div></section>`;
-}
-
-function hero(items) {
-  if (!items.length) return "";
-  const c = items[heroIdx % items.length];
-  const art = safeUrl(c.backdrop) || safeUrl(c.poster);
-  const meta = [TYPE[c.type], c.year, Array.isArray(c.genres) ? c.genres.slice(0, 3).join(" / ") : ""].filter(Boolean).join("  ·  ");
-  return `<section class="hero" aria-label="Featured"><div class="wrap"><div class="grid">
+function hero() {
+  if (!picks.length) return "";
+  const c = picks[heroIdx % picks.length];
+  const bg = safeUrl(c.cover);
+  const meta = [c.type ? `[${c.type}]` : "", c.releaseDate ? `[${c.releaseDate}]` : "", genresOf(c).slice(0, 3).join(", ")].filter(Boolean).join(" ");
+  const desc = String(c.description || "").replace(/<[^>]*>/g, "").slice(0, 260);
+  return `<div class="wrap"><section class="hero" aria-label="Editor's pick"><div class="hcard" ${bg ? `style="background-image:url('${esc(bg)}')"` : ""}>
     <div class="copy">
-      <div class="badges"><span class="tag lime">${esc(c.featuredBadge || "Featured")}</span>${typeof c.rating === "number" ? `<span class="tag">★ ${c.rating.toFixed(1)}</span>` : ""}</div>
-      <h1 class="serif">${esc(c.title)}</h1>
+      <div class="badges"><span class="tag">Editor's Pick</span></div>
+      <h1 class="serif">${esc(c.name)}</h1>
       <p class="meta">${esc(meta)}</p>
-      ${c.synopsis ? `<p class="syn">${esc(c.synopsis)}</p>` : ""}
-      <div class="cta"><a class="btn p" href="${WATCH_PAGE}?id=${encodeURIComponent(c.id)}">▶ Watch now</a></div>
-      ${items.length > 1 ? `<div class="dots" role="tablist" aria-label="Featured titles">${items.map((x, i) => `<button role="tab" aria-selected="${i === heroIdx % items.length}" aria-label="Show ${esc(x.title)}" data-i="${i}"><span></span></button>`).join("")}</div>` : ""}
-    </div>
-    <div class="art">${art ? `<img src="${esc(art)}" alt="" onerror="this.remove()">` : ""}</div>
-  </div></div></section>`;
+      ${desc ? `<p class="syn">${esc(desc)}</p>` : ""}
+      <div class="cta"><a class="btn p" href="${ANIME_PAGE}?id=${encodeURIComponent(c.animeId)}">▶ Watch now</a></div>
+      ${picks.length > 1 ? `<div class="dots" role="tablist" aria-label="Editor's picks">${picks.map((x, i) => `<button role="tab" aria-selected="${i === heroIdx % picks.length}" aria-label="Show ${esc(x.name)}" data-i="${i}"><span></span></button>`).join("")}</div>` : ""}
+    </div></div></section></div>`;
 }
 
 function render() {
   const q = query.trim().toLowerCase();
-  const matches = (c) => !q || [c.title, ...(c.alternativeTitles || []), ...(c.genres || []), c.studio].filter(Boolean).join(" ").toLowerCase().includes(q);
-  let list = all.filter(matches);
-  if (tab !== "home") list = list.filter((c) => c.type === tab);
-
-  // nav
-  const tabs = [["home", "Home"], ["anime", "Anime"], ["series", "Series"], ["movie", "Movies"]];
+  const tabs = [["home", "Home"], ["TV", "TV"], ["MOVIE", "Movies"], ["OVA", "OVA"], ["ONA", "ONA"], ["SPECIAL", "Special"]];
   const btns = tabs.map(([k, l]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="true"' : ""}>${l}</button>`).join("");
   $("nav").innerHTML = btns; $("mnav").innerHTML = btns;
 
   if (all.length === 0) {
     $("hero").innerHTML = "";
-    $("content").innerHTML = `<div class="empty"><p class="eyebrow">Library</p><h2 class="serif">Nothing here yet.</h2><p>Titles you add will appear here. Add documents to the Firestore collection <code>content</code> with <code>published: true</code>.</p></div>`;
-    return;
-  }
-  if (list.length === 0) {
-    $("hero").innerHTML = "";
-    $("content").innerHTML = `<div class="empty"><h2 class="serif">No results${q ? ` for “${esc(query.trim())}”` : ""}.</h2><p>Try another search or switch category.</p></div>`;
+    $("content").innerHTML = `<div class="empty"><p class="eyebrow">Library</p><h2 class="serif">Nothing here yet.</h2><p>The API returned no titles. Add anime from your admin panel.</p></div>`;
     return;
   }
 
-  if (tab === "home" && !q) {
-    const feat = all.filter((c) => c.featured);
-    $("hero").innerHTML = hero(feat.length ? feat.slice(0, 5) : []);
-    $("content").innerHTML =
-      rail("Recently added", all.slice(0, 14), "r-new") +
-      rail("Anime", all.filter((c) => c.type === "anime").slice(0, 14), "r-anime") +
-      rail("Series", all.filter((c) => c.type === "series").slice(0, 14), "r-series") +
-      rail("Movies", all.filter((c) => c.type === "movie").slice(0, 14), "r-movie");
-  } else {
-    $("hero").innerHTML = "";
-    const title = q ? `Results for “${esc(query.trim())}”` : { anime: "Anime", series: "Series", movie: "Movies" }[tab];
-    const sorted = [...list].sort((a, b) => String(a.title).localeCompare(String(b.title)));
-    $("content").innerHTML = `<section class="rail"><div class="rh"><h2 class="serif">${title}</h2><span>${list.length} title${list.length === 1 ? "" : "s"}</span></div><div class="grid-all">${sorted.map(card).join("")}</div></section>`;
+  let list = all;
+  if (tab !== "home") list = list.filter((c) => String(c.type || "").toUpperCase() === tab);
+  if (letter !== "*") list = list.filter((c) => letterOf(c) === letter);
+  if (q) list = list.filter((c) => `${c.name || ""} ${c.jname || ""}`.toLowerCase().includes(q));
+
+  $("hero").innerHTML = tab === "home" && !q && letter === "*" ? hero() : "";
+
+  const letters = ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  const az = `<div class="az" role="group" aria-label="Filter by letter"><button data-l="*" aria-pressed="${letter === "*"}">All</button>${letters.map((l) => `<button data-l="${l}" aria-pressed="${letter === l}">${l}</button>`).join("")}</div>`;
+  const title = q ? `Results for “${esc(query.trim())}”` : tab === "home" ? "All anime" : (tabs.find((t) => t[0] === tab) || [, ""])[1];
+
+  if (!list.length) {
+    $("content").innerHTML = `<section class="rail"><div class="rh"><h2 class="serif">${title}</h2></div>${az}<div class="empty"><h2 class="serif">No results.</h2><p>Try another search, letter or category.</p></div></section>`;
+    return;
   }
+  const page = list.slice(0, shown);
+  $("content").innerHTML = `<section class="rail"><div class="rh"><h2 class="serif">${title}</h2><span>${list.length} title${list.length === 1 ? "" : "s"}</span></div>${az}
+    <div class="grid-all">${page.map(card).join("")}</div>
+    ${list.length > shown ? `<button class="more" id="more">Load more</button>` : ""}</section>`;
 }
 
-/* ---------- Events ---------- */
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-tab]");
-  if (t) { tab = t.dataset.tab; query = ""; $("q").value = ""; render(); return; }
+  if (t) { tab = t.dataset.tab; query = ""; letter = "*"; shown = PAGE; $("q").value = ""; render(); return; }
+  const l = e.target.closest("[data-l]");
+  if (l) { letter = l.dataset.l; shown = PAGE; render(); return; }
   const d = e.target.closest("[data-i]");
   if (d) { heroIdx = Number(d.dataset.i); render(); return; }
+  if (e.target.closest("#more")) { shown += PAGE; render(); return; }
   if (e.target.closest("#avatar")) { const o = $("pop").classList.toggle("open"); $("avatar").setAttribute("aria-expanded", String(o)); return; }
   if (!e.target.closest("#pop")) { $("pop").classList.remove("open"); $("avatar").setAttribute("aria-expanded", "false"); }
 });
 document.addEventListener("keydown", (e) => e.key === "Escape" && $("pop").classList.remove("open"));
-let timer; $("q").addEventListener("input", (e) => { clearTimeout(timer); timer = setTimeout(() => { query = e.target.value; render(); }, 200); });
+let timer; $("q").addEventListener("input", (ev) => { clearTimeout(timer); timer = setTimeout(() => { query = ev.target.value; shown = PAGE; render(); }, 200); });
 $("signout").addEventListener("click", async () => { try { await A.signOut(auth); } finally { location.replace(LOGIN_PAGE); } });
 
 boot();

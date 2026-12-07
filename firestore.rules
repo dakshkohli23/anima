@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // The administrator (change the email if yours is different; keep it lowercase).
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == "dlaize@dlaize.com";
+    }
+
+    // Invite-only: an email must be approved in Admin panel -> Members.
+    function isMember() {
+      return signedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/members/$(request.auth.token.email)) &&
+         get(/databases/$(database)/documents/members/$(request.auth.token.email)).data.active == true)
+      );
+    }
+
+    // Titles added / edited / hidden from the admin panel.
+    match /anime/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    // Approved members (document id = the member's lowercase email).
+    match /members/{email} {
+      allow read: if isAdmin() || (signedIn() && request.auth.token.email == email);
+      allow write: if isAdmin();
+    }
+
+    // Everything else is closed.
+  }
+}
