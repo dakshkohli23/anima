@@ -168,9 +168,7 @@ const firebaseConfig = {
   messagingSenderId: "304073723866",
   appId: "1:304073723866:web:1b4d9115c7612422247ae3",
 };
-const ADMIN_EMAIL = "dlaize@dlaize.com";   // must match firestore.rules
 const LOGIN_PAGE = "index.html";
-const API = "https://raw.githubusercontent.com/dakshkohli23/animenation-api/main";
 /* ====================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -203,29 +201,26 @@ const V = "13.4.0";
   A.onAuthStateChanged(auth, async (user) => {
     if (!user) return location.replace(LOGIN_PAGE);
     document.body.classList.remove("gated");
-    if (user.email.toLowerCase() !== ADMIN_EMAIL) { $("app").style.display = "none"; $("denied").style.display = "grid"; return; }
+    let ok = false;
+    try { ok = (await F.getDoc(F.doc(db, "admins", user.uid))).exists(); } catch {}
+    if (!ok) { $("app").style.display = "none"; $("denied").style.display = "grid"; return; }
     $("me").textContent = user.email;
     await loadAll();
   });
 })();
 
-async function getJson(p) { const r = await fetch(`${API}/${p}`); if (!r.ok) throw new Error(`${p} → HTTP ${r.status}`); return r.json(); }
+const okJson = (r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
 
 async function loadAll() {
   $("main").innerHTML = '<div class="center" style="min-height:50vh"><div class="spin"></div></div>';
   loadErr = "";
-  const [a, p, an, mm] = await Promise.allSettled([
-    getJson("getAllAnime/az-list"), getJson("editor-pick"),
-    F.getDocs(F.collection(db, "anime")), F.getDocs(F.collection(db, "members")),
-  ]);
-  api = a.status === "fulfilled" && Array.isArray(a.value) ? a.value : [];
-  apiPicks = p.status === "fulfilled" && Array.isArray(p.value) ? p.value : [];
+  const [an, mm] = await Promise.allSettled([F.getDocs(F.collection(db, "anime")), F.getDocs(F.collection(db, "members"))]);
+  api = []; apiPicks = [];
   custom = new Map(); members = [];
   const errs = [];
-  if (a.status === "rejected") errs.push("Couldn't read your API (" + a.reason.message + ").");
   if (an.status === "fulfilled") an.value.docs.forEach((d) => custom.set(d.id, { animeId: d.id, ...d.data() })); else errs.push("Firestore 'anime': " + (an.reason.code || an.reason.message));
   if (mm.status === "fulfilled") members = mm.value.docs.map((d) => ({ id: d.id, ...d.data() })); else errs.push("Firestore 'members': " + (mm.reason.code || mm.reason.message));
-  if (errs.length) loadErr = errs.join(" ") + (errs.some((e) => /permission|Firestore/.test(e)) ? " → Create the Firestore database and publish firestore.rules (see the guide)." : "");
+  if (errs.length) loadErr = errs.join(" ") + " → Create the Firestore database and publish firestore.rules (see the guide).";
   render();
 }
 
@@ -254,33 +249,33 @@ function vDash() {
   const r = rows();
   const active = members.filter((m) => m.active).length;
   return `<div class="top"><div><h1>Dashboard</h1><p class="sub">Manage the whole AniPulse library from here.</p></div>
-    <div style="display:flex;gap:8px"><button class="btn" data-act="add">+ Add anime</button><button class="btn o" data-act="reload">↻ Refresh</button></div></div>
+    <div style="display:flex;gap:8px"><button class="btn" data-act="add">+ Add anime</button><button class="btn o" data-act="import">⬇ Import from API</button><button class="btn o" data-act="reload">↻ Refresh</button></div></div>
     <div class="stats">
-      <div class="stat"><b>${r.length}</b><span>Titles on the site</span></div>
-      <div class="stat"><b>${r.filter((x) => x.source === "custom").length}</b><span>Added from admin</span></div>
+      <div class="stat"><b>${r.length}</b><span>Titles in library</span></div>
+      <div class="stat"><b>${r.filter((x) => x.source === "custom").length}</b><span>Live on the site</span></div>
       <div class="stat"><b>${r.filter((x) => x.isHidden).length}</b><span>Hidden</span></div>
       <div class="stat"><b>${apiPicks.length + [...custom.values()].filter((c) => c.editorPick && !c.hidden).length}</b><span>Editor's picks</span></div>
       <div class="stat"><b>${active}<small style="font-size:16px;color:var(--mute)"> / ${members.length}</small></b><span>Active members</span></div>
     </div>
     <div class="box"><h2>How it works</h2><ul>
-      <li><b>Your existing API</b> titles show up under Anime with the “API” tag. You can edit them (creates an override), or hide them.</li>
-      <li><b>Titles you add here</b> are saved in Firestore and appear at the top of the home page instantly.</li>
+      <li><b>Everything lives in your private Firestore</b> — titles, episodes, editor's picks and members. Nothing is stored in the website's code.</li>
+      <li><b>Import from API</b> copies your old API's titles into Firestore once. After that you can make the API repo private.</li>
       <li><b>Members</b> must be approved here before they can see anything — even if their login exists.</li></ul></div>`;
 }
 
 function srcChip(m) {
-  return m.isHidden ? '<span class="chip r">Hidden</span>' : m.source === "custom" ? '<span class="chip g">Custom</span>' : m.source === "override" ? '<span class="chip y">Edited</span>' : '<span class="chip">API</span>';
+  return m.isHidden ? '<span class="chip r">Hidden</span>' : m.source === "custom" ? '<span class="chip g">Live</span>' : m.source === "override" ? '<span class="chip y">Edited</span>' : '<span class="chip">API</span>';
 }
 
 function vAnime() {
   const ql = q.trim().toLowerCase();
   let r = rows();
-  if (srcFilter !== "all") r = r.filter((x) => srcFilter === "hidden" ? x.isHidden : x.source === srcFilter);
+  if (srcFilter !== "all") r = r.filter((x) => srcFilter === "hidden" ? x.isHidden : !!x.editorPick);
   if (ql) r = r.filter((x) => `${x.name || ""} ${x.jname || ""} ${x.animeId}`.toLowerCase().includes(ql));
   const page = r.slice(0, shown);
-  return `<div class="top"><div><h1>Anime</h1><p class="sub">${r.length} title${r.length === 1 ? "" : "s"}</p></div><button class="btn" data-act="add">+ Add anime</button></div>
+  return `<div class="top"><div><h1>Anime</h1><p class="sub">${r.length} title${r.length === 1 ? "" : "s"}</p></div><div style="display:flex;gap:8px"><button class="btn o" data-act="import">⬇ Import from API</button><button class="btn" data-act="add">+ Add anime</button></div></div>
     <div class="tools"><input type="search" id="q" placeholder="Search title or ID…" value="${esc(q)}" aria-label="Search">
-      <select id="srcf" aria-label="Filter"><option value="all">All</option><option value="custom">Custom</option><option value="override">Edited</option><option value="api">API</option><option value="hidden">Hidden</option></select></div>
+      <select id="srcf" aria-label="Filter"><option value="all">All</option><option value="hidden">Hidden</option><option value="pick">Editor's picks</option></select></div>
     <div class="tablewrap"><table><thead><tr><th></th><th>Title</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>
     ${page.map((m) => `<tr>
       <td style="width:50px">${httpsOk(m.imgUrl || "") ? `<img class="thumb" src="${esc(m.imgUrl)}" alt="" loading="lazy">` : '<span class="thumb"></span>'}</td>
@@ -386,12 +381,49 @@ $("form").addEventListener("submit", async (e) => {
 });
 $("dlg-x").onclick = $("f-cancel").onclick = () => dlg.close();
 
+/* ---------------- one-time import from your old API ---------------- */
+async function importApi() {
+  const base = (prompt("Paste your API base URL — the folder that contains getAllAnime/az-list and editor-pick.\n(It is used once and is NOT saved anywhere.)") || "").trim().replace(/\/+$/, "");
+  if (!base) return;
+  if (!/^https:\/\//i.test(base)) return toast("The URL must start with https://");
+  toast("Reading API…");
+  let list, picks;
+  try { [list, picks] = await Promise.all([fetch(base + "/getAllAnime/az-list").then(okJson), fetch(base + "/editor-pick").then(okJson).catch(() => [])]); }
+  catch (ex) { return toast("Couldn't read the API: " + ex.message); }
+  if (!Array.isArray(list)) return toast("That doesn't look like your az-list.");
+  const str = (v) => (v == null ? "" : String(v));
+  const docs = new Map();
+  for (const c of list) {
+    if (!c || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(str(c.animeId)) || custom.has(c.animeId)) continue;
+    docs.set(c.animeId, { animeId: c.animeId, name: str(c.name), jname: str(c.jname), type: str(c.type).toLowerCase() || "tv", sub: str(c.sub), dub: str(c.dub), hindi: str(c.hindi), totalEpisodes: str(c.totalEpisodes),
+      releaseDate: "", genres: genresOf(c), imgUrl: httpsOk(str(c.imgUrl)) ? c.imgUrl : "", cover: "", description: "", episodes: [], isAdult: adultOf(c), editorPick: false, hidden: false, createdAt: 1, updatedAt: Date.now() });
+  }
+  for (const p of Array.isArray(picks) ? picks : []) {
+    const d = docs.get(p.animeId);
+    if (!d) continue;
+    d.editorPick = true; d.cover = httpsOk(str(p.cover)) ? p.cover : ""; d.description = str(p.description).replace(/<[^>]*>/g, ""); d.releaseDate = str(p.releaseDate);
+    if (genresOf(p).length) d.genres = genresOf(p);
+  }
+  if (!docs.size) return toast("Nothing new to import.");
+  if (!confirm("Import " + docs.size + " titles into your private library? Titles you already have are skipped.")) return;
+  try {
+    const arr = [...docs.values()];
+    for (let i = 0; i < arr.length; i += 400) {
+      const b = F.writeBatch(db);
+      arr.slice(i, i + 400).forEach((d) => b.set(F.doc(db, "anime", d.animeId), d));
+      await b.commit();
+    }
+    toast("Imported " + docs.size + " titles"); await loadAll();
+  } catch (ex) { toast("Import failed: " + (ex.code || ex.message)); }
+}
+
 /* ---------------- actions ---------------- */
 async function act(a, id) {
   try {
     if (a === "add") return openForm();
     if (a === "edit") return openForm(id);
     if (a === "reload") return loadAll();
+    if (a === "import") return importApi();
     if (a === "more") { shown += 50; return render(); }
     if (a === "hide") {
       const ex = custom.get(id);

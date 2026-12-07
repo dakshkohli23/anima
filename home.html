@@ -166,11 +166,8 @@ const firebaseConfig = {
   appId: "1:304073723866:web:1b4d9115c7612422247ae3",
 };
 const LOGIN_PAGE = "index.html";
-const ADMIN_EMAIL = "dlaize@dlaize.com";   // same email as in firestore.rules
 const ADMIN_PAGE = "admin.html";
 const ANIME_PAGE = "anime.html";   // next page: anime.html?id=<animeId>
-/* Your anime API (same as $mainApi in your PHP site). Change here if yours differs. */
-const API = "https://raw.githubusercontent.com/dakshkohli23/animenation-api/main";
 /* ================================================================================================ */
 
 const $ = (id) => document.getElementById(id);
@@ -211,7 +208,8 @@ async function boot() {
     $("avatar").textContent = name.trim().charAt(0).toUpperCase();
     $("who-name").textContent = name;
     $("who-mail").textContent = user.email;
-    const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
+    let isAdmin = false;
+    try { isAdmin = (await F.getDoc(F.doc(db, "admins", user.uid))).exists(); } catch {}
     if (isAdmin) $("admin-link").hidden = false;
     // invite-only gate: the administrator must approve each email (Admin panel → Members)
     if (!isAdmin) {
@@ -224,7 +222,7 @@ async function boot() {
         return;
       }
     }
-    await load(isAdmin);
+    await load();
   });
 }
 
@@ -233,45 +231,20 @@ function blocked() {
   $("content").innerHTML = `<div class="empty"><p class="eyebrow">Private library</p><h2 class="serif">Your account isn't approved yet.</h2><p>Ask the administrator to approve <b>${esc(auth.currentUser.email)}</b>.</p></div>`;
 }
 
-async function getJson(path) {
-  const r = await fetch(`${API}/${path}`);
-  if (!r.ok) throw new Error(`${path} → HTTP ${r.status}`);
-  return r.json();
-}
-
 async function load() {
   $("content").innerHTML = `<div class="grid-all" style="padding-top:28px" aria-busy="true">${Array.from({ length: 12 }, () => '<div class="sk"></div>').join("")}</div>`;
-  let list = [], pk = [], custom = [];
+  let docs = [];
   try {
-    [list, pk] = await Promise.all([getJson("getAllAnime/az-list"), getJson("editor-pick").catch(() => [])]);
-  } catch (e) {
-    console.error("[home] API load failed:", e.message);
-  }
-  try {   // titles added / edited / hidden from the admin panel
     const snap = await F.getDocs(F.collection(db, "anime"));
-    custom = snap.docs.map((d) => ({ animeId: d.id, ...d.data() }));
-  } catch (e) { console.warn("[home] admin titles unavailable:", e.code); }
-
-  const map = new Map();
-  (Array.isArray(list) ? list : []).forEach((c) => map.set(c.animeId, c));
-  const fresh = [];
-  custom.forEach((c) => { if (map.has(c.animeId)) map.set(c.animeId, { ...map.get(c.animeId), ...c }); else { map.set(c.animeId, c); fresh.push(c.animeId); } });
-  const freshSet = new Set(fresh);
-  const rest = [...map.values()].filter((c) => !freshSet.has(c.animeId));
-  const added = fresh.map((id) => map.get(id)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  all = [...added, ...rest].filter((c) => !c.hidden && c.name);
-
-  const hidden = new Set(custom.filter((c) => c.hidden).map((c) => c.animeId));
-  picks = [
-    ...custom.filter((c) => c.editorPick && !c.hidden).map((c) => ({ ...c, cover: c.cover || c.imgUrl })),
-    ...(Array.isArray(pk) ? pk : []).filter((c) => !hidden.has(c.animeId)),
-  ].slice(0, 10);
-
-  if (!all.length) {
+    docs = snap.docs.map((d) => ({ animeId: d.id, ...d.data() }));
+  } catch (e) {
+    console.error("[home] library load failed:", e.code, e.message);
     $("hero").innerHTML = "";
-    $("content").innerHTML = `<p class="err" role="alert">Couldn't load the library. Try again in a moment.</p>`;
+    $("content").innerHTML = `<p class="err" role="alert">Couldn't load the library. Try again in a moment.<br><small>${esc(e.code || "unknown")}</small></p>`;
     return;
   }
+  all = docs.filter((c) => !c.hidden && c.name).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0) || String(a.name).localeCompare(String(b.name)));
+  picks = all.filter((c) => c.editorPick).map((c) => ({ ...c, cover: c.cover || c.imgUrl })).slice(0, 10);
   render();
 }
 
@@ -318,7 +291,7 @@ function render() {
 
   if (all.length === 0) {
     $("hero").innerHTML = "";
-    $("content").innerHTML = `<div class="empty"><p class="eyebrow">Library</p><h2 class="serif">Nothing here yet.</h2><p>The API returned no titles. Add anime from your admin panel.</p></div>`;
+    $("content").innerHTML = `<div class="empty"><p class="eyebrow">Library</p><h2 class="serif">Nothing here yet.</h2><p>Add anime from the Admin panel.</p></div>`;
     return;
   }
 
