@@ -1,0 +1,51 @@
+  :root{
+    --bg:#fff; --panel:#f7f4ff; --violet:#895efa; --violet-deep:#6f45e0; --violet-50:#f3eeff;
+    --text:#0c0e1f; --lime:#00c39a; --mute:#6b6880; --line:#e4ddf7; --danger:#b4233f; --danger-bg:#fdecef;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{font-family:Nunito,system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .page{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+  .left{display:flex;flex-direction:column;padding:28px clamp(20px,5vw,64px)}
+  .brand{color:inherit;text-decoration:none;font-family:Bungee,sans-serif;font-size:24px;letter-spacing:.02em;display:inline-flex;align-items:center;gap:8px;line-height:1}
+  .brand i{width:.7em;height:.7em;background:var(--lime);border-radius:2px;box-shadow:0 0 0 2px var(--violet);display:inline-block}
+  main{flex:1;width:100%;max-width:400px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;padding:40px 0}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:44px;line-height:1.05;letter-spacing:-.01em;margin-top:8px}
+  form{margin-top:28px;display:grid;gap:20px}
+  label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+  .row{display:flex;justify-content:space-between;align-items:baseline}
+  .row a{font-size:12px;font-weight:800;color:var(--violet);text-decoration:none}
+  .row a:hover{text-decoration:underline}
+  .field{position:relative}
+  input[type=email],input[type=password],input[type=text]{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font:600 15px Nunito,sans-serif;color:var(--text);background:#fff;transition:border-color .15s,box-shadow .15s}
+  input:hover{border-color:#bfb0ee}
+  input:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(126,59,237,.25)}
+  input[aria-invalid=true]{border-color:var(--danger)}
+  .field input{padding-right:48px}
+  .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:6px;background:none;cursor:pointer;display:grid;place-items:center;color:#5b5775}
+  .eye:hover{background:#efe9ff}
+  .err{font-size:12px;font-weight:800;color:var(--danger);margin-top:5px}
+  .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer;margin:0}
+  .check input{width:16px;height:16px;accent-color:var(--violet)}
+  .btn{min-height:48px;border:0;border-radius:8px;background:var(--violet);color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s}
+  .btn:hover{background:var(--violet-deep)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;display:none}
+  .loading .spin{display:inline-block}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .alert{border:1px solid rgba(180,35,63,.3);background:var(--danger-bg);color:var(--danger);border-radius:6px;padding:10px 14px;font-size:14px;font-weight:700}
+  .alert.ok{border-color:rgba(0,195,154,.35);background:#e6f8f3;color:#08755e}
+  .note{margin-top:28px;font-size:14px;color:var(--mute)}
+  footer{font-size:12px;color:var(--mute)}
+  :focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:3px}
+  .right{background:linear-gradient(-45deg,#cfbefd 0,#895efa 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(32px,4vw,56px)}
+  .big{font-family:Bungee,sans-serif;font-size:clamp(52px,7.4vw,116px);line-height:.95;color:#0c0e1f}
+  .big span{display:inline-block;margin-top:14px;padding:2px 10px 6px;background:#0c0e1f;color:#fff;line-height:1}
+  .tag{margin-top:24px;max-width:360px;color:#0c0e1f;font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600}
+  @media(max-width:900px){
+    .page{grid-template-columns:1fr}
+    .right{display:none}
+    h1{font-size:38px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}

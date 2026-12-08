@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Administrator = a document admins/<your UID> that YOU create once in the Firebase console.
+    // (No email or UID is written in the website's code.)
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Invite-only: an email must be approved in Admin panel -> Members.
+    function isMember() {
+      return signedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/members/$(request.auth.token.email)) &&
+         get(/databases/$(database)/documents/members/$(request.auth.token.email)).data.active == true)
+      );
+    }
+
+    // The whole library (titles, episodes, editor's picks).
+    match /anime/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    // Approved members (document id = the member's lowercase email).
+    match /members/{email} {
+      allow read: if isAdmin() || (signedIn() && request.auth.token.email == email);
+      allow write: if isAdmin();
+    }
+
+    // A user may only check whether THEY are an admin. Nobody can write here from the website.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Everything else is closed.
+  }
+}
