@@ -89,6 +89,15 @@
   .ferr{color:var(--danger);font-weight:800;font-size:13px}
   .inline{display:grid;grid-template-columns:1.4fr 1fr auto;gap:10px;align-items:end}
 
+  .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:14px}
+  .rc{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .rc img{width:64px;height:90px;object-fit:cover;border-radius:6px;background:#ece6ff;flex:none}
+  .rc .t{font-weight:800;line-height:1.25}.rc .m{font-size:12px;color:var(--mute);margin:2px 0 8px}
+  .rc .grow{flex:1;min-width:0}
+  .aopt{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+  .aopt label{display:flex;align-items:center;gap:8px;margin:0;color:var(--text);font-size:14px;cursor:pointer}
+  .aopt input{width:16px;height:16px;min-height:0;accent-color:var(--violet)}
+  .eptab input{min-height:34px;font-size:13px}.eptab td{padding:6px 8px}
   #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200}
   #toast.show{opacity:1}
   .banner{background:#fdecef;border:1px solid #f0b8c4;color:var(--danger);border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:16px;font-size:14px}
@@ -118,7 +127,10 @@
   <aside>
     <div class="brand"><i></i>ANIPULSE <small>ADMIN</small></div>
     <button class="nav" data-view="dash" aria-current="true">📊 Dashboard</button>
-    <button class="nav" data-view="anime">🎬 Anime</button>
+    <button class="nav" data-view="add">➕ Add from AniList</button>
+    <button class="nav" data-view="anime">🎬 Library</button>
+    <button class="nav" data-view="eps">📺 Episodes</button>
+    <button class="nav" data-view="picks">⭐ Editor's Pick</button>
     <button class="nav" data-view="members">👥 Members</button>
     <div class="sp"></div>
     <a class="nav btn o sm" href="home.html" style="justify-content:center">← View site</a>
@@ -141,6 +153,7 @@
     <div><label for="f-hindi">Hindi episodes</label><input id="f-hindi" maxlength="6" inputmode="numeric"></div>
     <div><label for="f-total">Total episodes</label><input id="f-total" maxlength="6" inputmode="numeric"></div>
     <div><label for="f-year">Release year</label><input id="f-year" maxlength="4" inputmode="numeric"></div>
+    <div><label for="f-alid">AniList ID <span class="idl">(optional, enables Sync)</span></label><input id="f-alid" maxlength="9" inputmode="numeric"></div>
     <div><label for="f-genres">Genres</label><input id="f-genres" placeholder="Action, Drama, Fantasy"></div>
     <div class="full"><label for="f-img">Poster image URL (https) *</label><input id="f-img" type="url" placeholder="https://..."></div>
     <div class="full"><label for="f-cover">Cover / banner URL (https)</label><input id="f-cover" type="url" placeholder="https://... (used in Editor's Pick)"></div>
@@ -228,7 +241,7 @@ async function loadAll() {
 function render() {
   document.querySelectorAll("aside .nav[data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
   const banner = loadErr ? `<div class="banner" role="alert">${esc(loadErr)}</div>` : "";
-  $("main").innerHTML = banner + (view === "dash" ? vDash() : view === "anime" ? vAnime() : vMembers());
+  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers }[view] || vDash)());
 }
 
 function rows() {
@@ -284,6 +297,7 @@ function vAnime() {
       <td>${srcChip(m)}${m.editorPick ? '<span class="chip">★ Pick</span>' : ""}${adultOf(m) ? '<span class="chip r">18+</span>' : ""}</td>
       <td class="act">
         <button class="btn o sm" data-act="edit" data-id="${esc(m.animeId)}">Edit</button>
+        ${m.anilistId ? `<button class="btn o sm" data-act="sync" data-id="${esc(m.animeId)}" title="Refresh info from AniList">↻ Sync</button>` : ""}
         ${m.isHidden ? `<button class="btn o sm" data-act="unhide" data-id="${esc(m.animeId)}">Unhide</button>` : `<button class="btn o sm" data-act="hide" data-id="${esc(m.animeId)}">Hide</button>`}
         ${m.source === "custom" ? `<button class="btn d sm" data-act="del" data-id="${esc(m.animeId)}">Delete</button>` : m.source === "override" ? `<button class="btn d sm" data-act="del" data-id="${esc(m.animeId)}">Reset</button>` : ""}
       </td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--mute)">Nothing found.</td></tr>'}
@@ -333,7 +347,7 @@ function openForm(id) {
     fld("year").value = m.releaseDate || ""; fld("genres").value = genresOf(m).join(", ");
     fld("img").value = m.imgUrl || ""; fld("cover").value = m.cover || ""; fld("desc").value = m.description || "";
     fld("eps").value = (Array.isArray(m.episodes) ? m.episodes : []).map((e) => [e.number, e.title, e.server1, e.server2].map((x) => x ?? "").join(" | ")).join("\n");
-    fld("pick").checked = !!m.editorPick; fld("adult").checked = adultOf(m); fld("hidden").checked = !!m.isHidden;
+    fld("alid").value = m.anilistId || ""; fld("pick").checked = !!m.editorPick; fld("adult").checked = adultOf(m); fld("hidden").checked = !!m.isHidden;
   }
   dlg.showModal();
   fld("name").focus();
@@ -364,18 +378,22 @@ $("form").addEventListener("submit", async (e) => {
     episodes.push({ number: n, title: p[1] || "", server1: p[2] || "", server2: p[3] || "" });
   }
   const prev = custom.get(id);
+  const alid = fld("alid").value.trim();
+  if (alid && !/^\d{1,9}$/.test(alid)) return err("AniList ID must be a number.");
   const data = {
     animeId: id, name, jname: fld("jname").value.trim(), type: fld("type").value,
     sub: nums[0], dub: nums[1], hindi: nums[2], totalEpisodes: nums[3], releaseDate: nums[4],
     genres: fld("genres").value.split(",").map((g) => g.trim()).filter(Boolean),
     imgUrl: img, cover, description: fld("desc").value.trim(), episodes,
     isAdult: fld("adult").checked, editorPick: fld("pick").checked, hidden: fld("hidden").checked,
+    anilistId: alid ? Number(alid) : null,
     createdAt: prev?.createdAt || Date.now(), updatedAt: Date.now(),
   };
   $("f-save").disabled = true;
   try {
-    await F.setDoc(F.doc(db, "anime", id), data);
-    custom.set(id, data); dlg.close(); toast("Saved"); render();
+    const full = { ...(prev || {}), ...data };
+    await F.setDoc(F.doc(db, "anime", id), full);
+    custom.set(id, full); dlg.close(); toast("Saved"); render();
   } catch (ex) { err("Couldn't save: " + (ex.code || ex.message)); }
   finally { $("f-save").disabled = false; }
 });
@@ -417,13 +435,170 @@ async function importApi() {
   } catch (ex) { toast("Import failed: " + (ex.code || ex.message)); }
 }
 
+/* ================= AniList ================= */
+const FORMAT = { TV: "tv", TV_SHORT: "tv", MOVIE: "movie", OVA: "ova", ONA: "ona", SPECIAL: "special", MUSIC: "special" };
+const MEDIA_Q = `query($id:Int){Media(id:$id,type:ANIME){id title{romaji english native} synonyms format status description(asHtml:false) duration episodes season seasonYear
+  startDate{year month day} endDate{year month day} averageScore genres isAdult countryOfOrigin coverImage{extraLarge large} bannerImage studios(isMain:true){nodes{name}}
+  nextAiringEpisode{episode} characters(perPage:12,sort:ROLE){edges{role node{name{full} image{large}}}} streamingEpisodes{title}}}`;
+const SEARCH_Q = `query($s:String){Page(perPage:12){media(search:$s,type:ANIME,sort:SEARCH_MATCH){id title{romaji english} format status seasonYear episodes coverImage{medium} isAdult}}}`;
+
+async function anilist(query, variables) {
+  const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query, variables }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 429) throw new Error("AniList rate limit — wait a minute and try again.");
+  if (!r.ok || j.errors) throw new Error(j.errors?.[0]?.message || "AniList error (HTTP " + r.status + ")");
+  return j.data;
+}
+
+function mapMedia(m) {
+  const clean = (t) => String(t || "").replace(/<br\s*\/?>/gi, "\n").replace(/~!.*?!~/gs, "").replace(/<[^>]*>/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  const released = m.status === "FINISHED" ? (m.episodes || 0) : m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : (m.episodes || 0);
+  const date = (d) => (d && d.year ? { year: d.year, month: d.month || null, day: d.day || null } : null);
+  const https = (u) => (httpsOk(u || "") ? u : "");
+  return {
+    anilistId: m.id,
+    name: m.title.english || m.title.romaji || m.title.native || "Untitled", jname: m.title.romaji || "",
+    type: FORMAT[m.format] || "tv",
+    totalEpisodes: m.episodes ? String(m.episodes) : "", sub: released > 0 ? String(released) : "",
+    releaseDate: m.seasonYear ? String(m.seasonYear) : m.startDate?.year ? String(m.startDate.year) : "",
+    genres: m.genres || [], description: clean(m.description),
+    imgUrl: https(m.coverImage?.extraLarge || m.coverImage?.large), cover: https(m.bannerImage || m.coverImage?.extraLarge),
+    isAdult: !!m.isAdult, status: m.status || "", score: m.averageScore ?? null, duration: m.duration ?? null,
+    season: m.season || "", country: m.countryOfOrigin || "", synonyms: (m.synonyms || []).slice(0, 8),
+    studios: (m.studios?.nodes || []).map((n) => n.name), startDate: date(m.startDate), endDate: date(m.endDate),
+    characters: (m.characters?.edges || []).filter((e) => e.node?.image?.large).slice(0, 12).map((e) => ({ name: e.node.name.full, role: e.role || "", image: e.node.image.large })),
+  };
+}
+function epsFrom(m, existing = []) {
+  const count = Math.min(m.episodes || (m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : 0) || 0, 2000);
+  const titles = new Map();
+  (m.streamingEpisodes || []).forEach((s) => { const x = /Episode\s+(\d+)\s*[-–:]?\s*(.*)/i.exec(s.title || ""); if (x && x[2]) titles.set(Number(x[1]), x[2].trim()); });
+  const have = new Set(existing.map((e) => Number(e.number)));
+  const out = [...existing];
+  for (let n = 1; n <= count; n++) if (!have.has(n)) out.push({ number: n, title: titles.get(n) || "Episode " + n, server1: "", server2: "" });
+  return out.sort((a, b) => a.number - b.number);
+}
+
+let alQ = "", alRes = [], alMsg = "", alBusy = false;
+const alMeta = (m) => [String(m.format || "").replace("_", " "), m.seasonYear, m.episodes ? m.episodes + " eps" : "", m.status ? m.status.toLowerCase().replace("_", " ") : ""].filter(Boolean).join(" · ");
+
+function vAdd() {
+  const added = new Set([...custom.values()].map((c) => c.anilistId).filter(Boolean));
+  return `<div class="top"><div><h1>Add from AniList</h1><p class="sub">Type a name, an AniList ID, or paste an anilist.co link — all the info is filled in automatically.</p></div></div>
+    <div class="box"><form id="alform" class="tools" style="margin:0" novalidate>
+      <input id="al-q" type="search" placeholder="e.g. Solo Leveling  ·  151807  ·  https://anilist.co/anime/151807" value="${esc(alQ)}" style="max-width:none;flex:1" aria-label="AniList search">
+      <button class="btn" type="submit" ${alBusy ? "disabled" : ""}>${alBusy ? "Searching…" : "Search"}</button></form>
+      <div class="aopt"><label><input type="checkbox" id="al-pick"> Add as Editor's Pick</label><label><input type="checkbox" id="al-draft"> Add as hidden draft</label></div>
+      ${alMsg ? `<p class="hint" style="margin-top:10px" role="status">${esc(alMsg)}</p>` : ""}</div>
+    <div class="res">${alRes.map((m) => `<div class="rc">${httpsOk(m.coverImage?.medium || "") ? `<img src="${esc(m.coverImage.medium)}" alt="" loading="lazy">` : "<img alt=''>"}
+      <div class="grow"><div class="t">${esc(m.title.english || m.title.romaji)}</div><div class="m">${esc(m.title.romaji !== (m.title.english || m.title.romaji) ? m.title.romaji + " · " : "")}${esc(alMeta(m))}${m.isAdult ? " · 18+" : ""} · #${m.id}</div>
+      ${added.has(m.id) ? '<span class="chip g">Added ✓</span>' : `<button class="btn sm" data-act="aladd" data-id="${m.id}">+ Add to library</button>`}</div></div>`).join("")}</div>`;
+}
+
+async function alSearch(text) {
+  alQ = text.trim(); alRes = []; alMsg = "";
+  if (!alQ) return render();
+  alBusy = true; render();
+  try {
+    const link = /anilist\.co\/anime\/(\d+)/i.exec(alQ);
+    const id = link ? Number(link[1]) : /^\d+$/.test(alQ) ? Number(alQ) : 0;
+    if (id) { const d = await anilist(MEDIA_Q, { id }); alRes = d.Media ? [d.Media] : []; }
+    else { const d = await anilist(SEARCH_Q, { s: alQ }); alRes = d.Page.media || []; }
+    if (!alRes.length) alMsg = "Nothing found on AniList for that.";
+  } catch (ex) { alMsg = ex.message.includes("Not Found") ? "No anime with that ID on AniList." : ex.message; }
+  alBusy = false; render();
+}
+
+const slugify2 = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100);
+async function alAdd(id) {
+  const pick = $("al-pick")?.checked, draft = $("al-draft")?.checked;
+  if ([...custom.values()].some((c) => c.anilistId === id)) return toast("Already in your library");
+  toast("Fetching full details…");
+  const m = (await anilist(MEDIA_Q, { id })).Media;
+  const d = mapMedia(m);
+  let slug = slugify2(m.title.english || m.title.romaji) || "anime-" + id;
+  if (custom.has(slug)) slug = (slug + "-" + (m.seasonYear || id)).slice(0, 120);
+  if (custom.has(slug)) slug = slug + "-" + id;
+  const doc = { ...d, animeId: slug, dub: "", hindi: "", episodes: epsFrom(m), editorPick: !!pick, hidden: !!draft, createdAt: Date.now(), updatedAt: Date.now() };
+  await F.setDoc(F.doc(db, "anime", slug), doc);
+  custom.set(slug, doc);
+  toast(`Added “${doc.name}”` + (draft ? " (hidden)" : "")); render();
+}
+
+async function alSync(id) {
+  const c = custom.get(id);
+  if (!c?.anilistId) return toast("Add an AniList ID in Edit first.");
+  toast("Syncing…");
+  const m = (await anilist(MEDIA_Q, { id: c.anilistId })).Media;
+  const d = mapMedia(m);
+  const full = { ...c, ...d, name: c.name, jname: c.jname || d.jname, sub: c.sub || d.sub, dub: c.dub || "", hindi: c.hindi || "", episodes: epsFrom(m, c.episodes || []), updatedAt: Date.now() };
+  await F.setDoc(F.doc(db, "anime", id), full); custom.set(id, full); toast("Synced from AniList"); render();
+}
+
+/* ================= Episodes tab ================= */
+let epId = "", epDraft = [];
+function vEps() {
+  const list = rows().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const opts = list.map((m) => `<option value="${esc(m.animeId)}" ${m.animeId === epId ? "selected" : ""}>${esc(m.name)}</option>`).join("");
+  let body = '<p class="sub">Choose an anime to manage its episodes and player server IDs.</p>';
+  if (epId && custom.has(epId)) {
+    body = `<div class="tools" style="margin-top:14px"><button class="btn o sm" data-act="epadd">+ Add episode</button><button class="btn o sm" data-act="epfill">Fill 1…N</button><button class="btn sm" data-act="epsave">Save episodes</button><span class="sub" style="align-self:center">${epDraft.length} episode${epDraft.length === 1 ? "" : "s"}</span></div>
+      <div class="tablewrap"><table class="eptab"><thead><tr><th style="width:80px">#</th><th>Title</th><th>Server 1 ID</th><th>Server 2 ID</th><th></th></tr></thead><tbody>
+      ${epDraft.map((e, i) => `<tr><td><input type="number" min="1" data-i="${i}" data-f="number" value="${esc(e.number)}" aria-label="Episode number"></td>
+        <td><input data-i="${i}" data-f="title" value="${esc(e.title)}" maxlength="200" aria-label="Title"></td>
+        <td><input data-i="${i}" data-f="server1" value="${esc(e.server1)}" maxlength="120" aria-label="Server 1"></td>
+        <td><input data-i="${i}" data-f="server2" value="${esc(e.server2)}" maxlength="120" aria-label="Server 2"></td>
+        <td><button class="btn d sm" data-act="epdel" data-i="${i}" aria-label="Delete episode">×</button></td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--mute)">No episodes yet. Use “Fill 1…N” or “Add episode”.</td></tr>'}
+      </tbody></table></div>`;
+  }
+  return `<div class="top"><div><h1>Episodes</h1></div></div><div class="tools"><select id="ep-sel" style="max-width:420px" aria-label="Anime"><option value="">Choose anime…</option>${opts}</select></div>${body}`;
+}
+
+/* ================= Editor's Pick tab ================= */
+let pq = "";
+function vPicks() {
+  const all = rows();
+  const picks = all.filter((m) => m.editorPick && !m.isHidden);
+  const ql = pq.trim().toLowerCase();
+  const cand = all.filter((m) => !m.editorPick && !m.isHidden && (!ql || `${m.name} ${m.jname || ""}`.toLowerCase().includes(ql))).slice(0, 15);
+  const item = (m, btn) => `<div class="rc">${httpsOk(m.imgUrl || "") ? `<img src="${esc(m.imgUrl)}" alt="" loading="lazy">` : "<img alt=''>"}<div class="grow"><div class="t">${esc(m.name)}</div><div class="m">${esc(String(m.type || "").toUpperCase())} · ${m.cover ? "has banner" : "no banner (poster used)"}</div>${btn}</div></div>`;
+  return `<div class="top"><div><h1>Editor's Pick</h1><p class="sub">These titles rotate in the big banner at the top of the home page.</p></div></div>
+    <div class="box"><h2>Current picks (${picks.length})</h2><div class="res">${picks.map((m) => item(m, `<button class="btn d sm" data-act="pickrm" data-id="${esc(m.animeId)}">Remove</button>`)).join("") || '<p class="sub">No picks yet — add some below.</p>'}</div></div>
+    <div class="box"><h2>Add a pick</h2><div class="tools" style="margin-top:8px"><input type="search" id="pq" placeholder="Search your library…" value="${esc(pq)}"></div>
+    <div class="res">${cand.map((m) => item(m, `<button class="btn sm" data-act="pickadd" data-id="${esc(m.animeId)}">★ Make pick</button>`)).join("")}</div></div>`;
+}
+async function setPick(id, v) {
+  const c = custom.get(id); const full = { ...c, editorPick: v, updatedAt: Date.now() };
+  await F.setDoc(F.doc(db, "anime", id), full); custom.set(id, full); toast(v ? "Added to Editor's Pick" : "Removed"); render();
+}
+
 /* ---------------- actions ---------------- */
-async function act(a, id) {
+async function act(a, id, b_i) {
   try {
     if (a === "add") return openForm();
     if (a === "edit") return openForm(id);
     if (a === "reload") return loadAll();
     if (a === "import") return importApi();
+    if (a === "aladd") return await alAdd(Number(id));
+    if (a === "sync") return await alSync(id);
+    if (a === "pickadd") return await setPick(id, true);
+    if (a === "pickrm") return await setPick(id, false);
+    if (a === "epadd") { const n = epDraft.reduce((x, e) => Math.max(x, Number(e.number) || 0), 0) + 1; epDraft.push({ number: n, title: "Episode " + n, server1: "", server2: "" }); return render(); }
+    if (a === "epdel") { epDraft.splice(Number(b_i), 1); return render(); }
+    if (a === "epfill") {
+      const n = parseInt(prompt("Create episodes 1 to … (how many?)") || "", 10);
+      if (!(n > 0 && n <= 2000)) return;
+      const have = new Set(epDraft.map((e) => Number(e.number)));
+      for (let i = 1; i <= n; i++) if (!have.has(i)) epDraft.push({ number: i, title: "Episode " + i, server1: "", server2: "" });
+      epDraft.sort((x, y) => x.number - y.number); return render();
+    }
+    if (a === "epsave") {
+      const nums = epDraft.map((e) => Number(e.number));
+      if (nums.some((n) => !(n > 0)) || new Set(nums).size !== nums.length) return toast("Episode numbers must be unique and above 0.");
+      const eps = epDraft.map((e) => ({ number: Number(e.number), title: String(e.title || "").trim(), server1: String(e.server1 || "").trim(), server2: String(e.server2 || "").trim() })).sort((x, y) => x.number - y.number);
+      const full = { ...custom.get(epId), episodes: eps, updatedAt: Date.now() };
+      await F.setDoc(F.doc(db, "anime", epId), full); custom.set(epId, full); epDraft = eps.map((e) => ({ ...e })); return toast("Episodes saved");
+    }
     if (a === "more") { shown += 50; return render(); }
     if (a === "hide") {
       const ex = custom.get(id);
@@ -457,16 +632,25 @@ document.addEventListener("click", (e) => {
   const n = e.target.closest("aside [data-view]");
   if (n) { view = n.dataset.view; shown = 50; return render(); }
   const b = e.target.closest("[data-act]");
-  if (b) act(b.dataset.act, b.dataset.id);
+  if (b) act(b.dataset.act, b.dataset.id, b.dataset.i);
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "q") { q = e.target.value; clearTimeout(document._t); document._t = setTimeout(() => { shown = 50; const pos = e.target.selectionStart; render(); const el = $("q"); el.focus(); el.setSelectionRange(pos, pos); }, 250); }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "srcf") { srcFilter = e.target.value; shown = 50; render(); $("srcf").value = srcFilter; } });
+document.addEventListener("change", (e) => {
+  if (e.target.id === "ep-sel") { epId = e.target.value; epDraft = epId ? (custom.get(epId)?.episodes || []).map((x) => ({ ...x })).sort((a, b) => a.number - b.number) : []; render(); }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.f && t.dataset.i != null && epDraft[t.dataset.i]) epDraft[t.dataset.i][t.dataset.f] = t.value;
+  if (t.id === "pq") { pq = t.value; clearTimeout(document._p); document._p = setTimeout(() => { const pos = t.selectionStart; render(); const el = $("pq"); el.focus(); el.setSelectionRange(pos, pos); }, 250); }
+});
 $("signout").onclick = async () => { try { await A.signOut(auth); } finally { location.replace(LOGIN_PAGE); } };
 
 /* approve member (+ optionally create the login with a secondary app so the admin stays signed in) */
 document.addEventListener("submit", async (e) => {
+  if (e.target.id === "alform") { e.preventDefault(); return alSearch($("al-q").value); }
   if (e.target.id !== "mform") return;
   e.preventDefault();
   const err = $("m-err"); err.hidden = true;
