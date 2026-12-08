@@ -179,7 +179,7 @@ let all = [];      // az-list
 let picks = [];    // editor-pick
 let tab = "home";  // home | TV | MOVIE | OVA | ONA | SPECIAL
 let letter = "*";
-let query = "";
+let query = new URLSearchParams(location.search).get("q") || "";
 let heroIdx = 0;
 let shown = PAGE;
 
@@ -329,6 +329,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => e.key === "Escape" && $("pop").classList.remove("open"));
 let timer; $("q").addEventListener("input", (ev) => { clearTimeout(timer); timer = setTimeout(() => { query = ev.target.value; shown = PAGE; render(); }, 200); });
+$("q").value = query;
 $("signout").addEventListener("click", async () => { try { await A.signOut(auth); } finally { location.replace(LOGIN_PAGE); } });
 
 boot();
