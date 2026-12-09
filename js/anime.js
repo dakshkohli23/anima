@@ -8,7 +8,7 @@ let ctx, anime = null, all = [];
   await load(ctx.isAdmin);
 })();
 
-function msg(t, p) { $("main").innerHTML = `<div class="wrap"><div class="empty"><h2 class="serif">${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="${HOME_PAGE}">← Back to library</a></p></div></div>`; }
+function msg(t, p) { $("main").innerHTML = `<div class="wrap"><div class="empty"><h2 class="serif">${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="${HOME_PAGE}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to library</a></p></div></div>`; }
 
 async function load(isAdmin) {
   const id = new URLSearchParams(location.search).get("id") || "";
@@ -33,7 +33,7 @@ function render() {
   const first = playable[0];
   const inWL = getWL().includes(a.animeId);
   const facts = [
-    ["Score", a.score ? "★ " + a.score : ""], ["Status", String(a.status || "").replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())],
+    ["Score", a.score ? "<i class=\"fa-solid fa-star\"></i> " + a.score : ""], ["Status", String(a.status || "").replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())],
     ["Episodes", [a.sub || (eps.length || ""), a.totalEpisodes].filter(Boolean).join(" / ")], ["Duration", a.duration ? a.duration + " min" : ""],
     ["Country", a.country || ""], ["Premiered", [a.season ? a.season[0] + a.season.slice(1).toLowerCase() : "", a.releaseDate].filter(Boolean).join(" ")],
     ["Aired", a.startDate ? fmtDate(a.startDate) + " to " + (a.endDate ? fmtDate(a.endDate) : "?") : ""], ["Studios", (a.studios || []).join(", ")],
@@ -57,8 +57,8 @@ function render() {
           <div id="next"></div>
           ${desc ? `<p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}` : ""}
           <div class="btns">
-            ${first ? `<a class="btn p" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}">▶ Watch now</a>` : `<span class="btn p off">▶ Episodes coming soon</span>`}
-            <button class="btn s ${inWL ? "on" : ""}" id="wl">${inWL ? "✓ In Watch list" : "+ Watch list"}</button>
+            ${first ? `<a class="btn p" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="fa-solid fa-play" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p off"><i class="fa-solid fa-clock" aria-hidden="true"></i> Episodes coming soon</span>`}
+            <button class="btn s ${inWL ? "on" : ""}" id="wl">${inWL ? "<i class='fa-solid fa-check' aria-hidden='true'></i> In Watch list" : "<i class='fa-solid fa-plus' aria-hidden='true'></i> Watch list"}</button>
           </div>
           <div class="m-facts"><div class="facts">${factsHtml}</div></div>
         </div>
@@ -83,9 +83,9 @@ async function nextEpisode() {
     let left = n.timeUntilAiring;
     const tick = () => {
       if (!$("next")) return clearInterval(t);
-      if (left <= 0) { $("next").innerHTML = `<span class="next">🔔 Episode ${n.episode} is now airing!</span>`; return clearInterval(t); }
+      if (left <= 0) { $("next").innerHTML = `<span class="next"><i class="fa-solid fa-bell" aria-hidden="true"></i> Episode ${n.episode} is now airing!</span>`; return clearInterval(t); }
       const d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
-      $("next").innerHTML = `<span class="next">🔔 Episode ${n.episode} airs in ${d}d ${h}h ${m}m ${s}s</span>`; left--;
+      $("next").innerHTML = `<span class="next"><i class="fa-solid fa-bell" aria-hidden="true"></i> Episode ${n.episode} airs in ${d}d ${h}h ${m}m ${s}s</span>`; left--;
     };
     tick(); const t = setInterval(tick, 1000);
   } catch {}
@@ -98,7 +98,7 @@ document.addEventListener("click", (e) => {
     const l = getWL(), i = l.indexOf(anime.animeId);
     if (i >= 0) l.splice(i, 1); else l.push(anime.animeId);
     setWL(l);
-    const on = i < 0; $("wl").classList.toggle("on", on); $("wl").textContent = on ? "✓ In Watch list" : "+ Watch list";
+    const on = i < 0; $("wl").classList.toggle("on", on); $("wl").innerHTML = on ? "<i class='fa-solid fa-check'></i> In Watch list" : "<i class='fa-solid fa-plus'></i> Watch list";
     return toast(on ? "Added to Watch list" : "Removed from Watch list");
   }
   if (e.target.closest("#ov-t")) { const o = $("ov").classList.toggle("clamp"); $("ov-t").textContent = o ? "+ More" : "− Less"; return; }

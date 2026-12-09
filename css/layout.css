@@ -175,3 +175,11 @@ section+section{margin-top:34px}
 .badge-pink,.stat .hindi{background:#F888AE;color:#1C2A37}
 .type.ova,.tick.hindi,.pill.hindi{background:#F888AE;border-color:#F888AE;color:#1C2A37}
 .spot{color:#1C2A37}
+/* font awesome */
+i.fa-solid{font-style:normal}
+.btn i.fa-solid,.ctrl i.fa-solid,.nav i.fa-solid{margin-right:6px;font-size:.9em}
+.king-head-nav-a small i{font-size:.7em;margin-left:2px}
+.king-head-nav-a small{font-size:inherit}
+.stat .score i,.score i{color:#F5B301;margin-right:3px}
+.wl-item .rm i{margin:0}
+.ctrl#prev i,.ctrl#next i{margin:0}

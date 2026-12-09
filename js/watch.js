@@ -31,7 +31,7 @@ const markSeen = (id, n) => { const s = seen(); s.add(id + ":" + n); try { local
   play(ep);
 })();
 
-function msg(t, p) { $("content").innerHTML = `<div class="empty"><h2>${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="home.html">← Back to library</a></p></div>`; }
+function msg(t, p) { $("content").innerHTML = `<div class="empty"><h2>${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="home.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to library</a></p></div>`; }
 
 function layout(lib) {
   const g = genresOf(a);
@@ -42,8 +42,8 @@ function layout(lib) {
   <div class="aside-wrapper"><aside class="main">
     <div class="anime_name"><h2 class="title-h">${esc(a.name)}</h2></div>
     <div id="w-media"><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div>
-      <div id="controls"><div class="left"><button class="ctrl" id="light">💡 Light</button><button class="ctrl" id="dl">⬇ Download</button></div>
-      <div class="right"><button class="ctrl" id="prev" aria-label="Previous episode">⏮</button><button class="ctrl" id="next" aria-label="Next episode">⏭</button></div></div></div></div>
+      <div id="controls"><div class="left"><button class="ctrl" id="light"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl" id="dl"><i class="fa-solid fa-download" aria-hidden="true"></i> Download</button></div>
+      <div class="right"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button></div></div></div></div>
     <div class="player-servers"><div class="ps-status"><strong>You're watching <b id="ep-name"></b></strong><strong>Views <b id="views">–</b></strong></div>
       <div class="servers" id="servers"></div></div>
     <div id="episodes"><div class="ep-section"><div class="head"><div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range">‹</button>' : ""}<select id="range" aria-label="Episode range"></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range">›</button>' : ""}</div>
@@ -57,8 +57,8 @@ function layout(lib) {
         <div class="meta">${meta.map(([k, v]) => `<div>${esc(k)}: <b>${esc(v)}</b></div>`).join("")}${g.length ? `<div class="g">Genre: ${g.map((x) => `<a href="browse.html?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}</div>
         <p style="margin-top:14px"><a class="btn s" href="anime.html?id=${encodeURIComponent(a.animeId)}">View Anime Details</a></p></div></div>
   </aside>
-  <aside class="sidebar">${picks.length ? `<section id="editor-choice"><div class="head"><div class="title"><i>★</i> Editor Choice</div></div><div class="side-items">${picks.map((c) => row(c)).join("")}</div></section>` : ""}</aside></div>
-  ${rel.length ? `<section class="block-seasons"><div class="head"><div class="title"><i>◆</i> You may also like</div></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}`;
+  <aside class="sidebar">${picks.length ? `<section id="editor-choice"><div class="head"><div class="title"><i><i class="fa-solid fa-star" aria-hidden="true"></i></i> Editor Choice</div></div><div class="side-items">${picks.map((c) => row(c)).join("")}</div></section>` : ""}</aside></div>
+  ${rel.length ? `<section class="block-seasons"><div class="head"><div class="title"><i><i class="fa-solid fa-clapperboard" aria-hidden="true"></i></i> You may also like</div></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}`;
   fillRange();
 }
 
@@ -108,9 +108,9 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#next")) return step(1);
   if (e.target.closest("#rprev")) { range = Math.max(0, range - 1); return fillRange(); }
   if (e.target.closest("#rnext")) { range = Math.min(Math.ceil(eps.length / CHUNK) - 1, range + 1); return fillRange(); }
-  if (e.target.closest("#light")) { const on = document.body.classList.toggle("lights-off"); $("light").textContent = on ? "💡 Light on" : "💡 Light"; return; }
+  if (e.target.closest("#light")) { const on = document.body.classList.toggle("lights-off"); $("light").innerHTML = on ? '<i class="fa-solid fa-lightbulb"></i> Light on' : '<i class="fa-solid fa-lightbulb"></i> Light'; return; }
   if (e.target.closest("#dl")) { const src = $("video1").getAttribute("src"); if (src) window.open(src.replace("/e/", "/d/"), "_blank", "noopener"); return; }
-  if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").textContent = "💡 Light"; }
+  if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").innerHTML = '<i class="fa-solid fa-lightbulb"></i> Light'; }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "range") { range = Number(e.target.value); fillRange(); } });
 document.addEventListener("submit", (e) => {

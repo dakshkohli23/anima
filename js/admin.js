@@ -85,7 +85,7 @@ function vDash() {
   const r = rows();
   const active = members.filter((m) => m.active).length;
   return `<div class="top"><div><h1>Dashboard</h1><p class="sub">Manage the whole AniPulse library from here.</p></div>
-    <div style="display:flex;gap:8px"><button class="btn" data-act="add">+ Add anime</button><button class="btn o" data-act="import">⬇ Import from API</button><button class="btn o" data-act="reload">↻ Refresh</button></div></div>
+    <div style="display:flex;gap:8px"><button class="btn" data-act="add">+ Add anime</button><button class="btn o" data-act="import"><i class="fa-solid fa-download" aria-hidden="true"></i> Import from API</button><button class="btn o" data-act="reload"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh</button></div></div>
     <div class="stats">
       <div class="stat"><b>${r.length}</b><span>Titles in library</span></div>
       <div class="stat"><b>${r.filter((x) => x.source === "custom").length}</b><span>Live on the site</span></div>
@@ -109,7 +109,7 @@ function vAnime() {
   if (srcFilter !== "all") r = r.filter((x) => srcFilter === "hidden" ? x.isHidden : !!x.editorPick);
   if (ql) r = r.filter((x) => `${x.name || ""} ${x.jname || ""} ${x.animeId}`.toLowerCase().includes(ql));
   const page = r.slice(0, shown);
-  return `<div class="top"><div><h1>Anime</h1><p class="sub">${r.length} title${r.length === 1 ? "" : "s"}</p></div><div style="display:flex;gap:8px"><button class="btn o" data-act="import">⬇ Import from API</button><button class="btn" data-act="add">+ Add anime</button></div></div>
+  return `<div class="top"><div><h1>Anime</h1><p class="sub">${r.length} title${r.length === 1 ? "" : "s"}</p></div><div style="display:flex;gap:8px"><button class="btn o" data-act="import"><i class="fa-solid fa-download" aria-hidden="true"></i> Import from API</button><button class="btn" data-act="add">+ Add anime</button></div></div>
     <div class="tools"><input type="search" id="q" placeholder="Search title or ID…" value="${esc(q)}" aria-label="Search">
       <select id="srcf" aria-label="Filter"><option value="all">All</option><option value="hidden">Hidden</option><option value="pick">Editor's picks</option></select></div>
     <div class="tablewrap"><table><thead><tr><th></th><th>Title</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>
@@ -117,10 +117,10 @@ function vAnime() {
       <td style="width:50px">${httpsOk(m.imgUrl || "") ? `<img class="thumb" src="${esc(m.imgUrl)}" alt="" loading="lazy">` : '<span class="thumb"></span>'}</td>
       <td><div class="nm" title="${esc(m.name)}">${esc(m.name)}</div><div class="idl">${esc(m.animeId)}</div></td>
       <td>${esc(String(m.type || "").toUpperCase())}</td>
-      <td>${srcChip(m)}${m.editorPick ? '<span class="chip">★ Pick</span>' : ""}${adultOf(m) ? '<span class="chip r">18+</span>' : ""}</td>
+      <td>${srcChip(m)}${m.editorPick ? '<span class="chip"><i class="fa-solid fa-star"></i> Pick</span>' : ""}${adultOf(m) ? '<span class="chip r">18+</span>' : ""}</td>
       <td class="act">
         <button class="btn o sm" data-act="edit" data-id="${esc(m.animeId)}">Edit</button>
-        ${m.anilistId ? `<button class="btn o sm" data-act="sync" data-id="${esc(m.animeId)}" title="Refresh info from AniList">↻ Sync</button>` : ""}
+        ${m.anilistId ? `<button class="btn o sm" data-act="sync" data-id="${esc(m.animeId)}" title="Refresh info from AniList"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Sync</button>` : ""}
         ${m.isHidden ? `<button class="btn o sm" data-act="unhide" data-id="${esc(m.animeId)}">Unhide</button>` : `<button class="btn o sm" data-act="hide" data-id="${esc(m.animeId)}">Hide</button>`}
         ${m.source === "custom" ? `<button class="btn d sm" data-act="del" data-id="${esc(m.animeId)}">Delete</button>` : m.source === "override" ? `<button class="btn d sm" data-act="del" data-id="${esc(m.animeId)}">Reset</button>` : ""}
       </td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--mute)">Nothing found.</td></tr>'}
@@ -325,7 +325,7 @@ function vAdd() {
       ${alMsg ? `<p class="hint" style="margin-top:10px" role="status">${esc(alMsg)}</p>` : ""}</div>
     <div class="res">${alRes.map((m) => `<div class="rc">${httpsOk(m.coverImage?.medium || "") ? `<img src="${esc(m.coverImage.medium)}" alt="" loading="lazy">` : "<img alt=''>"}
       <div class="grow"><div class="t">${esc(m.title.english || m.title.romaji)}</div><div class="m">${esc(m.title.romaji !== (m.title.english || m.title.romaji) ? m.title.romaji + " · " : "")}${esc(alMeta(m))}${m.isAdult ? " · 18+" : ""} · #${m.id}</div>
-      ${added.has(m.id) ? '<span class="chip g">Added ✓</span>' : `<button class="btn sm" data-act="aladd" data-id="${m.id}">+ Add to library</button>`}</div></div>`).join("")}</div>`;
+      ${added.has(m.id) ? '<span class="chip g">Added <i class="fa-solid fa-check" aria-hidden="true"></i></span>' : `<button class="btn sm" data-act="aladd" data-id="${m.id}">+ Add to library</button>`}</div></div>`).join("")}</div>`;
 }
 
 async function alSearch(text) {
@@ -397,7 +397,7 @@ function vHero() {
       <div class="t">${i + 1}. ${esc(m ? m.name : x.animeId + " (missing)")}</div><div class="m">${m ? esc(String(m.type || "").toUpperCase()) : "Not in library — it will be skipped"}</div>
       <input data-hi="${i}" data-hf="label" value="${esc(x.label)}" placeholder="Label (default: Spotlight #${i + 1})" maxlength="40" aria-label="Label" style="margin-bottom:6px">
       <input data-hi="${i}" data-hf="banner" value="${esc(x.banner)}" placeholder="Custom banner image https://… (optional)" maxlength="400" aria-label="Banner URL" style="margin-bottom:6px">
-      <div class="tools"><button class="btn o sm" data-act="heroup" data-i="${i}" ${i ? "" : "disabled"} aria-label="Move up">↑</button><button class="btn o sm" data-act="herodn" data-i="${i}" ${i < heroItems.length - 1 ? "" : "disabled"} aria-label="Move down">↓</button><button class="btn d sm" data-act="herorm" data-i="${i}">Remove</button></div></div></div>`; };
+      <div class="tools"><button class="btn o sm" data-act="heroup" data-i="${i}" ${i ? "" : "disabled"} aria-label="Move up"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button class="btn o sm" data-act="herodn" data-i="${i}" ${i < heroItems.length - 1 ? "" : "disabled"} aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button><button class="btn d sm" data-act="herorm" data-i="${i}">Remove</button></div></div></div>`; };
   return `<div class="top"><div><h1>Hero Slider</h1><p class="sub">The big slider at the top of the home page. Pick the titles, set the order, and optionally a custom label / banner. ${heroExists ? "" : "<b>Not customised yet</b> — the home page currently shows your Editor's Picks."}</p></div>
     <div style="display:flex;gap:8px"><button class="btn" data-act="herosave">Save slider</button><button class="btn o" data-act="heroreset">Use Editor's Picks</button></div></div>
     <div class="box"><h2>Slides (${heroItems.length})</h2><div class="res">${heroItems.map(slide).join("") || '<p class="sub">No slides yet — add titles below. (Saving an empty slider hides it.)</p>'}</div></div>
@@ -419,7 +419,7 @@ function vPicks() {
   return `<div class="top"><div><h1>Editor's Pick</h1><p class="sub">These titles rotate in the big banner at the top of the home page.</p></div></div>
     <div class="box"><h2>Current picks (${picks.length})</h2><div class="res">${picks.map((m) => item(m, `<button class="btn d sm" data-act="pickrm" data-id="${esc(m.animeId)}">Remove</button>`)).join("") || '<p class="sub">No picks yet — add some below.</p>'}</div></div>
     <div class="box"><h2>Add a pick</h2><div class="tools" style="margin-top:8px"><input type="search" id="pq" placeholder="Search your library…" value="${esc(pq)}"></div>
-    <div class="res">${cand.map((m) => item(m, `<button class="btn sm" data-act="pickadd" data-id="${esc(m.animeId)}">★ Make pick</button>`)).join("")}</div></div>`;
+    <div class="res">${cand.map((m) => item(m, `<button class="btn sm" data-act="pickadd" data-id="${esc(m.animeId)}"><i class="fa-solid fa-star" aria-hidden="true"></i> Make pick</button>`)).join("")}</div></div>`;
 }
 async function setPick(id, v) {
   const c = custom.get(id); const full = { ...c, editorPick: v, updatedAt: Date.now() };

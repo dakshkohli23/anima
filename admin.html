@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body class="gated">
 <div id="boot" role="status" aria-label="Loading"><div class="spin"></div></div>
@@ -23,16 +24,16 @@
 <div id="app">
   <aside>
     <div class="brand"><i></i>ANIPULSE <small>ADMIN</small></div>
-    <button class="nav" data-view="dash" aria-current="true">📊 Dashboard</button>
-    <button class="nav" data-view="add">➕ Add from AniList</button>
-    <button class="nav" data-view="anime">🎬 Library</button>
-    <button class="nav" data-view="eps">📺 Episodes</button>
-    <button class="nav" data-view="hero">🖼 Hero Slider</button>
-    <button class="nav" data-view="picks">⭐ Editor's Pick</button>
-    <button class="nav" data-view="members">👥 Members</button>
-    <button class="nav" data-view="settings">⚙️ Settings</button>
+    <button class="nav" data-view="dash" aria-current="true"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Dashboard</button>
+    <button class="nav" data-view="add"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add from AniList</button>
+    <button class="nav" data-view="anime"><i class="fa-solid fa-film" aria-hidden="true"></i> Library</button>
+    <button class="nav" data-view="eps"><i class="fa-solid fa-tv" aria-hidden="true"></i> Episodes</button>
+    <button class="nav" data-view="hero"><i class="fa-solid fa-images" aria-hidden="true"></i> Hero Slider</button>
+    <button class="nav" data-view="picks"><i class="fa-solid fa-star" aria-hidden="true"></i> Editor's Pick</button>
+    <button class="nav" data-view="members"><i class="fa-solid fa-users" aria-hidden="true"></i> Members</button>
+    <button class="nav" data-view="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i> Settings</button>
     <div class="sp"></div>
-    <a class="nav btn o sm" href="home.html" style="justify-content:center">← View site</a>
+    <a class="nav btn o sm" href="home.html" style="justify-content:center"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> View site</a>
     <button class="nav" id="signout">Sign out</button>
     <div class="me" id="me"></div>
   </aside>

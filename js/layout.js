@@ -55,9 +55,9 @@ export function renderLayout(ctx) {
       <a class="brand" href="home.html" aria-label="AniPulse home"><i></i>ANIPULSE</a>
       <nav class="king-head-nav" aria-label="Primary"><ul>
         <li><a class="king-head-nav-a" href="home.html"${cur("home.html")}>Home</a></li>
-        <li class="has-dd" id="dd-types-w" hidden><a class="king-head-nav-a" href="browse.html" aria-haspopup="true">Types <small>▾</small></a>
+        <li class="has-dd" id="dd-types-w" hidden><a class="king-head-nav-a" href="browse.html" aria-haspopup="true">Types <small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></small></a>
           <div class="king-nav-dropdown"><div class="cols" id="dd-types"></div></div></li>
-        <li class="has-dd" id="dd-genres-w" hidden><a class="king-head-nav-a" href="browse.html" aria-haspopup="true">Genres <small>▾</small></a>
+        <li class="has-dd" id="dd-genres-w" hidden><a class="king-head-nav-a" href="browse.html" aria-haspopup="true">Genres <small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></small></a>
           <div class="king-nav-dropdown"><div class="cols" id="dd-genres"></div></div></li>
         <li id="nav-az" hidden><a class="king-head-nav-a" href="browse.html?az=*"${here === "browse.html" && params.get("az") ? ' aria-current="page"' : ""}>A-Z List</a></li>
         <li><a class="king-head-nav-a" href="home.html#editor">Spotlight</a></li>

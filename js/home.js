@@ -40,7 +40,7 @@ function renderSpotlight() {
           <h2 class="title">${esc(c.name)}</h2>
           <div class="tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}${c.sub ? `<span class="sub">SUB ${esc(c.sub)}</span>` : ""}${c.dub ? `<span class="dub">DUB ${esc(c.dub)}</span>` : ""}</div>
           <p class="desc">${esc(plain(c.description).slice(0, 240))}</p>
-          <div class="bottom"><a class="btn p" href="watch.html?id=${encodeURIComponent(c.animeId)}&ep=1">▶ Watch now</a><a class="btn s" href="anime.html?id=${encodeURIComponent(c.animeId)}">Detail ›</a></div>
+          <div class="bottom"><a class="btn p" href="watch.html?id=${encodeURIComponent(c.animeId)}&ep=1"><i class="fa-solid fa-play" aria-hidden="true"></i> Watch now</a><a class="btn s" href="anime.html?id=${encodeURIComponent(c.animeId)}">Detail <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></div>
         </div>${img ? `<img class="swiper-poster" src="${esc(img)}" alt="">` : ""}</div></div>`;
     }).join("")}
     ${picks.length > 1 ? `<button class="nav prev" aria-label="Previous">‹</button><button class="nav next" aria-label="Next">›</button>
@@ -72,14 +72,14 @@ function renderBody() {
   <div class="aside-wrapper">
     <aside class="main">
       <section id="recent-update">
-        <div class="head"><div class="title"><i>◆</i> Recently Added</div>
+        <div class="head"><div class="title"><i><i class="fa-solid fa-fire" aria-hidden="true"></i></i> Recently Added</div>
           <div class="text-tabs">${TABS.map(([k, l]) => `<button class="tab${tab === k ? " active" : ""}" data-tab="${k}">${l}</button>`).join("")}</div></div>
         ${page.length ? `<div class="grid-all">${page.map(card).join("")}</div>${list.length > shown ? '<button class="more" id="more">Load more</button>' : ""}` : '<div class="empty"><h2>No titles here yet.</h2></div>'}
       </section>
     </aside>
     <aside class="sidebar">
       <section id="top-anime">
-        <div class="head"><div class="title"><i>★</i> Top Anime</div>
+        <div class="head"><div class="title"><i><i class="fa-solid fa-trophy" aria-hidden="true"></i></i> Top Anime</div>
           <div class="text-tabs"><button class="tab active" data-side="top">Top Rated</button><button class="tab" data-side="new">New</button></div></div>
         <div class="side-items" id="side-list">${top.length ? top.map((c) => row(c, true)).join("") : newest.map((c) => row(c, true)).join("")}</div>
       </section>
