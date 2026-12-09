@@ -11,23 +11,32 @@ const status = (c) => String(c.status || "").toUpperCase();
   $("content").innerHTML = `<div class="grid-all" style="padding-top:28px" aria-busy="true">${Array.from({ length: 12 }, () => '<div class="sk"></div>').join("")}</div>`;
   try { lib = await loadLibrary(ctx); }
   catch (e) { fail("home", e); $("content").innerHTML = `<p class="err" role="alert">Couldn't load the library. Try again in a moment.<br><small>${esc(e.code || "unknown")}</small></p>`; return; }
-  picks = lib.filter((c) => c.editorPick).slice(0, 10);
+  picks = await heroSlides(ctx);
   if (!lib.length) { $("content").innerHTML = `<div class="empty"><p class="eyebrow">Library</p><h2>Nothing here yet.</h2><p>Add anime from the Admin panel.</p></div>`; return; }
   renderSpotlight(); renderBody();
 })();
 
-/* ---------- spotlight slider (Editor's Pick) ---------- */
+/* ---------- slides: admin-controlled (config/hero); falls back to Editor's Picks until customised ---------- */
+async function heroSlides(ctx) {
+  let cfg = null;
+  try { const d = await ctx.F.getDoc(ctx.F.doc(ctx.db, "config", "hero")); if (d.exists()) cfg = d.data(); } catch {}
+  if (!cfg || !Array.isArray(cfg.items)) return lib.filter((c) => c.editorPick).slice(0, 10);
+  const byId = new Map(lib.map((c) => [c.animeId, c]));
+  return cfg.items.slice(0, 15).map((x) => { const c = byId.get(x.animeId); return c ? { ...c, _label: String(x.label || ""), _banner: safeUrl(x.banner) } : null; }).filter(Boolean);
+}
+
+/* ---------- spotlight slider ---------- */
 function renderSpotlight() {
   const box = $("hero");
   if (!picks.length) { box.innerHTML = ""; return; }
-  box.innerHTML = `<section id="spotlight-anime" aria-label="Editor's Pick"><div class="swiper">
+  box.innerHTML = `<section id="spotlight-anime" aria-label="Spotlight"><div class="swiper">
     ${picks.map((c, i) => {
-      const bg = safeUrl(c.cover) || safeUrl(c.imgUrl), img = safeUrl(c.imgUrl) || bg;
+      const bg = c._banner || safeUrl(c.cover) || safeUrl(c.imgUrl), img = safeUrl(c.imgUrl) || bg;
       const tags = [c.type, c.duration ? c.duration + "m" : "", c.releaseDate, genresOf(c).slice(0, 3).join(", ")].filter(Boolean);
       return `<div class="slide${i === 0 ? " on" : ""}" data-i="${i}" ${i ? 'aria-hidden="true"' : ""}>
         <div class="bg" ${bg ? `style="background-image:url('${esc(bg)}')"` : ""}></div>
         <div class="container inner"><div class="info">
-          <span class="spot">Editor's Pick #${i + 1}</span>
+          <span class="spot">${esc(c._label || "Spotlight #" + (i + 1))}</span>
           <h2 class="title">${esc(c.name)}</h2>
           <div class="tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}${c.sub ? `<span class="sub">SUB ${esc(c.sub)}</span>` : ""}${c.dub ? `<span class="dub">DUB ${esc(c.dub)}</span>` : ""}</div>
           <p class="desc">${esc(plain(c.description).slice(0, 240))}</p>

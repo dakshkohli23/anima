@@ -10,7 +10,7 @@ const adultOf = (c) => c.isAdult === true || String(c.isAdult).toUpperCase() ===
 const genresOf = (c) => { if (Array.isArray(c.genres)) return c.genres; try { const g = JSON.parse(c.genres); return Array.isArray(g) ? g : []; } catch { return []; } };
 
 let A, F, auth, db, fbApp, appMod;
-let settings = {};
+let settings = {}, heroItems = [], heroExists = false, hq = "";
 let view = "dash", q = "", srcFilter = "all", shown = 50;
 let api = [], apiPicks = [], custom = new Map(), members = [], loadErr = "";
 
@@ -46,7 +46,9 @@ const okJson = (r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r
 async function loadAll() {
   $("main").innerHTML = '<div class="center" style="min-height:50vh"><div class="spin"></div></div>';
   loadErr = "";
-  const [an, mm, st] = await Promise.allSettled([F.getDocs(F.collection(db, "anime")), F.getDocs(F.collection(db, "members")), F.getDoc(F.doc(db, "config", "site"))]);
+  const [an, mm, st, hr] = await Promise.allSettled([F.getDocs(F.collection(db, "anime")), F.getDocs(F.collection(db, "members")), F.getDoc(F.doc(db, "config", "site")), F.getDoc(F.doc(db, "config", "hero"))]);
+  heroExists = hr.status === "fulfilled" && hr.value.exists();
+  heroItems = heroExists && Array.isArray(hr.value.data().items) ? hr.value.data().items.map((x) => ({ animeId: String(x.animeId || ""), label: String(x.label || ""), banner: String(x.banner || "") })) : [];
   settings = st.status === "fulfilled" && st.value.exists() ? st.value.data() : {};
   api = []; apiPicks = [];
   custom = new Map(); members = [];
@@ -62,7 +64,7 @@ function render() {
   try { sessionStorage.removeItem("ap_lib_v2"); } catch {}   // members' cached library refreshes after admin changes
   document.querySelectorAll("aside .nav[data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
   const banner = loadErr ? `<div class="banner" role="alert">${esc(loadErr)}</div>` : "";
-  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers, settings: vSettings }[view] || vDash)());
+  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers, settings: vSettings, hero: vHero }[view] || vDash)());
 }
 
 function rows() {
@@ -385,6 +387,29 @@ function vEps() {
 }
 
 let pq = "";
+function vHero() {
+  const all = rows(), byId = new Map(all.map((m) => [m.animeId, m]));
+  const used = new Set(heroItems.map((x) => x.animeId));
+  const ql = hq.trim().toLowerCase();
+  const cand = all.filter((m) => !m.isHidden && !used.has(m.animeId) && (!ql || `${m.name} ${m.jname || ""}`.toLowerCase().includes(ql))).slice(0, 15);
+  const slide = (x, i) => { const m = byId.get(x.animeId);
+    return `<div class="rc">${m && httpsOk(m.imgUrl || "") ? `<img src="${esc(m.imgUrl)}" alt="" loading="lazy">` : "<img alt=''>"}<div class="grow">
+      <div class="t">${i + 1}. ${esc(m ? m.name : x.animeId + " (missing)")}</div><div class="m">${m ? esc(String(m.type || "").toUpperCase()) : "Not in library — it will be skipped"}</div>
+      <input data-hi="${i}" data-hf="label" value="${esc(x.label)}" placeholder="Label (default: Spotlight #${i + 1})" maxlength="40" aria-label="Label" style="margin-bottom:6px">
+      <input data-hi="${i}" data-hf="banner" value="${esc(x.banner)}" placeholder="Custom banner image https://… (optional)" maxlength="400" aria-label="Banner URL" style="margin-bottom:6px">
+      <div class="tools"><button class="btn o sm" data-act="heroup" data-i="${i}" ${i ? "" : "disabled"} aria-label="Move up">↑</button><button class="btn o sm" data-act="herodn" data-i="${i}" ${i < heroItems.length - 1 ? "" : "disabled"} aria-label="Move down">↓</button><button class="btn d sm" data-act="herorm" data-i="${i}">Remove</button></div></div></div>`; };
+  return `<div class="top"><div><h1>Hero Slider</h1><p class="sub">The big slider at the top of the home page. Pick the titles, set the order, and optionally a custom label / banner. ${heroExists ? "" : "<b>Not customised yet</b> — the home page currently shows your Editor's Picks."}</p></div>
+    <div style="display:flex;gap:8px"><button class="btn" data-act="herosave">Save slider</button><button class="btn o" data-act="heroreset">Use Editor's Picks</button></div></div>
+    <div class="box"><h2>Slides (${heroItems.length})</h2><div class="res">${heroItems.map(slide).join("") || '<p class="sub">No slides yet — add titles below. (Saving an empty slider hides it.)</p>'}</div></div>
+    <div class="box"><h2>Add a slide</h2><div class="tools" style="margin-top:8px"><input type="search" id="hq" placeholder="Search your library…" value="${esc(hq)}"></div>
+    <div class="res">${cand.map((m) => `<div class="rc">${httpsOk(m.imgUrl || "") ? `<img src="${esc(m.imgUrl)}" alt="" loading="lazy">` : "<img alt=''>"}<div class="grow"><div class="t">${esc(m.name)}</div><div class="m">${esc(String(m.type || "").toUpperCase())}</div><button class="btn sm" data-act="heroadd" data-id="${esc(m.animeId)}">+ Add to slider</button></div></div>`).join("")}</div></div>`;
+}
+async function saveHero() {
+  const items = heroItems.filter((x) => x.animeId).map((x) => ({ animeId: x.animeId, label: x.label.trim().slice(0, 40), banner: httpsOk(x.banner.trim()) ? x.banner.trim() : "" }));
+  await F.setDoc(F.doc(db, "config", "hero"), { items, updatedAt: Date.now() });
+  heroItems = items; heroExists = true; toast("Hero slider saved"); render();
+}
+
 function vPicks() {
   const all = rows();
   const picks = all.filter((m) => m.editorPick && !m.isHidden);
@@ -410,6 +435,11 @@ async function act(a, id, b_i) {
     if (a === "import") return importApi();
     if (a === "aladd") return await alAdd(Number(id));
     if (a === "sync") return await alSync(id);
+    if (a === "heroadd") { heroItems.push({ animeId: id, label: "", banner: "" }); return render(); }
+    if (a === "herorm") { heroItems.splice(Number(b_i), 1); return render(); }
+    if (a === "heroup" || a === "herodn") { const i = Number(b_i), k = a === "heroup" ? i - 1 : i + 1; if (heroItems[k]) { [heroItems[i], heroItems[k]] = [heroItems[k], heroItems[i]]; } return render(); }
+    if (a === "herosave") return await saveHero();
+    if (a === "heroreset") { if (!confirm("Remove the custom slider and show Editor's Picks on the home page again?")) return; await F.deleteDoc(F.doc(db, "config", "hero")); heroItems = []; heroExists = false; toast("Slider reset"); return render(); }
     if (a === "pickadd") return await setPick(id, true);
     if (a === "pickrm") return await setPick(id, false);
     if (a === "epadd") { const n = epDraft.reduce((x, e) => Math.max(x, Number(e.number) || 0), 0) + 1; epDraft.push({ number: n, title: "Episode " + n, server1: "", server2: "" }); return render(); }
@@ -473,6 +503,8 @@ document.addEventListener("change", (e) => {
 document.addEventListener("input", (e) => {
   const t = e.target;
   if (t.dataset && t.dataset.f && t.dataset.i != null && epDraft[t.dataset.i]) epDraft[t.dataset.i][t.dataset.f] = t.value;
+  if (t.dataset && t.dataset.hi != null && heroItems[t.dataset.hi]) heroItems[t.dataset.hi][t.dataset.hf] = t.value;
+  if (t.id === "hq") { hq = t.value; clearTimeout(document._h); document._h = setTimeout(() => { const pos = t.selectionStart; render(); const el = $("hq"); el.focus(); el.setSelectionRange(pos, pos); }, 250); }
   if (t.id === "pq") { pq = t.value; clearTimeout(document._p); document._p = setTimeout(() => { const pos = t.selectionStart; render(); const el = $("pq"); el.focus(); el.setSelectionRange(pos, pos); }, 250); }
 });
 $("signout").onclick = async () => { try { await A.signOut(auth); } finally { location.replace(LOGIN_PAGE); } };

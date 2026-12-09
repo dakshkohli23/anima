@@ -5,7 +5,8 @@ const PAGE = 48;
 const p = new URLSearchParams(location.search);
 let q = p.get("q") || "", type = (p.get("type") || "").toUpperCase(), genre = p.get("genre") || "", az = p.get("az") || "";
 let lib = [], shown = PAGE;
-const TYPES = [["", "All"], ["TV", "TV"], ["MOVIE", "Movies"], ["OVA", "OVA"], ["ONA", "ONA"], ["SPECIAL", "Special"]];
+const LABEL = { TV: "TV", MOVIE: "Movies", OVA: "OVA", ONA: "ONA", SPECIAL: "Special" };
+let TYPES = [["", "All"]];   // only the types that exist in the library
 const LETTERS = ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 
 (async function main() {
@@ -13,6 +14,7 @@ const LETTERS = ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
   $("content").innerHTML = `<div class="grid-all" style="padding-top:28px" aria-busy="true">${Array.from({ length: 12 }, () => '<div class="sk"></div>').join("")}</div>`;
   try { lib = await loadLibrary(ctx); }
   catch (e) { fail("browse", e); $("content").innerHTML = `<p class="err" role="alert">Couldn't load the library.<br><small>${esc(e.code || "unknown")}</small></p>`; return; }
+  TYPES = [["", "All"], ...[...new Set(lib.map((c) => String(c.type || "").toUpperCase()).filter(Boolean))].sort().map((t) => [t, LABEL[t] || t])];
   render();
 })();
 
@@ -31,7 +33,7 @@ function render() {
   const letters = az ? `<div class="az" role="group" aria-label="Letter"><button data-az="*" aria-pressed="${az === "*"}">All</button>${LETTERS.map((l) => `<button data-az="${l}" aria-pressed="${az === l}">${l}</button>`).join("")}</div>` : "";
   const page = list.slice(0, shown);
   $("content").innerHTML = `<section class="browse"><div class="head"><div class="title">${title}</div><span class="count">${list.length} title${list.length === 1 ? "" : "s"}</span></div>
-    ${filters}${letters}
+    ${TYPES.length > 2 ? filters : ""}${letters}
     ${page.length ? `<div class="grid-all">${page.map(card).join("")}</div>${list.length > shown ? '<button class="more" id="more">Load more</button>' : ""}`
       : `<div class="search-error-box empty"><h2>No anime found</h2><p>Try another search, type, genre or letter.</p></div>`}</section>`;
 }

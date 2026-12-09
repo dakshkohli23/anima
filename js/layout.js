@@ -2,28 +2,43 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
 
-export const TYPES = [["TV", "TV Series"], ["MOVIE", "Movies"], ["OVA", "OVA"], ["ONA", "ONA"], ["SPECIAL", "Specials"]];
-export const BASE_GENRES = ["Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Horror", "Mahou Shoujo", "Mecha", "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller"];
+const TYPE_LABEL = { TV: "TV Series", MOVIE: "Movies", OVA: "OVA", ONA: "ONA", SPECIAL: "Specials" };
 const LETTERS = ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const genresOf = (c) => { if (Array.isArray(c.genres)) return c.genres; try { const g = JSON.parse(c.genres); return Array.isArray(g) ? g : []; } catch { return []; } };
+const letterOf = (c) => { const ch = String(c.name || "?").trim().charAt(0).toUpperCase(); return /[0-9]/.test(ch) ? "0-9" : /[A-Z]/.test(ch) ? ch : ""; };
 
 const ICON = {
   search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
 };
 
 let index = [];      // slim library for live search
-let genres = BASE_GENRES;
+let facets = { types: [], genres: [], letters: [] };   // everything below is generated from the library
 
 export function setIndex(lib) {
   index = lib;
-  const set = new Set(BASE_GENRES);
-  for (const c of lib) for (const g of Array.isArray(c.genres) ? c.genres : []) if (g) set.add(g);
-  genres = [...set].sort();
-  const box = document.getElementById("dd-genres");
-  if (box) box.innerHTML = genreLinks();
+  const types = new Map(), genres = new Set(), letters = new Set();
+  for (const c of lib) {
+    const t = String(c.type || "").toUpperCase(); if (t) types.set(t, TYPE_LABEL[t] || t);
+    for (const g of genresOf(c)) if (g) genres.add(g);
+    const l = letterOf(c); if (l) letters.add(l);
+  }
+  facets = { types: [...types].sort((a, b) => a[1].localeCompare(b[1])), genres: [...genres].sort((a, b) => a.localeCompare(b)), letters: LETTERS.filter((l) => letters.has(l)) };
+  paintFacets();
 }
 
-const genreLinks = () => genres.map((g) => `<a href="browse.html?genre=${encodeURIComponent(g)}">${esc(g)}</a>`).join("");
-const typeLinks = () => TYPES.map(([k, l]) => `<a href="browse.html?type=${k}">${l}</a>`).join("");
+const typeLinks = () => facets.types.map(([k, l]) => `<a href="browse.html?type=${encodeURIComponent(k)}">${esc(l)}</a>`).join("");
+const genreLinks = () => facets.genres.map((g) => `<a href="browse.html?genre=${encodeURIComponent(g)}">${esc(g)}</a>`).join("");
+const azLinks = () => facets.letters.map((l) => `<a href="browse.html?az=${encodeURIComponent(l)}">${l}</a>`).join("");
+
+/* fill (or hide) every Types / Genres / A-Z spot. Nothing in the library -> the spot is removed. */
+function paintFacets() {
+  const set = (id, html, hideEl) => { const el = document.getElementById(id); if (el) el.innerHTML = html; const h = document.getElementById(hideEl || id + "-w"); if (h) h.hidden = !html; };
+  set("dd-types", typeLinks()); set("dd-genres", genreLinks());
+  set("mm-types", typeLinks()); set("mm-genres", genreLinks());
+  set("ft-types", typeLinks()); set("ft-genres", genreLinks());
+  set("ft-az", azLinks() ? `<a href="browse.html?az=*">All</a>${azLinks()}` : "");
+  const az = document.getElementById("nav-az"); if (az) az.hidden = !index.length;
+}
 
 export function renderLayout(ctx) {
   const { user, isAdmin } = ctx;
@@ -40,12 +55,12 @@ export function renderLayout(ctx) {
       <a class="brand" href="home.html" aria-label="AniPulse home"><i></i>ANIPULSE</a>
       <nav class="king-head-nav" aria-label="Primary"><ul>
         <li><a class="king-head-nav-a" href="home.html"${cur("home.html")}>Home</a></li>
-        <li class="has-dd"><a class="king-head-nav-a" href="browse.html?type=TV" aria-haspopup="true">Types <small>▾</small></a>
-          <div class="king-nav-dropdown"><div class="cols">${typeLinks()}</div></div></li>
-        <li class="has-dd"><a class="king-head-nav-a" href="browse.html" aria-haspopup="true">Genres <small>▾</small></a>
-          <div class="king-nav-dropdown"><div class="cols" id="dd-genres">${genreLinks()}</div></div></li>
-        <li><a class="king-head-nav-a" href="browse.html?az=*"${here === "browse.html" && params.get("az") ? ' aria-current="page"' : ""}>A-Z List</a></li>
-        <li><a class="king-head-nav-a" href="home.html#editor">Editor's Pick</a></li>
+        <li class="has-dd" id="dd-types-w" hidden><a class="king-head-nav-a" href="browse.html" aria-haspopup="true">Types <small>▾</small></a>
+          <div class="king-nav-dropdown"><div class="cols" id="dd-types"></div></div></li>
+        <li class="has-dd" id="dd-genres-w" hidden><a class="king-head-nav-a" href="browse.html" aria-haspopup="true">Genres <small>▾</small></a>
+          <div class="king-nav-dropdown"><div class="cols" id="dd-genres"></div></div></li>
+        <li id="nav-az" hidden><a class="king-head-nav-a" href="browse.html?az=*"${here === "browse.html" && params.get("az") ? ' aria-current="page"' : ""}>A-Z List</a></li>
+        <li><a class="king-head-nav-a" href="home.html#editor">Spotlight</a></li>
         <li><a class="king-head-nav-a" href="watchlist.html"${cur("watchlist.html")}>Watchlist</a></li>
       </ul></nav>
       <div class="sp"></div>
@@ -68,9 +83,9 @@ export function renderLayout(ctx) {
       </div>
     </div>
     <nav class="king-leftmenu" id="mmenu" aria-label="Menu" hidden>
-      <a href="home.html">Home</a><a href="browse.html?az=*">A-Z List</a><a href="home.html#editor">Editor's Pick</a><a href="watchlist.html">Watchlist</a>
-      <h5>Types</h5><div class="chips">${typeLinks()}</div>
-      <h5>Genres</h5><div class="chips" id="mm-genres">${genreLinks()}</div>
+      <a href="home.html">Home</a><a href="browse.html?az=*">A-Z List</a><a href="home.html#editor">Spotlight</a><a href="watchlist.html">Watchlist</a>
+      <div id="mm-types-w" hidden><h5>Types</h5><div class="chips" id="mm-types"></div></div>
+      <div id="mm-genres-w" hidden><h5>Genres</h5><div class="chips" id="mm-genres"></div></div>
     </nav>
   </header>`;
 
@@ -78,15 +93,17 @@ export function renderLayout(ctx) {
   <footer>
     <div class="container">
       <div class="logos"><a class="brand" href="home.html"><i></i>ANIPULSE</a></div>
-      <div class="inline-links"><label>A-Z List</label>
-        <ul><li><a href="browse.html?az=*">All</a></li>${LETTERS.map((l) => `<li><a href="browse.html?az=${encodeURIComponent(l)}">${l}</a></li>`).join("")}</ul></div>
-      <div class="foot-links"><a href="home.html">Home</a><a href="watchlist.html">Watchlist</a><a href="home.html#editor">Editor's Pick</a><a href="browse.html?type=MOVIE">Movies</a><a href="browse.html?type=TV">TV Series</a></div>
+      <div class="inline-links" id="ft-az-w" hidden><label>A-Z List</label><div id="ft-az" class="ft-list"></div></div>
+      <div class="inline-links" id="ft-types-w" hidden><label>Types</label><div id="ft-types" class="ft-list"></div></div>
+      <div class="inline-links" id="ft-genres-w" hidden><label>Genres</label><div id="ft-genres" class="ft-list"></div></div>
+      <div class="foot-links"><a href="home.html">Home</a><a href="watchlist.html">Watchlist</a><a href="home.html#editor">Spotlight</a></div>
       <p class="disclaimer">AniPulse is a private, invite-only library. Titles are shown to approved members only.</p>
       <p class="copyright">© ${new Date().getFullYear()} AniPulse · members only</p>
     </div>
   </footer>`;
 
   wire(ctx);
+  try { const c = JSON.parse(sessionStorage.getItem('ap_lib_v2')); if (c && Array.isArray(c.d)) setIndex(c.d.filter((x) => x.name && (ctx.isAdmin || !x.hidden))); } catch {}   // instant menu from the session cache
 }
 
 function wire(ctx) {
