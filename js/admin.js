@@ -10,6 +10,7 @@ const adultOf = (c) => c.isAdult === true || String(c.isAdult).toUpperCase() ===
 const genresOf = (c) => { if (Array.isArray(c.genres)) return c.genres; try { const g = JSON.parse(c.genres); return Array.isArray(g) ? g : []; } catch { return []; } };
 
 let A, F, auth, db, fbApp, appMod;
+let settings = {};
 let view = "dash", q = "", srcFilter = "all", shown = 50;
 let api = [], apiPicks = [], custom = new Map(), members = [], loadErr = "";
 
@@ -45,7 +46,8 @@ const okJson = (r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r
 async function loadAll() {
   $("main").innerHTML = '<div class="center" style="min-height:50vh"><div class="spin"></div></div>';
   loadErr = "";
-  const [an, mm] = await Promise.allSettled([F.getDocs(F.collection(db, "anime")), F.getDocs(F.collection(db, "members"))]);
+  const [an, mm, st] = await Promise.allSettled([F.getDocs(F.collection(db, "anime")), F.getDocs(F.collection(db, "members")), F.getDoc(F.doc(db, "config", "site"))]);
+  settings = st.status === "fulfilled" && st.value.exists() ? st.value.data() : {};
   api = []; apiPicks = [];
   custom = new Map(); members = [];
   const errs = [];
@@ -57,9 +59,10 @@ async function loadAll() {
 
 /* ---------------- views ---------------- */
 function render() {
+  try { sessionStorage.removeItem("ap_lib_v2"); } catch {}   // members' cached library refreshes after admin changes
   document.querySelectorAll("aside .nav[data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
   const banner = loadErr ? `<div class="banner" role="alert">${esc(loadErr)}</div>` : "";
-  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers }[view] || vDash)());
+  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers, settings: vSettings }[view] || vDash)());
 }
 
 function rows() {
@@ -121,6 +124,17 @@ function vAnime() {
       </td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--mute)">Nothing found.</td></tr>'}
     </tbody></table></div>
     ${r.length > shown ? '<button class="btn o more" data-act="more">Show more</button>' : ""}`;
+}
+
+function vSettings() {
+  return `<div class="top"><div><h1>Settings</h1><p class="sub">Private site settings, stored in Firestore (config/site) — never in the website's code.</p></div></div>
+    <div class="box"><h2>Player servers</h2>
+      <p class="sub" style="margin-bottom:12px">Base URL of each video host (https, ending with <code>/</code>). The watch page opens <code>&lt;base&gt;e/&lt;episode id&gt;.html</code>, using the Server 1 / Server 2 IDs from the Episodes tab.</p>
+      <form id="sform" class="inline" novalidate>
+        <div><label for="s-1">Server 1 base URL</label><input id="s-1" value="${esc(settings.server1Api || "")}" placeholder="https://example.com/" maxlength="200" autocomplete="off"></div>
+        <div><label for="s-2">Server 2 base URL</label><input id="s-2" value="${esc(settings.server2Api || "")}" placeholder="https://example.org/" maxlength="200" autocomplete="off"></div>
+        <button class="btn" id="s-save" type="submit">Save</button>
+      </form><p class="err" id="s-err" hidden></p></div>`;
 }
 
 function vMembers() {
@@ -466,6 +480,15 @@ $("signout").onclick = async () => { try { await A.signOut(auth); } finally { lo
 /* approve member (+ optionally create the login with a secondary app so the admin stays signed in) */
 document.addEventListener("submit", async (e) => {
   if (e.target.id === "alform") { e.preventDefault(); return alSearch($("al-q").value); }
+  if (e.target.id === "sform") {
+    e.preventDefault();
+    const u = (id) => { const v = $(id).value.trim(); return v ? v.replace(/\/*$/, "/") : ""; };
+    const v1 = u("s-1"), v2 = u("s-2"), err = $("s-err"); err.hidden = true;
+    if ((v1 && !/^https:\/\/[^\s]+$/i.test(v1)) || (v2 && !/^https:\/\/[^\s]+$/i.test(v2))) { err.textContent = "URLs must start with https://"; err.hidden = false; return; }
+    try { settings = { server1Api: v1, server2Api: v2, updatedAt: Date.now() }; await F.setDoc(F.doc(db, "config", "site"), settings); toast("Settings saved"); render(); }
+    catch (x) { err.textContent = "Couldn't save: " + (x.code || x.message); err.hidden = false; }
+    return;
+  }
   if (e.target.id !== "mform") return;
   e.preventDefault();
   const err = $("m-err"); err.hidden = true;

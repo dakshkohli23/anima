@@ -7,45 +7,22 @@
 <title>Home · AniPulse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/home.css">
 </head>
 <body class="gated">
 <div id="boot" role="status" aria-label="Loading"><div class="spin"></div></div>
-
-<div id="app">
-  <header>
-    <div class="wrap">
-      <div class="bar">
-        <a class="brand" href="home.html" aria-label="AniPulse home"><i></i>ANIPULSE</a>
-        <nav class="main" aria-label="Primary" id="nav"></nav>
-        <div class="sp"></div>
-        <div class="search" role="search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <label for="q" style="position:absolute;left:-9999px">Search the library</label>
-          <input id="q" type="search" placeholder="Search anime..." autocomplete="off" maxlength="80">
-        </div>
-        <div class="menu">
-          <button class="avatar" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">?</button>
-          <div class="pop" id="pop" role="menu">
-            <div class="who"><b id="who-name"></b><span id="who-mail"></span></div>
-            <a role="menuitem" id="admin-link" href="admin.html" hidden style="display:block;min-height:44px;line-height:44px;padding:0 16px;font-weight:700;font-size:14px">Admin panel</a>
-            <button role="menuitem" id="signout">Sign out</button>
-          </div>
-        </div>
-      </div>
-      <nav class="mnav" id="mnav" aria-label="Primary mobile"></nav>
-    </div>
-  </header>
-
-  <main id="main">
-    <div id="hero"></div>
-    <div class="wrap" id="content"></div>
-  </main>
-
-  <footer><div class="wrap">Private library · members only</div></footer>
+<div id="page" class="site">
+<div id="site-header"></div>
+<main id="main">
+<div id="editor"></div>
+<div id="hero"></div>
+<div class="container" id="content"></div>
+</main>
+<div id="site-footer"></div>
 </div>
-
+<div class="toast" id="toast" role="status"></div>
 <script type="module" src="js/home.js"></script>
 </body>
 </html>

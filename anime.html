@@ -8,38 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/anime.css">
 </head>
 <body class="gated">
 <div id="boot" role="status" aria-label="Loading"><div class="spin"></div></div>
-<div id="app">
-  <header>
-    <div class="wrap">
-      <div class="bar">
-        <a class="brand" href="home.html" aria-label="AniPulse home"><i></i>ANIPULSE</a>
-        <nav class="main" aria-label="Primary"><a href="home.html" style="display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:14px">← Back to library</a></nav>
-        <div class="sp"></div>
-        <form class="search" role="search" action="home.html" method="get">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <label for="q" style="position:absolute;left:-9999px">Search the library</label>
-          <input id="q" type="search" placeholder="Search anime..." autocomplete="off" maxlength="80" name="q">
-        </form>
-        <div class="menu">
-          <button class="avatar" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">?</button>
-          <div class="pop" id="pop" role="menu">
-            <div class="who"><b id="who-name"></b><span id="who-mail"></span></div>
-            <a role="menuitem" id="admin-link" href="admin.html" hidden style="display:block;min-height:44px;line-height:44px;padding:0 16px;font-weight:700;font-size:14px">Admin panel</a>
-            <button role="menuitem" id="signout">Sign out</button>
-          </div>
-        </div>
-      </div>
-          </div>
-  </header>
-  <main id="main"></main>
-  <footer><div class="wrap">Private library · members only</div></footer>
+<div id="page" class="site">
+<div id="site-header"></div>
+<main id="main"></main>
+<div id="site-footer"></div>
 </div>
-<div id="toast" class="toast" role="status" hidden></div>
-
+<div class="toast" id="toast" role="status"></div>
 <script type="module" src="js/anime.js"></script>
 </body>
 </html>

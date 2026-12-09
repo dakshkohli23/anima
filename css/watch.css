@@ -1,0 +1,51 @@
+/* Watch page */
+#content{padding-top:8px}
+.anime_name{margin-bottom:12px}
+#player{position:relative;aspect-ratio:16/9;background:#0c0e1f;border-radius:12px 12px 0 0;overflow:hidden}
+#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#player iframe[hidden]{display:none}
+.pmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#fff;font-weight:700}
+.pmsg[hidden]{display:none}
+#controls{display:flex;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:6px 10px}
+#controls .left,#controls .right{display:flex;gap:6px}
+.ctrl{border:0;background:none;padding:8px 12px;border-radius:8px;font-weight:800;font-size:14px}
+.ctrl:hover{background:var(--lav)}
+.ctrl[hidden]{display:none}
+body.lights-off::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:20}
+body.lights-off #w-media{position:relative;z-index:30}
+.player-servers{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ps-status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.ps-status b{color:var(--violet-deep)}
+.servers{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.srv{border:1px solid var(--violet);background:#fff;border-radius:30px;padding:5px 16px;font-weight:800;font-size:13px}
+.srv.active{background:var(--violet);color:#fff}
+#episodes{margin-top:20px}
+.ep-section{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ep-section .head{margin:0;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.range{display:flex;gap:6px;align-items:center}
+.range button{border:0;background:#fff;width:32px;height:32px;border-radius:8px;font-size:18px;font-weight:800}
+.range select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:700 13px Nunito,sans-serif;background:#fff}
+#goto{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+#goto input{width:70px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:700 13px Nunito,sans-serif}
+#goto .btn{min-height:32px;padding:0 14px}
+.episodes{list-style:none;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;max-height:330px;overflow:auto}
+.ep{width:100%;height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:800;font-size:14px}
+.ep:hover{border-color:var(--violet)}
+.ep.visited{background:var(--panel);color:var(--mute)}
+.ep.soon{opacity:.5}
+.ep.active{background:var(--violet);border-color:var(--violet);color:#fff}
+.info-box{margin-top:20px;display:flex;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.info-img{flex:none;width:170px}
+.info-img img{width:100%;border-radius:10px;aspect-ratio:100/140;object-fit:cover;display:block}
+.info-content{min-width:0}
+.alias{color:var(--mute);font-size:13px;margin-top:6px}
+.film-stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-weight:800;font-size:13px}
+.tick{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 7px}
+.tick.sub{background:#a2e2fc;border-color:#a2e2fc}.tick.dub{background:#f8cfb9;border-color:#f8cfb9}.tick.hindi{background:#a1eebd;border-color:#a1eebd}
+.film-description{margin-top:10px;font-size:14px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.info-content .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 20px;margin-top:12px;font-size:13px;color:var(--mute)}
+.info-content .meta b{color:var(--text)}
+.info-content .meta .g a{color:var(--violet-deep);font-weight:800;margin-left:6px}
+@media(max-width:700px){.info-box{flex-direction:column}.info-img{width:130px}}
+
+.block-seasons{margin-top:34px}

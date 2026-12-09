@@ -1,169 +1,96 @@
-import { firebaseConfig } from "./config.js";
+import { $, esc, safeUrl, genresOf, plain, card, row, init, loadLibrary, fail, getWL } from "./common.js";
 
-const LOGIN_PAGE = "index.html";
-const ADMIN_PAGE = "admin.html";
-const ANIME_PAGE = "anime.html";   // next page: anime.html?id=<animeId>
+const PAGE = 36;
+let lib = [], picks = [], tab = "ALL", shown = PAGE, slide = 0, timer;
+const TABS = [["ALL", "All"], ["TV", "TV"], ["MOVIE", "Movies"], ["OVA", "OVA"], ["ONA", "ONA"], ["SPECIAL", "Special"]];
+const byScore = (a, b) => (Number(b.score) || 0) - (Number(a.score) || 0);
+const status = (c) => String(c.status || "").toUpperCase();
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
-const PAGE = 48;
-
-let all = [];      // az-list
-let picks = [];    // editor-pick
-let tab = "home";  // home | TV | MOVIE | OVA | ONA | SPECIAL
-let letter = "*";
-let query = new URLSearchParams(location.search).get("q") || "";
-let heroIdx = 0;
-let shown = PAGE;
-
-const V = "13.4.0";
-let A, F, auth, db;
-async function boot() {
-  try {
-    const [app, a, f] = await Promise.all([
-      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
-      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
-      import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
-    ]);
-    A = a; F = f;
-    const fbApp = app.initializeApp(firebaseConfig);
-    auth = A.getAuth(fbApp); db = F.getFirestore(fbApp);
-  } catch {
-    document.body.classList.remove("gated");
-    $("content").innerHTML = `<p class="err" role="alert">Couldn't load. Check your connection and refresh.</p>`;
-    return;
-  }
-  A.onAuthStateChanged(auth, async (user) => {
-    console.log("[home] auth state:", user ? "signed in as " + user.email : "signed out");
-    if (!user) return location.replace(LOGIN_PAGE);
-    document.body.classList.remove("gated");
-    const name = user.displayName || user.email.split("@")[0];
-    $("avatar").textContent = name.trim().charAt(0).toUpperCase();
-    $("who-name").textContent = name;
-    $("who-mail").textContent = user.email;
-    let isAdmin = false;
-    try { isAdmin = (await F.getDoc(F.doc(db, "admins", user.uid))).exists(); } catch {}
-    if (isAdmin) $("admin-link").hidden = false;
-    // invite-only gate: the administrator must approve each email (Admin panel → Members)
-    if (!isAdmin) {
-      try {
-        const m = await F.getDoc(F.doc(db, "members", user.email.toLowerCase()));
-        if (!m.exists() || m.data().active !== true) return blocked();
-      } catch (e) {
-        console.error("[home] member check failed:", e.code, e.message);
-        $("content").innerHTML = `<p class="err" role="alert">Couldn't verify your access. Try again in a moment.<br><small>${esc(e.code || "unknown")}</small></p>`;
-        return;
-      }
-    }
-    await load();
-  });
-}
-
-function blocked() {
-  $("hero").innerHTML = "";
-  $("content").innerHTML = `<div class="empty"><p class="eyebrow">Private library</p><h2 class="serif">Your account isn't approved yet.</h2><p>Ask the administrator to approve <b>${esc(auth.currentUser.email)}</b>.</p></div>`;
-}
-
-async function load() {
+(async function main() {
+  const ctx = await init();
   $("content").innerHTML = `<div class="grid-all" style="padding-top:28px" aria-busy="true">${Array.from({ length: 12 }, () => '<div class="sk"></div>').join("")}</div>`;
-  let docs = [];
-  try {
-    const snap = await F.getDocs(F.collection(db, "anime"));
-    docs = snap.docs.map((d) => ({ animeId: d.id, ...d.data() }));
-  } catch (e) {
-    console.error("[home] library load failed:", e.code, e.message);
-    $("hero").innerHTML = "";
-    $("content").innerHTML = `<p class="err" role="alert">Couldn't load the library. Try again in a moment.<br><small>${esc(e.code || "unknown")}</small></p>`;
-    return;
-  }
-  all = docs.filter((c) => !c.hidden && c.name).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0) || String(a.name).localeCompare(String(b.name)));
-  picks = all.filter((c) => c.editorPick).map((c) => ({ ...c, cover: c.cover || c.imgUrl })).slice(0, 10);
-  render();
+  try { lib = await loadLibrary(ctx); }
+  catch (e) { fail("home", e); $("content").innerHTML = `<p class="err" role="alert">Couldn't load the library. Try again in a moment.<br><small>${esc(e.code || "unknown")}</small></p>`; return; }
+  picks = lib.filter((c) => c.editorPick).slice(0, 10);
+  if (!lib.length) { $("content").innerHTML = `<div class="empty"><p class="eyebrow">Library</p><h2>Nothing here yet.</h2><p>Add anime from the Admin panel.</p></div>`; return; }
+  renderSpotlight(); renderBody();
+})();
+
+/* ---------- spotlight slider (Editor's Pick) ---------- */
+function renderSpotlight() {
+  const box = $("hero");
+  if (!picks.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<section id="spotlight-anime" aria-label="Editor's Pick"><div class="swiper">
+    ${picks.map((c, i) => {
+      const bg = safeUrl(c.cover) || safeUrl(c.imgUrl), img = safeUrl(c.imgUrl) || bg;
+      const tags = [c.type, c.duration ? c.duration + "m" : "", c.releaseDate, genresOf(c).slice(0, 3).join(", ")].filter(Boolean);
+      return `<div class="slide${i === 0 ? " on" : ""}" data-i="${i}" ${i ? 'aria-hidden="true"' : ""}>
+        <div class="bg" ${bg ? `style="background-image:url('${esc(bg)}')"` : ""}></div>
+        <div class="container inner"><div class="info">
+          <span class="spot">Editor's Pick #${i + 1}</span>
+          <h2 class="title">${esc(c.name)}</h2>
+          <div class="tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}${c.sub ? `<span class="sub">SUB ${esc(c.sub)}</span>` : ""}${c.dub ? `<span class="dub">DUB ${esc(c.dub)}</span>` : ""}</div>
+          <p class="desc">${esc(plain(c.description).slice(0, 240))}</p>
+          <div class="bottom"><a class="btn p" href="watch.html?id=${encodeURIComponent(c.animeId)}&ep=1">▶ Watch now</a><a class="btn s" href="anime.html?id=${encodeURIComponent(c.animeId)}">Detail ›</a></div>
+        </div>${img ? `<img class="swiper-poster" src="${esc(img)}" alt="">` : ""}</div></div>`;
+    }).join("")}
+    ${picks.length > 1 ? `<button class="nav prev" aria-label="Previous">‹</button><button class="nav next" aria-label="Next">›</button>
+    <div class="dots">${picks.map((_, i) => `<button data-d="${i}" aria-label="Slide ${i + 1}" ${i === 0 ? 'aria-current="true"' : ""}></button>`).join("")}</div>` : ""}
+  </div></section>`;
+  if (picks.length > 1) { start(); box.addEventListener("mouseenter", () => clearInterval(timer)); box.addEventListener("mouseleave", start); }
+}
+const start = () => { clearInterval(timer); timer = setInterval(() => go(slide + 1), 6000); };
+function go(n) {
+  slide = (n + picks.length) % picks.length;
+  document.querySelectorAll("#hero .slide").forEach((s, i) => { s.classList.toggle("on", i === slide); s.setAttribute("aria-hidden", String(i !== slide)); });
+  document.querySelectorAll("#hero .dots button").forEach((b, i) => b.toggleAttribute("aria-current", i === slide));
 }
 
-const isAdult = (c) => c.isAdult === true || String(c.isAdult).toUpperCase() === "TRUE";
-const genresOf = (c) => { if (Array.isArray(c.genres)) return c.genres; try { const g = JSON.parse(c.genres); return Array.isArray(g) ? g : []; } catch { return []; } };
-const typeKey = (c) => String(c.type || "").toLowerCase();
-const letterOf = (c) => { const ch = String(c.name || "?").trim().charAt(0).toUpperCase(); return /[0-9]/.test(ch) ? "0-9" : /[A-Z]/.test(ch) ? ch : "#"; };
-
-function card(c) {
-  const img = safeUrl(c.imgUrl);
-  const b = [];
-  if (c.sub) b.push(`<span class="sub">${esc(c.sub)}</span>`);
-  if (c.dub) b.push(`<span class="dub">${esc(c.dub)}</span>`);
-  if (c.hindi) b.push(`<span class="hindi">${esc(c.hindi)}</span>`);
-  if (c.totalEpisodes) b.push(`<span class="ep">${esc(c.totalEpisodes)}</span>`);
-  return `<a class="card" href="${ANIME_PAGE}?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}">
-    <div class="poster">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${isAdult(c) ? '<span class="adult">18+</span>' : ""}</div>
-    <div class="info"><div class="stat">${b.join("")}</div><span class="type ${esc(typeKey(c))}">${esc(c.type || "")}</span></div>
-    <h3>${esc(c.name)}</h3></a>`;
-}
-
-function hero() {
-  if (!picks.length) return "";
-  const c = picks[heroIdx % picks.length];
-  const bg = safeUrl(c.cover);
-  const meta = [c.type ? `[${c.type}]` : "", c.releaseDate ? `[${c.releaseDate}]` : "", genresOf(c).slice(0, 3).join(", ")].filter(Boolean).join(" ");
-  const desc = String(c.description || "").replace(/<[^>]*>/g, "").slice(0, 260);
-  return `<div class="wrap"><section class="hero" aria-label="Editor's pick"><div class="hcard" ${bg ? `style="background-image:url('${esc(bg)}')"` : ""}>
-    <div class="copy">
-      <div class="badges"><span class="tag">Editor's Pick</span></div>
-      <h1 class="serif">${esc(c.name)}</h1>
-      <p class="meta">${esc(meta)}</p>
-      ${desc ? `<p class="syn">${esc(desc)}</p>` : ""}
-      <div class="cta"><a class="btn p" href="${ANIME_PAGE}?id=${encodeURIComponent(c.animeId)}">▶ Watch now</a></div>
-      ${picks.length > 1 ? `<div class="dots" role="tablist" aria-label="Editor's picks">${picks.map((x, i) => `<button role="tab" aria-selected="${i === heroIdx % picks.length}" aria-label="Show ${esc(x.name)}" data-i="${i}"><span></span></button>`).join("")}</div>` : ""}
-    </div></div></section></div>`;
-}
-
-function render() {
-  const q = query.trim().toLowerCase();
-  const tabs = [["home", "Home"], ["TV", "TV"], ["MOVIE", "Movies"], ["OVA", "OVA"], ["ONA", "ONA"], ["SPECIAL", "Special"]];
-  const btns = tabs.map(([k, l]) => `<button data-tab="${k}" ${tab === k ? 'aria-current="true"' : ""}>${l}</button>`).join("");
-  $("nav").innerHTML = btns; $("mnav").innerHTML = btns;
-
-  if (all.length === 0) {
-    $("hero").innerHTML = "";
-    $("content").innerHTML = `<div class="empty"><p class="eyebrow">Library</p><h2 class="serif">Nothing here yet.</h2><p>Add anime from the Admin panel.</p></div>`;
-    return;
-  }
-
-  let list = all;
-  if (tab !== "home") list = list.filter((c) => String(c.type || "").toUpperCase() === tab);
-  if (letter !== "*") list = list.filter((c) => letterOf(c) === letter);
-  if (q) list = list.filter((c) => `${c.name || ""} ${c.jname || ""}`.toLowerCase().includes(q));
-
-  $("hero").innerHTML = tab === "home" && !q && letter === "*" ? hero() : "";
-
-  const letters = ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
-  const az = `<div class="az" role="group" aria-label="Filter by letter"><button data-l="*" aria-pressed="${letter === "*"}">All</button>${letters.map((l) => `<button data-l="${l}" aria-pressed="${letter === l}">${l}</button>`).join("")}</div>`;
-  const title = q ? `Results for “${esc(query.trim())}”` : tab === "home" ? "All anime" : (tabs.find((t) => t[0] === tab) || [, ""])[1];
-
-  if (!list.length) {
-    $("content").innerHTML = `<section class="rail"><div class="rh"><h2 class="serif">${title}</h2></div>${az}<div class="empty"><h2 class="serif">No results.</h2><p>Try another search, letter or category.</p></div></section>`;
-    return;
-  }
+/* ---------- body: main column + sidebar + top tables ---------- */
+function renderBody() {
+  const list = tab === "ALL" ? lib : lib.filter((c) => String(c.type || "").toUpperCase() === tab);
   const page = list.slice(0, shown);
-  $("content").innerHTML = `<section class="rail"><div class="rh"><h2 class="serif">${title}</h2><span>${list.length} title${list.length === 1 ? "" : "s"}</span></div>${az}
-    <div class="grid-all">${page.map(card).join("")}</div>
-    ${list.length > shown ? `<button class="more" id="more">Load more</button>` : ""}</section>`;
+  const top = [...lib].sort(byScore).filter((c) => c.score).slice(0, 10);
+  const newest = lib.slice(0, 10);
+  const airing = lib.filter((c) => status(c) === "RELEASING").sort(byScore).slice(0, 6);
+  const popular = [...lib].sort(byScore).filter((c) => c.score).slice(0, 6);
+  const done = lib.filter((c) => status(c) === "FINISHED").sort(byScore).slice(0, 6);
+  const genreCount = new Map();
+  for (const c of lib) for (const g of genresOf(c)) genreCount.set(g, (genreCount.get(g) || 0) + 1);
+  const genres = [...genreCount].sort((a, b) => b[1] - a[1]).slice(0, 24);
+
+  $("content").innerHTML = `
+  <div class="aside-wrapper">
+    <aside class="main">
+      <section id="recent-update">
+        <div class="head"><div class="title"><i>◆</i> Recently Added</div>
+          <div class="text-tabs">${TABS.map(([k, l]) => `<button class="tab${tab === k ? " active" : ""}" data-tab="${k}">${l}</button>`).join("")}</div></div>
+        ${page.length ? `<div class="grid-all">${page.map(card).join("")}</div>${list.length > shown ? '<button class="more" id="more">Load more</button>' : ""}` : '<div class="empty"><h2>No titles here yet.</h2></div>'}
+      </section>
+    </aside>
+    <aside class="sidebar">
+      <section id="top-anime">
+        <div class="head"><div class="title"><i>★</i> Top Anime</div>
+          <div class="text-tabs"><button class="tab active" data-side="top">Top Rated</button><button class="tab" data-side="new">New</button></div></div>
+        <div class="side-items" id="side-list">${top.length ? top.map((c) => row(c, true)).join("") : newest.map((c) => row(c, true)).join("")}</div>
+      </section>
+      ${genres.length ? `<section id="genres"><div class="head"><div class="title"><i>#</i> Genres</div></div>
+        <div class="genre-chips">${genres.map(([g, n]) => `<a href="browse.html?genre=${encodeURIComponent(g)}">${esc(g)} <small>${n}</small></a>`).join("")}</div></section>` : ""}
+    </aside>
+  </div>
+  <div class="top-tables">
+    ${[["Top Airing", airing], ["Most Popular", popular], ["Completed", done]].map(([t, l]) => `<section><div class="head"><div class="title">${t}</div></div>
+      <div class="side-items">${l.length ? l.map((c) => row(c)).join("") : '<p class="muted">Nothing yet.</p>'}</div></section>`).join("")}
+  </div>`;
+  window._side = { top: top.length ? top : newest, new: newest };
 }
 
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tab]");
-  if (t) { tab = t.dataset.tab; query = ""; letter = "*"; shown = PAGE; $("q").value = ""; render(); return; }
-  const l = e.target.closest("[data-l]");
-  if (l) { letter = l.dataset.l; shown = PAGE; render(); return; }
-  const d = e.target.closest("[data-i]");
-  if (d) { heroIdx = Number(d.dataset.i); render(); return; }
-  if (e.target.closest("#more")) { shown += PAGE; render(); return; }
-  if (e.target.closest("#avatar")) { const o = $("pop").classList.toggle("open"); $("avatar").setAttribute("aria-expanded", String(o)); return; }
-  if (!e.target.closest("#pop")) { $("pop").classList.remove("open"); $("avatar").setAttribute("aria-expanded", "false"); }
+  const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; shown = PAGE; renderBody(); return; }
+  const s = e.target.closest("[data-side]");
+  if (s) { const k = s.dataset.side; s.parentElement.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === s)); $("side-list").innerHTML = (k === "top" ? window._side.top : window._side.new).map((c) => row(c, true)).join(""); return; }
+  if (e.target.closest("#more")) { shown += PAGE; renderBody(); return; }
+  if (e.target.closest(".swiper .next")) { go(slide + 1); return; }
+  if (e.target.closest(".swiper .prev")) { go(slide - 1); return; }
+  const d = e.target.closest("[data-d]"); if (d) go(Number(d.dataset.d));
 });
-document.addEventListener("keydown", (e) => e.key === "Escape" && $("pop").classList.remove("open"));
-let timer; $("q").addEventListener("input", (ev) => { clearTimeout(timer); timer = setTimeout(() => { query = ev.target.value; shown = PAGE; render(); }, 200); });
-$("q").value = query;
-$("signout").addEventListener("click", async () => { try { await A.signOut(auth); } finally { location.replace(LOGIN_PAGE); } });
-
-boot();
