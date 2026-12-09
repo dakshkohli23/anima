@@ -1,7 +1,7 @@
 /* Watch page */
 #content{padding-top:8px}
 .anime_name{margin-bottom:12px}
-#player{position:relative;aspect-ratio:16/9;background:#0c0e1f;border-radius:12px 12px 0 0;overflow:hidden}
+#player{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px 12px 0 0;overflow:hidden}
 #player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #player iframe[hidden]{display:none}
 .pmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#fff;font-weight:700}
@@ -41,7 +41,7 @@ body.lights-off #w-media{position:relative;z-index:30}
 .alias{color:var(--mute);font-size:13px;margin-top:6px}
 .film-stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-weight:800;font-size:13px}
 .tick{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 7px}
-.tick.sub{background:#a2e2fc;border-color:#a2e2fc}.tick.dub{background:#f8cfb9;border-color:#f8cfb9}.tick.hindi{background:#a1eebd;border-color:#a1eebd}
+.tick.sub{background:#A7E1E3;border-color:#A7E1E3;color:#000}.tick.dub{background:#3C8FA8;border-color:#3C8FA8;color:#fff}.tick.hindi{background:#000;border-color:#000;color:#fff}
 .film-description{margin-top:10px;font-size:14px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .info-content .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 20px;margin-top:12px;font-size:13px;color:var(--mute)}
 .info-content .meta b{color:var(--text)}

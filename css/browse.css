@@ -3,5 +3,5 @@
 .browse .text-tabs{margin-bottom:16px}
 .wl-item{position:relative;display:flex;flex-direction:column}
 .wl-item .card{flex:1}
-.wl-item .rm{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(12,14,31,.8);color:#fff;font-size:13px;z-index:2}
+.wl-item .rm{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.8);color:#fff;font-size:13px;z-index:2}
 .wl-item .rm:hover{background:#c84361}
