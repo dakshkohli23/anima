@@ -92,8 +92,8 @@ function blocked(p, h) {
 export const fail = (where, e) => { console.error(`[${where}]`, e?.code, e?.message); };
 
 /* ---------- library (slim copy cached for the browser session to save reads) ---------- */
-const CK = "ap_lib_v2", TTL = 5 * 60 * 1000;
-const SLIM = ["name", "jname", "type", "sub", "dub", "hindi", "totalEpisodes", "genres", "imgUrl", "cover", "isAdult", "status", "score", "releaseDate", "duration", "season", "editorPick", "hidden", "createdAt"];
+const CK = "ap_lib_v3", TTL = 5 * 60 * 1000;
+const SLIM = ["name", "jname", "type", "sub", "dub", "hindi", "totalEpisodes", "genres", "imgUrl", "cover", "isAdult", "status", "score", "releaseDate", "duration", "season", "editorPick", "hidden", "createdAt", "anilistId"];
 export async function loadLibrary(ctx, force = false) {
   let list = null;
   try { const c = JSON.parse(sessionStorage.getItem(CK)); if (!force && c && Date.now() - c.t < TTL) list = c.d; } catch {}

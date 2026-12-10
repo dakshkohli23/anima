@@ -1,3 +1,4 @@
+import { mountSchedule } from "./schedule.js";
 import { $, esc, safeUrl, genresOf, plain, card, row, init, loadLibrary, fail, getWL } from "./common.js";
 
 const PAGE = 36;
@@ -91,6 +92,7 @@ function renderBody() {
     ${[["Top Airing", airing], ["Most Popular", popular], ["Completed", done]].map(([t, l]) => `<section><div class="head"><div class="title">${t}</div></div>
       <div class="side-items">${l.length ? l.map((c) => row(c)).join("") : '<p class="muted">Nothing yet.</p>'}</div></section>`).join("")}
   </div>`;
+  if (!document.querySelector("#schedule .schedule")) mountSchedule($("schedule"), lib);
   window._side = { top: top.length ? top : newest, new: newest };
 }
 

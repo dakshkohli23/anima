@@ -83,7 +83,7 @@ function vViews() {
 
 /* ---------------- views ---------------- */
 function render() {
-  try { sessionStorage.removeItem("ap_lib_v2"); } catch {}   // members' cached library refreshes after admin changes
+  try { sessionStorage.removeItem("ap_lib_v3"); } catch {}   // members' cached library refreshes after admin changes
   document.querySelectorAll("aside .nav[data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
   const banner = loadErr ? `<div class="banner" role="alert">${esc(loadErr)}</div>` : "";
   $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers, settings: vSettings, hero: vHero, views: vViews }[view] || vDash)());

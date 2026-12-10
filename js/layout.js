@@ -103,7 +103,7 @@ export function renderLayout(ctx) {
   </footer>`;
 
   wire(ctx);
-  try { const c = JSON.parse(sessionStorage.getItem('ap_lib_v2')); if (c && Array.isArray(c.d)) setIndex(c.d.filter((x) => x.name && (ctx.isAdmin || !x.hidden))); } catch {}   // instant menu from the session cache
+  try { const c = JSON.parse(sessionStorage.getItem('ap_lib_v3')); if (c && Array.isArray(c.d)) setIndex(c.d.filter((x) => x.name && (ctx.isAdmin || !x.hidden))); } catch {}   // instant menu from the session cache
 }
 
 function wire(ctx) {
