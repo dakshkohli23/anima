@@ -61,6 +61,7 @@ export function renderLayout(ctx) {
           <div class="king-nav-dropdown"><div class="cols" id="dd-genres"></div></div></li>
         <li id="nav-az" hidden><a class="king-head-nav-a" href="browse.html?az=*"${here === "browse.html" && params.get("az") ? ' aria-current="page"' : ""}>A-Z List</a></li>
         <li><a class="king-head-nav-a" href="home.html#editor">Spotlight</a></li>
+        <li><a class="king-head-nav-a" href="editor-pick.html">Editor's Pick</a></li>
         <li><a class="king-head-nav-a" href="watchlist.html"${cur("watchlist.html")}>Watchlist</a></li>
       </ul></nav>
       <div class="sp"></div>
@@ -83,7 +84,7 @@ export function renderLayout(ctx) {
       </div>
     </div>
     <nav class="king-leftmenu" id="mmenu" aria-label="Menu" hidden>
-      <a href="home.html">Home</a><a href="browse.html?az=*">A-Z List</a><a href="home.html#editor">Spotlight</a><a href="watchlist.html">Watchlist</a>
+      <a href="home.html">Home</a><a href="browse.html?az=*">A-Z List</a><a href="home.html#editor">Spotlight</a><a href="editor-pick.html">Editor's Pick</a><a href="watchlist.html">Watchlist</a>
       <div id="mm-types-w" hidden><h5>Types</h5><div class="chips" id="mm-types"></div></div>
       <div id="mm-genres-w" hidden><h5>Genres</h5><div class="chips" id="mm-genres"></div></div>
     </nav>
@@ -96,7 +97,7 @@ export function renderLayout(ctx) {
       <div class="inline-links" id="ft-az-w" hidden><label>A-Z List</label><div id="ft-az" class="ft-list"></div></div>
       <div class="inline-links" id="ft-types-w" hidden><label>Types</label><div id="ft-types" class="ft-list"></div></div>
       <div class="inline-links" id="ft-genres-w" hidden><label>Genres</label><div id="ft-genres" class="ft-list"></div></div>
-      <div class="foot-links"><a href="home.html">Home</a><a href="watchlist.html">Watchlist</a><a href="home.html#editor">Spotlight</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share AniPulse</a></div>
+      <div class="foot-links"><a href="home.html">Home</a><a href="watchlist.html">Watchlist</a><a href="home.html#editor">Spotlight</a><a href="editor-pick.html">Editor's Pick</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share AniPulse</a></div>
       <p class="disclaimer">AniPulse is a private, invite-only library. Titles are shown to approved members only.</p>
       <p class="copyright">© ${new Date().getFullYear()} AniPulse · members only</p>
     </div>

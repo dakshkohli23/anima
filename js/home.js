@@ -92,11 +92,25 @@ function renderBody() {
     ${[["Top Airing", airing], ["Most Popular", popular], ["Completed", done]].map(([t, l]) => `<section><div class="head"><div class="title">${t}</div></div>
       <div class="side-items">${l.length ? l.map((c) => row(c)).join("") : '<p class="muted">Nothing yet.</p>'}</div></section>`).join("")}
   </div>`;
+  continueRow();
   if (!document.querySelector("#schedule .schedule")) mountSchedule($("schedule"), lib);
   window._side = { top: top.length ? top : newest, new: newest };
 }
 
+/* Continue Watching: last episode opened per title, stored in this browser */
+function lastMap() { try { return JSON.parse(localStorage.getItem("AniPulseLast")) || {}; } catch { return {}; } }
+function continueRow() {
+  const box = $("continue"), m = lastMap(), byId = new Map(lib.map((c) => [c.animeId, c]));
+  const items = Object.entries(m).filter(([id]) => byId.has(id)).sort((a, b) => b[1].t - a[1].t).slice(0, 12);
+  if (!items.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<section class="cw"><div class="head"><div class="title"><i class="bi bi-clock-history" aria-hidden="true"></i> Continue Watching</div></div>
+    <div class="cw-row">${items.map(([id, v]) => { const c = byId.get(id), img = safeUrl(c.imgUrl || c.cover);
+      return `<div class="cw-item"><a class="cw-card" href="watch.html?id=${encodeURIComponent(id)}&ep=${Number(v.ep) || 1}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="cw-play"><i class="fa-solid fa-play" aria-hidden="true"></i></span><span class="cw-info"><b>${esc(c.name)}</b><small>Episode ${Number(v.ep) || 1}</small></span></a><button class="cw-rm" data-cwrm="${esc(id)}" aria-label="Remove ${esc(c.name)} from Continue Watching"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>`; }).join("")}</div></section>`;
+}
+
 document.addEventListener("click", (e) => {
+  const rm = e.target.closest("[data-cwrm]");
+  if (rm) { const m = lastMap(); delete m[rm.dataset.cwrm]; try { localStorage.setItem("AniPulseLast", JSON.stringify(m)); } catch {} continueRow(); return; }
   const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; shown = PAGE; renderBody(); return; }
   const s = e.target.closest("[data-side]");
   if (s) { const k = s.dataset.side; s.parentElement.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === s)); $("side-list").innerHTML = (k === "top" ? window._side.top : window._side.new).map((c) => row(c, true)).join(""); return; }

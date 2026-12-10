@@ -5,7 +5,9 @@ const qs = new URLSearchParams(location.search);
 let ctx, a, eps = [], cfg = {}, ep = 1, server = 1, range = 0;
 const SEEN = "AniPulseSeen";
 const seen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN)) || []); } catch { return new Set(); } };
-const markSeen = (id, n) => { const s = seen(); s.add(id + ":" + n); try { localStorage.setItem(SEEN, JSON.stringify([...s].slice(-3000))); } catch {} };
+const LAST = "AniPulseLast";
+const markLast = (id, n) => { try { const m = JSON.parse(localStorage.getItem(LAST)) || {}; m[id] = { ep: n, t: Date.now() }; const keep = Object.entries(m).sort((x, y) => y[1].t - x[1].t).slice(0, 40); localStorage.setItem(LAST, JSON.stringify(Object.fromEntries(keep))); } catch {} };
+const markSeen = (id, n) => { markLast(id, n); const s = seen(); s.add(id + ":" + n); try { localStorage.setItem(SEEN, JSON.stringify([...s].slice(-3000))); } catch {} };
 
 (async function main() {
   ctx = await init();
