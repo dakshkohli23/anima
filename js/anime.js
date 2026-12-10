@@ -23,6 +23,7 @@ async function load(isAdmin) {
   document.title = anime.name + " · AniPulse";
   render();
   nextEpisode();
+  try { const v = await ctx.F.getDoc(ctx.F.doc(ctx.db, "views", anime.animeId)); const el = document.getElementById("av"); if (el) el.textContent = String(v.exists() ? (v.data().count || 0) : 0); } catch {}
 }
 
 function render() {
@@ -33,12 +34,12 @@ function render() {
   const first = playable[0];
   const inWL = getWL().includes(a.animeId);
   const facts = [
-    ["Score", a.score ? "<i class=\"bi bi-star-fill\" aria-hidden=\"true\"></i> " + a.score : ""], ["Status", String(a.status || "").replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())],
+    ["Score", a.score ? { html: '<i class="bi bi-star-fill" aria-hidden="true"></i> ' + esc(a.score) } : ""], ["Status", String(a.status || "").replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())],
     ["Episodes", [a.sub || (eps.length || ""), a.totalEpisodes].filter(Boolean).join(" / ")], ["Duration", a.duration ? a.duration + " min" : ""],
     ["Country", a.country || ""], ["Premiered", [a.season ? a.season[0] + a.season.slice(1).toLowerCase() : "", a.releaseDate].filter(Boolean).join(" ")],
     ["Aired", a.startDate ? fmtDate(a.startDate) + " to " + (a.endDate ? fmtDate(a.endDate) : "?") : ""], ["Studios", (a.studios || []).join(", ")],
   ].filter((r) => r[1]);
-  const factsHtml = facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
+  const factsHtml = facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${v && v.html ? v.html : esc(v)}</b></div>`).join("");
   const desc = String(a.description || "");
   const rel = all.filter((c) => c.animeId !== a.animeId).map((c) => ({ c, n: genresOf(c).filter((x) => g.includes(x)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, 12).map((x) => x.c);
 
@@ -52,9 +53,9 @@ function render() {
           <h1 class="serif">${esc(a.name)}</h1>
           ${a.jname && a.jname !== a.name ? `<p class="syn2">${esc([a.jname, ...(a.synonyms || [])].join("  ·  "))}</p>` : ""}
           ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse.html?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}
-          <div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub">Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub">Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi">Hindi ${esc(a.hindi)}</span>` : ""}${a.isAdult === true ? '<span class="pill adult">18+</span>' : ""}
+          <div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="bi bi-translate" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}${a.isAdult === true ? '<span class="pill adult">18+</span>' : ""}
             <span class="dot"></span>${esc(String(a.type || "").toUpperCase())}${a.duration ? `<span class="dot"></span>${esc(a.duration)} min` : ""}${a.releaseDate ? `<span class="dot"></span>${esc(a.releaseDate)}` : ""}</div>
-          <div id="next"></div>
+          <span class="viewcounter" title="Views"><i class="bi bi-eye-fill" aria-hidden="true"></i> <b id="av">–</b></span><div id="next"></div>
           ${desc ? `<p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}` : ""}
           <div class="btns">
             ${first ? `<a class="btn p" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p off"><i class="fa-solid fa-clock" aria-hidden="true"></i> Episodes coming soon</span>`}

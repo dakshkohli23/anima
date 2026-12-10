@@ -22,9 +22,9 @@ export const setWL = (a) => { try { localStorage.setItem(WL_KEY, JSON.stringify(
 /* ---------- card + list items ---------- */
 export function badges(c) {
   const b = [];
-  if (c.sub) b.push(`<span class="sub">${esc(c.sub)}</span>`);
-  if (c.dub) b.push(`<span class="dub">${esc(c.dub)}</span>`);
-  if (c.hindi) b.push(`<span class="hindi">${esc(c.hindi)}</span>`);
+  if (c.sub) b.push(`<span class="sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> ${esc(c.sub)}</span>`);
+  if (c.dub) b.push(`<span class="dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> ${esc(c.dub)}</span>`);
+  if (c.hindi) b.push(`<span class="hindi"><i class="bi bi-translate" aria-hidden="true"></i> ${esc(c.hindi)}</span>`);
   if (c.totalEpisodes) b.push(`<span class="ep">${esc(c.totalEpisodes)}</span>`);
   return b.join("");
 }

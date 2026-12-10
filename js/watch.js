@@ -52,7 +52,7 @@ function layout(lib) {
     <div class="info-box"><div class="info-img">${safeUrl(a.imgUrl) ? `<img src="${esc(a.imgUrl)}" alt="${esc(a.name)}">` : ""}</div>
       <div class="info-content"><h2 class="title-h">${esc(a.name)}</h2>
         ${a.jname && a.jname !== a.name ? `<div class="alias">${esc([a.jname, ...(a.synonyms || [])].join(", "))}</div>` : ""}
-        <div class="film-stats"><span class="tick">HD</span>${a.sub ? '<span class="tick sub">SUB</span>' : ""}${a.dub ? '<span class="tick dub">DUB</span>' : ""}${a.hindi ? '<span class="tick hindi">HINDI</span>' : ""}<span>${esc(a.type || "")}</span>${a.duration ? `<span>${esc(a.duration)}m</span>` : ""}</div>
+        <div class="film-stats"><span class="tick">HD</span>${a.sub ? '<span class="tick sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> SUB</span>' : ""}${a.dub ? '<span class="tick dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> DUB</span>' : ""}${a.hindi ? '<span class="tick hindi"><i class="bi bi-translate" aria-hidden="true"></i> HINDI</span>' : ""}<span>${esc(a.type || "")}</span>${a.duration ? `<span>${esc(a.duration)}m</span>` : ""}</div>
         <p class="film-description">${esc(plain(a.description))}</p>
         <div class="meta">${meta.map(([k, v]) => `<div>${esc(k)}: <b>${esc(v)}</b></div>`).join("")}${g.length ? `<div class="g">Genre: ${g.map((x) => `<a href="browse.html?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}</div>
         <p style="margin-top:14px"><a class="btn s" href="anime.html?id=${encodeURIComponent(a.animeId)}"><i class="bi bi-postcard-heart-fill" aria-hidden="true"></i> View Anime Details</a></p></div></div>

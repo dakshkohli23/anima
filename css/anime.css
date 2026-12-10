@@ -50,3 +50,5 @@ section.rail{padding:28px 0 6px;margin:0}
 .rh{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px}
 .rh h2{font-size:clamp(20px,2.2vw,26px);border-bottom:2px solid var(--violet);padding-bottom:2px;font-weight:900}
 .rh span{font-size:13px;font-weight:700;color:var(--mute)}
+.viewcounter{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:var(--soft);background:var(--panel);border-radius:999px;padding:3px 12px;margin:6px 0}
+.viewcounter i{color:var(--violet-deep)}
