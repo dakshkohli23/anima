@@ -108,3 +108,16 @@ export async function loadLibrary(ctx, force = false) {
   setIndex(lib);
   return lib;
 }
+
+/* view counter: read the count, add 1 once per browser session per title, return the number. Throws on Firestore errors. */
+export async function bumpView(ctx, animeId) {
+  const F = ctx.F, ref = F.doc(ctx.db, "views", animeId), key = "ap_v_" + animeId;
+  let seen = false; try { seen = sessionStorage.getItem(key) === "1"; } catch {}
+  const snap = await F.getDoc(ref);
+  let n = snap.exists() ? (Number(snap.data().count) || 0) : 0;
+  if (!seen) {
+    if (snap.exists()) await F.updateDoc(ref, { count: F.increment(1) }); else await F.setDoc(ref, { count: 1 });
+    n += 1; try { sessionStorage.setItem(key, "1"); } catch {}
+  }
+  return n;
+}

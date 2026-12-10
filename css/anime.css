@@ -58,3 +58,4 @@ section.rail{padding:28px 0 6px;margin:0}
 .viewpill small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .main-info h1{padding-right:150px}
 @media(max-width:900px){.viewpill{position:static;align-self:center;margin:0 auto 10px;width:max-content}.main-info h1{padding-right:0}}
+.viewpill.bad small{color:#b4233f;text-transform:none;letter-spacing:0}

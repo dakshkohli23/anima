@@ -1,4 +1,4 @@
-import { $, esc, safeUrl, fmtDate, getWL, setWL, slugOk, genresOf, card, init, loadLibrary } from "./common.js";
+import { $, esc, safeUrl, fmtDate, getWL, setWL, slugOk, genresOf, card, init, loadLibrary, bumpView } from "./common.js";
 
 const HOME_PAGE = "home.html", WATCH_PAGE = "watch.html";   // watch.html?id=<animeId>&ep=<number>
 let ctx, anime = null, all = [];
@@ -23,7 +23,9 @@ async function load(isAdmin) {
   document.title = anime.name + " · AniPulse";
   render();
   nextEpisode();
-  try { const v = await ctx.F.getDoc(ctx.F.doc(ctx.db, "views", anime.animeId)); const el = document.getElementById("av"); if (el) el.textContent = String(v.exists() ? (v.data().count || 0) : 0); } catch {}
+  const el = document.getElementById("av"), vp = document.getElementById("vp");
+  try { el.textContent = String(await bumpView(ctx, anime.animeId)); }
+  catch (e) { el.textContent = "–"; vp.classList.add("bad"); vp.title = "Views error: " + (e.code || e.message); vp.querySelector("small").textContent = e.code || "error"; console.warn("views failed", e); }
 }
 
 function render() {
