@@ -43,8 +43,8 @@ function layout(lib) {
     <div class="anime_name"><h2 class="title-h">${esc(a.name)}</h2></div>
     <div id="w-media"><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div>
       <div id="controls"><div class="left"><button class="ctrl" id="light"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl" id="dl"><i class="fa-solid fa-download" aria-hidden="true"></i> Download</button></div>
-      <div class="right"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button></div></div></div></div>
-    <div class="player-servers"><div class="ps-status"><strong>You're watching <b id="ep-name"></b></strong><strong>Views <b id="views">–</b></strong></div>
+      <div class="right"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="fa-solid fa-caret-left" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="fa-solid fa-caret-right" aria-hidden="true"></i></button></div></div></div></div>
+    <div class="player-servers"><div class="ps-status"><strong>You're watching <b id="ep-name"></b></strong><strong>Views <b><i class="bi bi-eye-fill" aria-hidden="true"></i> <span id="views">–</span></b></strong></div>
       <div class="servers" id="servers"></div></div>
     <div id="episodes"><div class="ep-section"><div class="head"><div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range">‹</button>' : ""}<select id="range" aria-label="Episode range"></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range">›</button>' : ""}</div>
       <form id="goto"><label for="gn">Go to episode</label><input id="gn" inputmode="numeric" maxlength="5" placeholder="${ep}"><button class="btn p" type="submit">GO</button></form></div>
@@ -55,10 +55,10 @@ function layout(lib) {
         <div class="film-stats"><span class="tick">HD</span>${a.sub ? '<span class="tick sub">SUB</span>' : ""}${a.dub ? '<span class="tick dub">DUB</span>' : ""}${a.hindi ? '<span class="tick hindi">HINDI</span>' : ""}<span>${esc(a.type || "")}</span>${a.duration ? `<span>${esc(a.duration)}m</span>` : ""}</div>
         <p class="film-description">${esc(plain(a.description))}</p>
         <div class="meta">${meta.map(([k, v]) => `<div>${esc(k)}: <b>${esc(v)}</b></div>`).join("")}${g.length ? `<div class="g">Genre: ${g.map((x) => `<a href="browse.html?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}</div>
-        <p style="margin-top:14px"><a class="btn s" href="anime.html?id=${encodeURIComponent(a.animeId)}">View Anime Details</a></p></div></div>
+        <p style="margin-top:14px"><a class="btn s" href="anime.html?id=${encodeURIComponent(a.animeId)}"><i class="bi bi-postcard-heart-fill" aria-hidden="true"></i> View Anime Details</a></p></div></div>
   </aside>
-  <aside class="sidebar">${picks.length ? `<section id="editor-choice"><div class="head"><div class="title"><i><i class="fa-solid fa-star" aria-hidden="true"></i></i> Editor Choice</div></div><div class="side-items">${picks.map((c) => row(c)).join("")}</div></section>` : ""}</aside></div>
-  ${rel.length ? `<section class="block-seasons"><div class="head"><div class="title"><i><i class="fa-solid fa-clapperboard" aria-hidden="true"></i></i> You may also like</div></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}`;
+  <aside class="sidebar">${picks.length ? `<section id="editor-choice"><div class="head"><div class="title"><i class="bi bi-award-fill" aria-hidden="true"></i> Editor Choice</div></div><div class="side-items">${picks.map((c) => row(c)).join("")}</div></section>` : ""}</aside></div>
+  ${rel.length ? `<section class="block-seasons"><div class="head"><div class="title"><i class="bi bi-hdd-stack-fill" aria-hidden="true"></i> You may also like</div></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}`;
   fillRange();
 }
 

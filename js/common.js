@@ -41,7 +41,7 @@ export function row(c, rank) {
   return `<a class="item" href="anime.html?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}"><div class="inner">
     ${rank ? '<div class="rank"></div>' : ""}
     <div class="poster"><span>${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span></div>
-    <div class="info"><span class="name">${esc(c.name)}</span><div class="meta"><span class="ep-status stat">${badges(c) || `<span class="ep">${esc(c.type || "")}</span>`}</span>${c.score ? `<span class="score"><i class="fa-solid fa-star" aria-hidden="true"></i> ${esc(c.score)}</span>` : ""}</div></div>
+    <div class="info"><span class="name">${esc(c.name)}</span><div class="meta"><span class="ep-status stat">${badges(c) || `<span class="ep">${esc(c.type || "")}</span>`}</span>${c.score ? `<span class="score"><i class="bi bi-star-fill" aria-hidden="true"></i> ${esc(c.score)}</span>` : ""}</div></div>
   </div></a>`;
 }
 

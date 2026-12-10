@@ -183,3 +183,6 @@ i.fa-solid{font-style:normal}
 .stat .score i,.score i{color:#F5B301;margin-right:3px}
 .wl-item .rm i{margin:0}
 .ctrl#prev i,.ctrl#next i{margin:0}
+i.bi{font-style:normal;line-height:1;vertical-align:-.12em}
+.btn i.bi,.title i.bi,.rh i.bi{margin-right:4px}
+.score i.bi,.facts i.bi{color:#F5B301}
