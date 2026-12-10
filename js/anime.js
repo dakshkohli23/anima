@@ -1,4 +1,4 @@
-import { $, esc, safeUrl, fmtDate, getWL, setWL, slugOk, genresOf, card, init, loadLibrary, bumpView } from "./common.js";
+import { $, esc, safeUrl, fmtDate, getWL, setWL, slugOk, genresOf, card, init, loadLibrary, bumpView, waShare } from "./common.js";
 
 const HOME_PAGE = "home.html", WATCH_PAGE = "watch.html";   // watch.html?id=<animeId>&ep=<number>
 let ctx, anime = null, all = [];
@@ -62,6 +62,7 @@ function render() {
           ${desc ? `<p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}` : ""}
           <div class="btns">
             ${first ? `<a class="btn p" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p off"><i class="fa-solid fa-clock" aria-hidden="true"></i> Episodes coming soon</span>`}
+            <a class="btn s" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share</a>
             <button class="btn s ${inWL ? "on" : ""}" id="wl">${inWL ? "<i class='fa-solid fa-check' aria-hidden='true'></i> In Watch list" : "<i class='fa-solid fa-plus' aria-hidden='true'></i> Watch list"}</button>
           </div>
           <div class="m-facts"><div class="facts">${factsHtml}</div></div>

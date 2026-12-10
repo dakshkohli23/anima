@@ -96,7 +96,7 @@ export function renderLayout(ctx) {
       <div class="inline-links" id="ft-az-w" hidden><label>A-Z List</label><div id="ft-az" class="ft-list"></div></div>
       <div class="inline-links" id="ft-types-w" hidden><label>Types</label><div id="ft-types" class="ft-list"></div></div>
       <div class="inline-links" id="ft-genres-w" hidden><label>Genres</label><div id="ft-genres" class="ft-list"></div></div>
-      <div class="foot-links"><a href="home.html">Home</a><a href="watchlist.html">Watchlist</a><a href="home.html#editor">Spotlight</a></div>
+      <div class="foot-links"><a href="home.html">Home</a><a href="watchlist.html">Watchlist</a><a href="home.html#editor">Spotlight</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share AniPulse</a></div>
       <p class="disclaimer">AniPulse is a private, invite-only library. Titles are shown to approved members only.</p>
       <p class="copyright">© ${new Date().getFullYear()} AniPulse · members only</p>
     </div>

@@ -197,3 +197,5 @@ i.bi{font-family:"bootstrap-icons"!important;font-weight:400!important;font-synt
 .score{gap:4px}
 .score i,.facts i{vertical-align:0}
 .btn i,.ctrl i{vertical-align:0;margin-right:0!important}
+#share i{color:#25D366}#report i{color:#229ED9}
+a.ctrl,a.btn{text-decoration:none}

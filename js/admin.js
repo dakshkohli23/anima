@@ -59,12 +59,34 @@ async function loadAll() {
   render();
 }
 
+/* ---------------- views database ---------------- */
+let viewsRows = null, viewsErr = "", viewsSort = "views";
+async function loadViews() {
+  viewsRows = null; viewsErr = "";
+  try { const snap = await F.getDocs(F.collection(db, "views")); viewsRows = snap.docs.map((d) => ({ id: d.id, count: Number(d.data().count) || 0 })); }
+  catch (e) { viewsErr = e.code || e.message; viewsRows = []; }
+  if (view === "views") render();
+}
+function vViews() {
+  const names = new Map(rows().map((r) => [r.animeId, r.name]));
+  const list = (viewsRows || []).map((r) => ({ ...r, name: names.get(r.id) || "" }));
+  list.sort((a, b) => viewsSort === "name" ? String(a.name || a.id).localeCompare(String(b.name || b.id)) : b.count - a.count);
+  const total = list.reduce((n, r) => n + r.count, 0);
+  const body = viewsRows === null ? '<tr><td colspan="4"><div class="spin" style="margin:18px auto"></div></td></tr>'
+    : list.length ? list.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r.name || "(removed title)")}</b></td><td><code>${esc(r.id)}</code></td><td><b>${r.count.toLocaleString()}</b></td></tr>`).join("")
+    : '<tr><td colspan="4">No views recorded yet.</td></tr>';
+  return `<div class="top"><div><h1>Views</h1><p class="sub">Total views per title (anime page + watch page). ${viewsRows ? list.length + " titles, " + total.toLocaleString() + " views in total." : ""}</p></div>
+    <div style="display:flex;gap:8px"><button class="btn o" data-act="viewsort">Sort: ${viewsSort === "views" ? "Most viewed" : "A-Z"}</button><button class="btn o" data-act="viewsrefresh"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh</button></div></div>
+    ${viewsErr ? `<div class="banner" role="alert">Couldn't read views: ${esc(viewsErr)}</div>` : ""}
+    <div class="box"><div class="tablewrap"><table class="eptab"><thead><tr><th style="width:60px">#</th><th>Title</th><th>Anime ID</th><th style="width:120px"><i class="fa-solid fa-eye" aria-hidden="true"></i> Views</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+
 /* ---------------- views ---------------- */
 function render() {
   try { sessionStorage.removeItem("ap_lib_v2"); } catch {}   // members' cached library refreshes after admin changes
   document.querySelectorAll("aside .nav[data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
   const banner = loadErr ? `<div class="banner" role="alert">${esc(loadErr)}</div>` : "";
-  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers, settings: vSettings, hero: vHero }[view] || vDash)());
+  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers, settings: vSettings, hero: vHero, views: vViews }[view] || vDash)());
 }
 
 function rows() {
@@ -134,6 +156,7 @@ function vSettings() {
       <p class="sub" style="margin-bottom:12px">Base URL of each video host (https, ending with <code>/</code>). The watch page opens <code>&lt;base&gt;e/&lt;episode id&gt;.html</code>, using the Server 1 / Server 2 IDs from the Episodes tab.</p>
       <form id="sform" class="inline" novalidate>
         <div><label for="s-1">Server 1 base URL</label><input id="s-1" value="${esc(settings.server1Api || "")}" placeholder="https://example.com/" maxlength="200" autocomplete="off"></div>
+        <div><label for="s-t">Telegram / Report link (optional)</label><input id="s-t" value="${esc(settings.telegramUrl || "")}" placeholder="https://t.me/yourchannel" maxlength="200" autocomplete="off"></div>
         <div><label for="s-2">Server 2 base URL</label><input id="s-2" value="${esc(settings.server2Api || "")}" placeholder="https://example.org/" maxlength="200" autocomplete="off"></div>
         <button class="btn" id="s-save" type="submit">Save</button>
       </form><p class="err" id="s-err" hidden></p></div>`;
@@ -429,6 +452,8 @@ async function setPick(id, v) {
 /* ---------------- actions ---------------- */
 async function act(a, id, b_i) {
   try {
+    if (a === "viewsort") { viewsSort = viewsSort === "views" ? "name" : "views"; return render(); }
+    if (a === "viewsrefresh") return loadViews().then(render);
     if (a === "add") return openForm();
     if (a === "edit") return openForm(id);
     if (a === "reload") return loadAll();
@@ -489,7 +514,7 @@ async function act(a, id, b_i) {
 
 document.addEventListener("click", (e) => {
   const n = e.target.closest("aside [data-view]");
-  if (n) { view = n.dataset.view; shown = 50; return render(); }
+  if (n) { view = n.dataset.view; shown = 50; if (view === "views") loadViews(); return render(); }
   const b = e.target.closest("[data-act]");
   if (b) act(b.dataset.act, b.dataset.id, b.dataset.i);
 });
@@ -517,7 +542,8 @@ document.addEventListener("submit", async (e) => {
     const u = (id) => { const v = $(id).value.trim(); return v ? v.replace(/\/*$/, "/") : ""; };
     const v1 = u("s-1"), v2 = u("s-2"), err = $("s-err"); err.hidden = true;
     if ((v1 && !/^https:\/\/[^\s]+$/i.test(v1)) || (v2 && !/^https:\/\/[^\s]+$/i.test(v2))) { err.textContent = "URLs must start with https://"; err.hidden = false; return; }
-    try { settings = { server1Api: v1, server2Api: v2, updatedAt: Date.now() }; await F.setDoc(F.doc(db, "config", "site"), settings); toast("Settings saved"); render(); }
+    const tg = $("s-t").value.trim(); if (tg && !/^https:\/\/[^\s]+$/i.test(tg)) { err.textContent = "Telegram link must start with https://"; err.hidden = false; return; }
+    try { settings = { ...settings, server1Api: v1, server2Api: v2, telegramUrl: tg, updatedAt: Date.now() }; await F.setDoc(F.doc(db, "config", "site"), settings); toast("Settings saved"); render(); }
     catch (x) { err.textContent = "Couldn't save: " + (x.code || x.message); err.hidden = false; }
     return;
   }

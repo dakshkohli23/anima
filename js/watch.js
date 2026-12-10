@@ -1,4 +1,4 @@
-import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk, fail, bumpView } from "./common.js";
+import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk, fail, bumpView, waShare } from "./common.js";
 
 const CHUNK = 100;
 const qs = new URLSearchParams(location.search);
@@ -42,7 +42,7 @@ function layout(lib) {
   <div class="aside-wrapper"><aside class="main">
     <div class="anime_name"><h2 class="title-h">${esc(a.name)}</h2></div>
     <div id="w-media"><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div>
-      <div id="controls"><div class="left"><button class="ctrl" id="light"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl" id="dl"><i class="fa-solid fa-download" aria-hidden="true"></i> Download</button></div>
+      <div id="controls"><div class="left"><button class="ctrl" id="light"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl" id="dl"><i class="fa-solid fa-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="bi bi-telegram" aria-hidden="true"></i> Report</a>` : ""}</div>
       <div class="right"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="fa-solid fa-caret-left" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="fa-solid fa-caret-right" aria-hidden="true"></i></button></div></div></div></div>
     <div class="player-servers"><div class="ps-status"><strong>You're watching <b id="ep-name"></b></strong><strong>Views <b><i class="bi bi-eye-fill" aria-hidden="true"></i> <span id="views">–</span></b></strong></div>
       <div class="servers" id="servers"></div></div>

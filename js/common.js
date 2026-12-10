@@ -20,6 +20,9 @@ export const getWL = () => { try { const a = JSON.parse(localStorage.getItem(WL_
 export const setWL = (a) => { try { localStorage.setItem(WL_KEY, JSON.stringify(a)); } catch {} };
 
 /* ---------- card + list items ---------- */
+export function waShare(text, url) {
+  return "https://api.whatsapp.com/send?text=" + encodeURIComponent(text + "\n\n" + (url || location.href));
+}
 export function badges(c) {
   const b = [];
   if (c.sub) b.push(`<span class="sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> ${esc(c.sub)}</span>`);
