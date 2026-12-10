@@ -50,12 +50,13 @@ function render() {
         <div class="side">${safeUrl(a.imgUrl) ? `<img class="pimg" src="${esc(a.imgUrl)}" alt="${esc(a.name)}">` : '<div class="pimg"></div>'}
           <div class="facts">${factsHtml}</div></div>
         <div class="main-info">
+          <div class="viewpill" id="vp" title="Total views"><span class="vi"><i class="bi bi-eye-fill" aria-hidden="true"></i></span><span class="vt"><b id="av">–</b><small>Views</small></span></div>
           <h1 class="serif">${esc(a.name)}</h1>
           ${a.jname && a.jname !== a.name ? `<p class="syn2">${esc([a.jname, ...(a.synonyms || [])].join("  ·  "))}</p>` : ""}
           ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse.html?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}
           <div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="bi bi-translate" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}${a.isAdult === true ? '<span class="pill adult">18+</span>' : ""}
             <span class="dot"></span>${esc(String(a.type || "").toUpperCase())}${a.duration ? `<span class="dot"></span>${esc(a.duration)} min` : ""}${a.releaseDate ? `<span class="dot"></span>${esc(a.releaseDate)}` : ""}</div>
-          <span class="viewcounter" title="Views"><i class="bi bi-eye-fill" aria-hidden="true"></i> <b id="av">–</b></span><div id="next"></div>
+          <div id="next"></div>
           ${desc ? `<p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}` : ""}
           <div class="btns">
             ${first ? `<a class="btn p" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p off"><i class="fa-solid fa-clock" aria-hidden="true"></i> Episodes coming soon</span>`}

@@ -95,9 +95,20 @@ function play(n, s) {
 let counted = false;
 async function countView() {
   if (counted) return; counted = true;
-  const ref = ctx.F.doc(ctx.db, "views", a.animeId);
-  try { await ctx.F.setDoc(ref, { count: ctx.F.increment(1) }, { merge: true }); const d = await ctx.F.getDoc(ref); $("views").textContent = String(d.data()?.count ?? "–"); }
-  catch { try { const d = await ctx.F.getDoc(ref); $("views").textContent = String(d.data()?.count ?? "–"); } catch {} }
+  const F = ctx.F, ref = F.doc(ctx.db, "views", a.animeId), el = $("views");
+  const show = (n) => { el.textContent = String(n); };
+  const fail = (e) => { el.textContent = "–"; el.title = "Views unavailable: " + (e.code || "error"); console.warn("views failed", e.code, e.message); };
+  let key = "ap_v_" + a.animeId, already = false;
+  try { already = sessionStorage.getItem(key) === "1"; } catch {}
+  try {
+    const snap = await F.getDoc(ref);
+    let n = snap.exists() ? (Number(snap.data().count) || 0) : 0;
+    if (!already) {
+      if (snap.exists()) await F.updateDoc(ref, { count: F.increment(1) }); else await F.setDoc(ref, { count: 1 });
+      n += 1; try { sessionStorage.setItem(key, "1"); } catch {}
+    }
+    show(n);
+  } catch (e) { fail(e); }
 }
 const step = (d) => { const i = eps.findIndex((x) => x.number === ep) + d; if (eps[i]) { range = Math.floor(i / CHUNK); fillRange(); play(eps[i].number); } };
 
