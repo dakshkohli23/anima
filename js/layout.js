@@ -88,7 +88,16 @@ export function renderLayout(ctx) {
       <div id="mm-types-w" hidden><h5>Types</h5><div class="chips" id="mm-types"></div></div>
       <div id="mm-genres-w" hidden><h5>Genres</h5><div class="chips" id="mm-genres"></div></div>
     </nav>
-  </header>`;
+  </header>
+  <nav class="bnav" aria-label="Quick navigation">
+    <a href="home.html"${cur("home.html")}><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
+    <a href="browse.html"${cur("browse.html")}><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Browse</span></a>
+    <button type="button" id="bsearch"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></button>
+    <a href="watchlist.html"${cur("watchlist.html")}><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Watchlist</span></a>
+    <button type="button" id="bmenu" aria-label="Open menu"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+  </nav>`;
+  document.getElementById("bmenu").onclick = () => document.getElementById("mtoggle").click();
+  document.getElementById("bsearch").onclick = () => { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => document.getElementById("q").focus(), 250); };
 
   document.getElementById("site-footer").innerHTML = `
   <footer>

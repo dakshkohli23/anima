@@ -32,11 +32,12 @@ export function badges(c) {
   return b.join("");
 }
 export function card(c) {
-  const img = safeUrl(c.imgUrl);
+  const img = safeUrl(c.imgUrl), dur = c.duration ? String(c.duration).replace(/m$/i, "") + "m" : "";
   return `<a class="card" href="anime.html?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}">
-    <div class="poster">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${isAdult(c) ? '<span class="adult">18+</span>' : ""}</div>
-    <div class="info"><div class="stat">${badges(c)}</div><span class="type ${esc(typeKey(c))}">${esc(c.type || "")}</span></div>
-    <h3>${esc(c.name)}</h3></a>`;
+    <div class="poster">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${isAdult(c) ? '<span class="adult">18+</span>' : ""}
+      <span class="cplay" aria-hidden="true"><i class="fa-solid fa-play"></i></span><div class="stat">${badges(c)}</div></div>
+    <h3>${esc(c.name)}</h3>
+    <div class="info"><span class="type ${esc(typeKey(c))}">${esc(c.type || "")}</span>${dur ? `<span class="dot">•</span><span class="dur">${esc(dur)}</span>` : ""}</div></a>`;
 }
 /* compact row: poster + name + meta (used by sidebar / top lists). rank=true adds the big number */
 export function row(c, rank) {

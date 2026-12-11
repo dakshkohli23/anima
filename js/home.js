@@ -2,7 +2,7 @@ import { mountSchedule } from "./schedule.js";
 import { $, esc, safeUrl, genresOf, plain, card, row, init, loadLibrary, fail, getWL } from "./common.js";
 
 const PAGE = 36;
-let lib = [], picks = [], tab = "ALL", shown = PAGE, slide = 0, timer;
+let lib = [], picks = [], tab = "ALL", shown = PAGE, slide = 0;
 const TABS = [["ALL", "All"], ["TV", "TV"], ["MOVIE", "Movies"], ["OVA", "OVA"], ["ONA", "ONA"], ["SPECIAL", "Special"]];
 const byScore = (a, b) => (Number(b.score) || 0) - (Number(a.score) || 0);
 const status = (c) => String(c.status || "").toUpperCase();
@@ -26,34 +26,55 @@ async function heroSlides(ctx) {
   return cfg.items.slice(0, 15).map((x) => { const c = byId.get(x.animeId); return c ? { ...c, _label: String(x.label || ""), _banner: safeUrl(x.banner) } : null; }).filter(Boolean);
 }
 
-/* ---------- spotlight slider ---------- */
+/* ---------- hero: glass spotlight, auto-rotates (progress thumbs) + quick bar ---------- */
+const TYPE_ICON = { TV: "tv", MOVIE: "film", OVA: "disc", ONA: "wifi", SPECIAL: "stars" };
 function renderSpotlight() {
   const box = $("hero");
-  if (!picks.length) { box.innerHTML = ""; return; }
-  box.innerHTML = `<section id="spotlight-anime" aria-label="Spotlight"><div class="swiper">
+  const genreCount = new Map();
+  for (const c of lib) for (const g of genresOf(c)) genreCount.set(g, (genreCount.get(g) || 0) + 1);
+  const gtop = [...genreCount].sort((x, y) => y[1] - x[1]).slice(0, 6);
+  const quick = `<div class="container quick-wrap"><div class="quick gl">
+      <p class="eyebrow">${lib.length} titles • ${genreCount.size} genres</p>
+      <h2>What are we watching today?</h2>
+      <form class="qform" action="browse.html" role="search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input name="q" type="search" placeholder="Search anime, movies, genres..." maxlength="80" aria-label="Search anime" autocomplete="off"><button class="btn p" type="submit">Search</button></form>
+      <div class="qchips">${gtop.map(([g]) => `<a href="browse.html?genre=${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}<button type="button" class="surprise" id="surprise"><i class="fa-solid fa-dice" aria-hidden="true"></i> Surprise me</button></div>
+    </div></div>`;
+  if (!picks.length) { box.innerHTML = quick; return; }
+  box.innerHTML = `<section id="spotlight-anime" aria-label="Spotlight"><div class="swiper hero2">
     ${picks.map((c, i) => {
       const bg = c._banner || safeUrl(c.cover) || safeUrl(c.imgUrl), img = safeUrl(c.imgUrl) || bg;
       const tags = [c.type, c.duration ? c.duration + "m" : "", c.releaseDate, genresOf(c).slice(0, 3).join(", ")].filter(Boolean);
       return `<div class="slide${i === 0 ? " on" : ""}" data-i="${i}" ${i ? 'aria-hidden="true"' : ""}>
         <div class="bg" ${bg ? `style="background-image:url('${esc(bg)}')"` : ""}></div>
-        <div class="container inner"><div class="info">
+        <div class="container inner"><div class="info gl">
           <span class="spot">${esc(c._label || "Spotlight #" + (i + 1))}</span>
           <h2 class="title">${esc(c.name)}</h2>
-          <div class="tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}${c.sub ? `<span class="sub">SUB ${esc(c.sub)}</span>` : ""}${c.dub ? `<span class="dub">DUB ${esc(c.dub)}</span>` : ""}</div>
-          <p class="desc">${esc(plain(c.description).slice(0, 240))}</p>
+          <div class="tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}${c.sub ? `<span class="sub"><i class="bi bi-badge-cc-fill"></i> ${esc(c.sub)}</span>` : ""}${c.dub ? `<span class="dub"><i class="bi bi-mic-fill"></i> ${esc(c.dub)}</span>` : ""}${c.score ? `<span class="sc"><i class="bi bi-star-fill"></i> ${esc(c.score)}</span>` : ""}</div>
+          <p class="desc">${esc(plain(c.description).slice(0, 220))}</p>
           <div class="bottom"><a class="btn p" href="watch.html?id=${encodeURIComponent(c.animeId)}&ep=1"><i class="bi bi-collection-play" aria-hidden="true"></i> Watch now</a><a class="btn s" href="anime.html?id=${encodeURIComponent(c.animeId)}"><i class="bi bi-info-square" aria-hidden="true"></i> Get Info</a></div>
-        </div>${img ? `<img class="swiper-poster" src="${esc(img)}" alt="">` : ""}</div></div>`;
+        </div>${img ? `<a class="tilt" href="anime.html?id=${encodeURIComponent(c.animeId)}" aria-label="${esc(c.name)}"><img class="swiper-poster" src="${esc(img)}" alt=""></a>` : ""}</div></div>`;
     }).join("")}
-    ${picks.length > 1 ? `<button class="nav prev" aria-label="Previous">‹</button><button class="nav next" aria-label="Next">›</button>
-    <div class="dots">${picks.map((_, i) => `<button data-d="${i}" aria-label="Slide ${i + 1}" ${i === 0 ? 'aria-current="true"' : ""}></button>`).join("")}</div>` : ""}
-  </div></section>`;
-  if (picks.length > 1) { start(); box.addEventListener("mouseenter", () => clearInterval(timer)); box.addEventListener("mouseleave", start); }
+    ${picks.length > 1 ? `<button class="nav prev" aria-label="Previous"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button class="nav next" aria-label="Next"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    <div class="thumbs gl" role="tablist">${picks.map((c, i) => { const t = safeUrl(c.imgUrl); return `<button class="thumb${i === 0 ? " on" : ""}" data-d="${i}" role="tab" aria-label="Slide ${i + 1}: ${esc(c.name)}">${t ? `<img src="${esc(t)}" alt="" loading="lazy">` : ""}<span class="fill"></span></button>`; }).join("")}</div>` : ""}
+  </div></section>${quick}`;
+  const st = box.querySelector(".swiper");
+  if (picks.length > 1) {
+    st.addEventListener("animationend", (e) => { if (e.target.classList.contains("fill")) go(slide + 1); });
+    let x0 = null;
+    st.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    st.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go(slide + (dx < 0 ? 1 : -1)); });
+  }
+  st.addEventListener("mousemove", (e) => {
+    const t = e.target.closest(".slide.on .tilt"); const all = st.querySelector(".slide.on .tilt"); if (!all) return;
+    const r = all.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+    all.style.transform = `perspective(700px) rotateY(${px * 14}deg) rotateX(${-py * 14}deg)`;
+  });
+  st.addEventListener("mouseleave", () => { const t = st.querySelector(".slide.on .tilt"); if (t) t.style.transform = ""; });
 }
-const start = () => { clearInterval(timer); timer = setInterval(() => go(slide + 1), 6000); };
 function go(n) {
   slide = (n + picks.length) % picks.length;
   document.querySelectorAll("#hero .slide").forEach((s, i) => { s.classList.toggle("on", i === slide); s.setAttribute("aria-hidden", String(i !== slide)); });
-  document.querySelectorAll("#hero .dots button").forEach((b, i) => b.toggleAttribute("aria-current", i === slide));
+  document.querySelectorAll("#hero .thumb").forEach((b, i) => { b.classList.remove("on"); if (i === slide) { void b.offsetWidth; b.classList.add("on"); b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } });
 }
 
 /* ---------- body: main column + sidebar + top tables ---------- */
@@ -69,7 +90,13 @@ function renderBody() {
   for (const c of lib) for (const g of genresOf(c)) genreCount.set(g, (genreCount.get(g) || 0) + 1);
   const genres = [...genreCount].sort((a, b) => b[1] - a[1]).slice(0, 24);
 
+  const typeCount = new Map();
+  for (const c of lib) { const t = String(c.type || "").toUpperCase(); if (t) typeCount.set(t, (typeCount.get(t) || 0) + 1); }
+  const tiles = [...typeCount].sort((x, y) => y[1] - x[1]);
+  const t10 = (top.length >= 5 ? top : newest).slice(0, 10);
   $("content").innerHTML = `
+  ${tiles.length > 1 ? `<section class="tiles" aria-label="Browse by type"><div class="head"><div class="title"><i class="bi bi-grid-fill" aria-hidden="true"></i> Browse by Type</div></div>
+    <div class="tile-row">${tiles.map(([t, n]) => `<a class="tile" href="browse.html?type=${encodeURIComponent(t)}"><i class="bi bi-${TYPE_ICON[t] || "collection-play"}" aria-hidden="true"></i><b>${esc({ TV: "TV Series", MOVIE: "Movies" }[t] || t)}</b><small>${n} title${n === 1 ? "" : "s"}</small></a>`).join("")}</div></section>` : ""}
   <div class="aside-wrapper">
     <aside class="main">
       <section id="recent-update">
@@ -88,6 +115,8 @@ function renderBody() {
         <div class="genre-chips">${genres.map(([g, n]) => `<a href="browse.html?genre=${encodeURIComponent(g)}">${esc(g)} <small>${n}</small></a>`).join("")}</div></section>` : ""}
     </aside>
   </div>
+  <section class="t10"><div class="head"><div class="title"><i class="bi bi-trophy-fill" aria-hidden="true"></i> Top 10</div></div>
+    <div class="t10-row">${t10.map((c, i) => `<div class="t10-item"><span class="n">${i + 1}</span>${card(c)}</div>`).join("")}</div></section>
   <div class="top-tables">
     ${[["Top Airing", airing], ["Most Popular", popular], ["Completed", done]].map(([t, l]) => `<section><div class="head"><div class="title">${t}</div></div>
       <div class="side-items">${l.length ? l.map((c) => row(c)).join("") : '<p class="muted">Nothing yet.</p>'}</div></section>`).join("")}
@@ -115,6 +144,7 @@ document.addEventListener("click", (e) => {
   const s = e.target.closest("[data-side]");
   if (s) { const k = s.dataset.side; s.parentElement.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === s)); $("side-list").innerHTML = (k === "top" ? window._side.top : window._side.new).map((c) => row(c, true)).join(""); return; }
   if (e.target.closest("#more")) { shown += PAGE; renderBody(); return; }
+  if (e.target.closest("#surprise")) { const c = lib[Math.floor(Math.random() * lib.length)]; if (c) location.href = "anime.html?id=" + encodeURIComponent(c.animeId); return; }
   if (e.target.closest(".swiper .next")) { go(slide + 1); return; }
   if (e.target.closest(".swiper .prev")) { go(slide - 1); return; }
   const d = e.target.closest("[data-d]"); if (d) go(Number(d.dataset.d));
