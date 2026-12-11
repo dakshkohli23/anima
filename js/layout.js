@@ -65,14 +65,7 @@ export function renderLayout(ctx) {
         <li><a class="king-head-nav-a" href="watchlist.html"${cur("watchlist.html")}>Watchlist</a></li>
       </ul></nav>
       <div class="sp"></div>
-      <form class="king-search-top" action="browse.html" role="search" autocomplete="off">
-        <div class="king-search" id="ksearch">
-          <span class="si">${ICON.search}</span>
-          <label for="q" class="vh">Search anime</label>
-          <input id="q" name="q" type="search" placeholder="Search anime..." maxlength="80" value="${esc(q)}">
-          <div class="king-search-results" id="sres" hidden></div>
-        </div>
-      </form>
+      <button class="hsearch" id="hsbtn" type="button" aria-label="Search anime" aria-haspopup="dialog"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span><kbd>Ctrl K</kbd></button>
       <div class="menu">
         <button class="avatar header-login" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${esc(name.trim().charAt(0).toUpperCase())}</button>
         <div class="pop" id="pop" role="menu">
@@ -95,9 +88,31 @@ export function renderLayout(ctx) {
     <button type="button" id="bsearch"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></button>
     <a href="watchlist.html"${cur("watchlist.html")}><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Watchlist</span></a>
     <button type="button" id="bmenu" aria-label="Open menu"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
-  </nav>`;
+  </nav>
+  <div class="sov" id="sov" hidden role="dialog" aria-modal="true" aria-label="Search anime">
+    <div class="sov-card gl">
+      <form class="king-search-top" action="browse.html" role="search" autocomplete="off">
+        <div class="king-search" id="ksearch">
+          <span class="si">${ICON.search}</span>
+          <label for="q" class="vh">Search anime</label>
+          <input id="q" name="q" type="search" placeholder="Search anime, movies..." maxlength="80" value="${esc(q)}">
+          <div class="king-search-results" id="sres" hidden></div>
+        </div>
+      </form>
+      <p class="sov-hint"><kbd>Esc</kbd> to close · <kbd>Enter</kbd> to see all results</p>
+    </div>
+  </div>`;
   document.getElementById("bmenu").onclick = () => document.getElementById("mtoggle").click();
-  document.getElementById("bsearch").onclick = () => { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => document.getElementById("q").focus(), 250); };
+  const sov = document.getElementById("sov");
+  const openS = () => { sov.hidden = false; document.body.classList.add("sov-open"); setTimeout(() => document.getElementById("q").focus(), 30); };
+  const closeS = () => { sov.hidden = true; document.body.classList.remove("sov-open"); document.getElementById("sres").hidden = true; };
+  document.getElementById("bsearch").onclick = openS; document.getElementById("hsbtn").onclick = openS;
+  sov.addEventListener("click", (e) => { if (!e.target.closest(".sov-card")) closeS(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !sov.hidden) closeS();
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) { e.preventDefault(); sov.hidden ? openS() : closeS(); }
+  });
 
   document.getElementById("site-footer").innerHTML = `
   <footer>
