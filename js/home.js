@@ -69,7 +69,6 @@ function renderSpotlight() {
       </div></div>
     </div>
     ${n > 1 ? `<div class="h3-ctrl"><button class="nav prev" aria-label="Previous"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><div class="cnt"><b id="h3n">01</b><span>/ ${pad(n)}</span></div><div class="bar"><span class="fill"></span></div><button class="nav next" aria-label="Next"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>` : ""}
-    <div class="h3-ticker" aria-hidden="true"><span class="tk-l"><i class="fa-solid fa-bolt"></i> Trending now</span><div class="tk-m"><div class="tk-t">${[0, 1].map(() => picks.map((c, i) => `<span><em>${pad(i + 1)}</em>${esc(c.name)}</span>`).join("")).join("")}</div></div></div>
   </div></section>${quick}`;
   const st = box.querySelector(".swiper");
   placeCards();

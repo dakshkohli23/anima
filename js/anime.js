@@ -24,7 +24,7 @@ async function load(isAdmin) {
   render();
   nextEpisode();
   const el = document.getElementById("av"), vp = document.getElementById("vp");
-  try { el.textContent = String(await bumpView(ctx, anime.animeId)); }
+  try { el.textContent = Number(await bumpView(ctx, anime.animeId)).toLocaleString("en-US"); }
   catch (e) { el.textContent = "–"; vp.classList.add("bad"); vp.title = "Views error: " + (e.code || e.message); vp.querySelector("small").textContent = e.code || "error"; console.warn("views failed", e); }
 }
 
@@ -56,11 +56,10 @@ function render() {
       <div class="wrap a3-grid">
         <div class="a3-poster">${poster ? `<img src="${esc(poster)}" alt="${esc(a.name)}">` : '<div class="pimg"></div>'}${stLabel ? `<span class="a3-st ${st === "RELEASING" ? "live" : ""}">${esc(stLabel)}</span>` : ""}</div>
         <div class="a3-info">
-          <div class="viewpill" id="vp" title="Total views"><span class="vi"><i class="bi bi-eye-fill" aria-hidden="true"></i></span><span class="vt"><b id="av">–</b><small>Views</small></span></div>
           <div class="a3-kick"><span class="k1">${esc(String(a.type || "Anime").toUpperCase())}</span>${a.releaseDate ? `<span>${esc(a.releaseDate)}</span>` : ""}${a.duration ? `<span>${esc(a.duration)} min</span>` : ""}${isAdultTag(a) ? '<span class="k18">18+</span>' : ""}</div>
           <h1>${esc(a.name)}</h1>
           ${a.jname && a.jname !== a.name ? `<p class="syn2">${esc([a.jname, ...(a.synonyms || [])].join("  ·  "))}</p>` : ""}
-          <div class="a3-meta">${ring}<div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="bi bi-translate" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}</div></div>
+          <div class="a3-meta">${ring}<span class="vstat" id="vp" title="Total views"><i class="bi bi-eye-fill" aria-hidden="true"></i><b id="av">–</b><small>views</small></span><div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="bi bi-translate" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}</div></div>
           ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}
           <div id="next"></div>
           <div class="btns">
@@ -76,8 +75,8 @@ function render() {
         ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-card-text" aria-hidden="true"></i> Synopsis</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}</section>` : ""}
         <div class="m-facts a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-info-circle" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div>
         ${eps.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-collection-play-fill" aria-hidden="true"></i> Episodes</h2><span>${eps.length} episode${eps.length === 1 ? "" : "s"}</span></div>
-          <div class="eps">${eps.map((e) => { const ok = e.server1 || e.server2; const inner = `<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${ok ? '<i class="fa-solid fa-play pl" aria-hidden="true"></i>' : ""}`;
-            return ok ? `<a class="epc" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="epc soon">${inner}</div>`; }).join("")}</div></section>` : ""}
+          <div class="eps${eps.some((e) => safeUrl(e.image)) ? " with-img" : ""}">${eps.map((e) => { const ok = e.server1 || e.server2; const im = safeUrl(e.image), inner = `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${ok ? '<i class="fa-solid fa-play pl" aria-hidden="true"></i>' : ""}`;
+            return ok ? `<a class="epc${im ? " has-img" : ""}" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="epc soon${im ? " has-img" : ""}">${inner}</div>`; }).join("")}</div></section>` : ""}
         ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-person-badge" aria-hidden="true"></i> Characters</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
       </div>
       <aside class="a3-side"><div class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-info-circle" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div></aside>

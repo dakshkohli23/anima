@@ -262,3 +262,8 @@
 .h3-ctrl{left:auto;right:clamp(20px,5vw,100px);bottom:132px}
 @media(max-width:900px){.h3-ctrl{left:0;right:0}}
 @media(max-width:900px){.hero3{min-height:860px}.h3-grid{padding-bottom:176px}.h3-ctrl .cnt{display:none}.h3-ctrl{bottom:108px}}
+
+/* ticker removed: re-balance hero spacing */
+.h3-grid{padding-bottom:130px}.h3-ctrl{bottom:84px}
+.quick-wrap{margin-top:-64px}
+@media(max-width:900px){.hero3{min-height:780px}.h3-grid{padding-bottom:140px}.h3-ctrl{bottom:76px}}

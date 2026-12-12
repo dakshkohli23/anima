@@ -145,7 +145,7 @@ function vAnime() {
         ${m.anilistId ? `<button class="btn o sm" data-act="sync" data-id="${esc(m.animeId)}" title="Refresh info from AniList"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Sync</button>` : ""}
         ${m.isHidden ? `<button class="btn o sm" data-act="unhide" data-id="${esc(m.animeId)}">Unhide</button>` : `<button class="btn o sm" data-act="hide" data-id="${esc(m.animeId)}">Hide</button>`}
         ${m.source === "custom" ? `<button class="btn d sm" data-act="del" data-id="${esc(m.animeId)}">Delete</button>` : m.source === "override" ? `<button class="btn d sm" data-act="del" data-id="${esc(m.animeId)}">Reset</button>` : ""}
-      </td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--mute)">Nothing found.</td></tr>'}
+      </td></tr>`).join("") || '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--mute)">Nothing found.</td></tr>'}
     </tbody></table></div>
     ${r.length > shown ? '<button class="btn o more" data-act="more">Show more</button>' : ""}`;
 }
@@ -203,7 +203,7 @@ function openForm(id) {
     fld("sub").value = m.sub || ""; fld("dub").value = m.dub || ""; fld("hindi").value = m.hindi || ""; fld("total").value = m.totalEpisodes || "";
     fld("year").value = m.releaseDate || ""; fld("genres").value = genresOf(m).join(", ");
     fld("img").value = m.imgUrl || ""; fld("cover").value = m.cover || ""; fld("desc").value = m.description || "";
-    fld("eps").value = (Array.isArray(m.episodes) ? m.episodes : []).map((e) => [e.number, e.title, e.server1, e.server2].map((x) => x ?? "").join(" | ")).join("\n");
+    fld("eps").value = (Array.isArray(m.episodes) ? m.episodes : []).map((e) => [e.number, e.title, e.server1, e.server2, e.image].map((x) => x ?? "").join(" | ").replace(/( \| )+$/, "")).join("\n");
     fld("alid").value = m.anilistId || ""; fld("pick").checked = !!m.editorPick; fld("adult").checked = adultOf(m); fld("hidden").checked = !!m.isHidden;
   }
   dlg.showModal();
@@ -232,7 +232,8 @@ $("form").addEventListener("submit", async (e) => {
     const p = line.split("|").map((x) => x.trim());
     const n = parseInt(p[0], 10);
     if (!(n > 0)) return err(`Episode line not understood: “${line.slice(0, 40)}”. Start each line with the episode number.`);
-    episodes.push({ number: n, title: p[1] || "", server1: p[2] || "", server2: p[3] || "" });
+    if (p[4] && !/^https:\/\/\S+$/i.test(p[4])) return err(`Episode ${n}: the image link must start with https://`);
+    episodes.push({ number: n, title: p[1] || "", server1: p[2] || "", server2: p[3] || "", ...(p[4] ? { image: p[4] } : {}) });
   }
   const prev = custom.get(id);
   const alid = fld("alid").value.trim();
@@ -295,7 +296,7 @@ async function importApi() {
 const FORMAT = { TV: "tv", TV_SHORT: "tv", MOVIE: "movie", OVA: "ova", ONA: "ona", SPECIAL: "special", MUSIC: "special" };
 const MEDIA_Q = `query($id:Int){Media(id:$id,type:ANIME){id title{romaji english native} synonyms format status description(asHtml:false) duration episodes season seasonYear
   startDate{year month day} endDate{year month day} averageScore genres isAdult countryOfOrigin coverImage{extraLarge large} bannerImage studios(isMain:true){nodes{name}}
-  nextAiringEpisode{episode} characters(perPage:12,sort:ROLE){edges{role node{name{full} image{large}}}} streamingEpisodes{title}}}`;
+  nextAiringEpisode{episode} characters(perPage:12,sort:ROLE){edges{role node{name{full} image{large}}}} streamingEpisodes{title thumbnail}}}`;
 const SEARCH_Q = `query($s:String){Page(perPage:12){media(search:$s,type:ANIME,sort:SEARCH_MATCH){id title{romaji english} format status seasonYear episodes coverImage{medium} isAdult}}}`;
 
 async function anilist(query, variables) {
@@ -329,9 +330,11 @@ function epsFrom(m, existing = []) {
   const count = Math.min(m.episodes || (m.nextAiringEpisode ? m.nextAiringEpisode.episode - 1 : 0) || 0, 2000);
   const titles = new Map();
   (m.streamingEpisodes || []).forEach((s) => { const x = /Episode\s+(\d+)\s*[-–:]?\s*(.*)/i.exec(s.title || ""); if (x && x[2]) titles.set(Number(x[1]), x[2].trim()); });
+  const thumbs = new Map();
+  (m.streamingEpisodes || []).forEach((s) => { const x = /Episode\s+(\d+)/i.exec(s.title || ""); if (x && s.thumbnail && /^https:\/\//i.test(s.thumbnail)) thumbs.set(Number(x[1]), s.thumbnail); });
   const have = new Set(existing.map((e) => Number(e.number)));
-  const out = [...existing];
-  for (let n = 1; n <= count; n++) if (!have.has(n)) out.push({ number: n, title: titles.get(n) || "Episode " + n, server1: "", server2: "" });
+  const out = existing.map((e) => (e.image || !thumbs.has(Number(e.number)) ? e : { ...e, image: thumbs.get(Number(e.number)) }));
+  for (let n = 1; n <= count; n++) if (!have.has(n)) out.push({ number: n, title: titles.get(n) || "Episode " + n, server1: "", server2: "", ...(thumbs.has(n) ? { image: thumbs.get(n) } : {}) });
   return out.sort((a, b) => a.number - b.number);
 }
 
@@ -398,11 +401,12 @@ function vEps() {
   let body = '<p class="sub">Choose an anime to manage its episodes and player server IDs.</p>';
   if (epId && custom.has(epId)) {
     body = `<div class="tools" style="margin-top:14px"><button class="btn o sm" data-act="epadd">+ Add episode</button><button class="btn o sm" data-act="epfill">Fill 1…N</button><button class="btn sm" data-act="epsave">Save episodes</button><span class="sub" style="align-self:center">${epDraft.length} episode${epDraft.length === 1 ? "" : "s"}</span></div>
-      <div class="tablewrap"><table class="eptab"><thead><tr><th style="width:80px">#</th><th>Title</th><th>Server 1 ID</th><th>Server 2 ID</th><th></th></tr></thead><tbody>
+      <div class="tablewrap"><table class="eptab"><thead><tr><th style="width:80px">#</th><th>Title</th><th>Server 1 ID</th><th>Server 2 ID</th><th>Image URL (optional)</th><th></th></tr></thead><tbody>
       ${epDraft.map((e, i) => `<tr><td><input type="number" min="1" data-i="${i}" data-f="number" value="${esc(e.number)}" aria-label="Episode number"></td>
         <td><input data-i="${i}" data-f="title" value="${esc(e.title)}" maxlength="200" aria-label="Title"></td>
         <td><input data-i="${i}" data-f="server1" value="${esc(e.server1)}" maxlength="120" aria-label="Server 1"></td>
         <td><input data-i="${i}" data-f="server2" value="${esc(e.server2)}" maxlength="120" aria-label="Server 2"></td>
+        <td><input data-i="${i}" data-f="image" value="${esc(e.image || "")}" maxlength="400" placeholder="https://..." aria-label="Episode image"></td>
         <td><button class="btn d sm" data-act="epdel" data-i="${i}" aria-label="Delete episode">×</button></td></tr>`).join("") || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--mute)">No episodes yet. Use “Fill 1…N” or “Add episode”.</td></tr>'}
       </tbody></table></div>`;
   }
@@ -479,7 +483,7 @@ async function act(a, id, b_i) {
     if (a === "epsave") {
       const nums = epDraft.map((e) => Number(e.number));
       if (nums.some((n) => !(n > 0)) || new Set(nums).size !== nums.length) return toast("Episode numbers must be unique and above 0.");
-      const eps = epDraft.map((e) => ({ number: Number(e.number), title: String(e.title || "").trim(), server1: String(e.server1 || "").trim(), server2: String(e.server2 || "").trim() })).sort((x, y) => x.number - y.number);
+      const eps = epDraft.map((e) => ({ number: Number(e.number), title: String(e.title || "").trim(), server1: String(e.server1 || "").trim(), server2: String(e.server2 || "").trim(), ...(/^https:\/\/\S+$/i.test(String(e.image || "").trim()) ? { image: String(e.image).trim() } : {}) })).sort((x, y) => x.number - y.number);
       const full = { ...custom.get(epId), episodes: eps, updatedAt: Date.now() };
       await F.setDoc(F.doc(db, "anime", epId), full); custom.set(epId, full); epDraft = eps.map((e) => ({ ...e })); return toast("Episodes saved");
     }
