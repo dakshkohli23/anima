@@ -62,7 +62,7 @@ export function renderLayout(ctx) {
         <li id="nav-az" hidden><a class="king-head-nav-a" href="browse?az=*"${here === "browse" && params.get("az") ? ' aria-current="page"' : ""}>A-Z List</a></li>
         <li><a class="king-head-nav-a" href="home#editor">Spotlight</a></li>
         <li><a class="king-head-nav-a" href="editor-pick">Editor's Pick</a></li>
-        <li><a class="king-head-nav-a" href="watchlist"${cur("watchlist")}>Watchlist</a></li>
+        <li><a class="king-head-nav-a" href="watchlist"${cur("watchlist")}><i class="icon-heart" aria-hidden="true"></i> Watchlist</a></li>
       </ul></nav>
       <div class="sp"></div>
       <button class="hsearch" id="hsbtn" type="button" aria-label="Search anime" aria-haspopup="dialog"><i class="icon-search" aria-hidden="true"></i><span>Search</span><kbd>Ctrl K</kbd></button>
@@ -70,7 +70,7 @@ export function renderLayout(ctx) {
         <button class="avatar header-login" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${esc(name.trim().charAt(0).toUpperCase())}</button>
         <div class="pop" id="pop" role="menu">
           <div class="who"><b>${esc(name)}</b><span>${esc(user.email)}</span></div>
-          <a role="menuitem" href="watchlist">My watchlist</a>
+          <a role="menuitem" href="watchlist"><i class="icon-heart" aria-hidden="true"></i> My watchlist</a>
           ${isAdmin ? '<a role="menuitem" href="admin">Admin panel</a>' : ""}
           <button role="menuitem" id="signout">Sign out</button>
         </div>

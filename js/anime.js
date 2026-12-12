@@ -89,11 +89,11 @@ function render() {
     </section>
     <div class="wrap a3-body">
       <div class="a3-main">
-        ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Synopsis</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}</section>` : ""}
-        <section class="a3-card a3-facts"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></section>
         ${eps.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-clapperboard" aria-hidden="true"></i> Episodes</h2><span>${eps.length} episode${eps.length === 1 ? "" : "s"}</span></div>
           <div class="eps${eps.some((e) => safeUrl(e.image)) ? " with-img" : ""}">${eps.map((e) => { const ok = e.server1 || e.server2; const im = safeUrl(e.image), inner = `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${ok ? '<i class="icon-play pl" aria-hidden="true"></i>' : ""}`;
             return ok ? `<a class="epc${im ? " has-img" : ""}" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="epc soon${im ? " has-img" : ""}">${inner}</div>`; }).join("")}</div></section>` : ""}
+        ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Synopsis</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}</section>` : ""}
+        <section class="a3-card a3-facts"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></section>
         ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-user-round" aria-hidden="true"></i> Characters</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
       </div>
     </div>

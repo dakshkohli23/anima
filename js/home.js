@@ -60,7 +60,7 @@ function renderSpotlight() {
             <div class="h3-meta">${c.score ? ring(c.score) : ""}<div class="mm">${[c.type, c.releaseDate, c.duration ? c.duration + "m" : ""].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("")}${c.sub ? `<span class="sub"><i class="icon-captions"></i> ${esc(c.sub)}</span>` : ""}${c.dub ? `<span class="dub"><i class="icon-mic"></i> ${esc(c.dub)}</span>` : ""}</div></div>
             ${tags.length ? `<div class="h3-tags">${tags.map((g) => `<a href="browse?genre=${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}</div>` : ""}
             <p class="desc">${esc(plain(c.description).slice(0, 210))}</p>
-            <div class="bottom"><a class="btn p big" href="watch?id=${encodeURIComponent(c.animeId)}&ep=1"><i class="icon-play" aria-hidden="true"></i> Watch now</a><a class="btn s" href="anime?id=${encodeURIComponent(c.animeId)}"><i class="icon-info" aria-hidden="true"></i> Details</a><button class="btn s icon" data-wl="${esc(c.animeId)}" aria-label="Add to watch list" aria-pressed="${wlHas(c.animeId)}"><i class="fa-${wlHas(c.animeId) ? "solid" : "regular"} fa-heart" aria-hidden="true"></i></button></div>
+            <div class="bottom"><a class="btn p big" href="watch?id=${encodeURIComponent(c.animeId)}&ep=1"><i class="icon-play" aria-hidden="true"></i> Watch now</a><a class="btn s" href="anime?id=${encodeURIComponent(c.animeId)}"><i class="icon-info" aria-hidden="true"></i> Details</a><button class="btn s icon" data-wl="${esc(c.animeId)}" aria-label="Add to watch list" aria-pressed="${wlHas(c.animeId)}"><i class="${wlHas(c.animeId) ? "icon-bookmark-check" : "icon-bookmark-plus"}" aria-hidden="true"></i></button></div>
           </article>`; }).join("")}
       </div>
       <div class="h3-right"><div class="cf" aria-label="Trending posters">
@@ -165,5 +165,5 @@ document.addEventListener("click", (e) => {
   const cf = e.target.closest("[data-go]");
   if (cf) { const i = Number(cf.dataset.go); if (i !== slide) { e.preventDefault(); go(i); } else if (!e.target.closest(".cf-open")) { location.href = "anime?id=" + encodeURIComponent(picks[i].animeId); } return; }
   const w = e.target.closest("[data-wl]");
-  if (w) { const id = w.dataset.wl, on = getWL().includes(id); setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]); w.setAttribute("aria-pressed", String(!on)); return; }
+  if (w) { const id = w.dataset.wl, on = getWL().includes(id); setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]); w.setAttribute("aria-pressed", String(!on)); w.querySelector("i").className = on ? "icon-bookmark-plus" : "icon-bookmark-check"; return; }
 });

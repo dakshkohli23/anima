@@ -302,3 +302,12 @@ body.sov-open{overflow:hidden}
   .hsearch{width:42px;padding:0;justify-content:center}.hsearch span,.hsearch kbd{display:none}
   .sov{padding-top:84px}
 }
+
+/* card add-to-watchlist button */
+.card .poster{position:relative}
+.wlb{position:absolute;right:8px;top:8px;z-index:3;width:34px;height:34px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:rgba(15,40,56,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:.2s;opacity:.95}
+.wlb i{font-size:17px;margin:0!important}
+.wlb:hover{background:#64CACC;color:#0f2838;transform:scale(1.08)}
+.wlb.on{background:#F888AE;color:#1C2A37;border-color:#F888AE}
+.card .adult{left:8px}
+.king-head-nav-a i{margin-right:5px;font-size:.95em}
