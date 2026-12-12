@@ -36,13 +36,14 @@ function render() {
   const playable = eps.filter((e) => e.server1 || e.server2);
   const first = playable[0];
   const inWL = getWL().includes(a.animeId);
+  const FI = { Score: "star", Status: "activity", Episodes: "tv", Duration: "clock", Country: "globe", Premiered: "calendar-days", Aired: "calendar-range", Studios: "building-2" };
   const facts = [
-    ["Score", a.score ? { html: '<i class="icon-star" aria-hidden="true"></i> ' + esc(a.score) } : ""], ["Status", String(a.status || "").replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())],
+    ["Score", a.score ? a.score + " / 100" : ""], ["Status", String(a.status || "").replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())],
     ["Episodes", [a.sub || (eps.length || ""), a.totalEpisodes].filter(Boolean).join(" / ")], ["Duration", a.duration ? a.duration + " min" : ""],
     ["Country", a.country || ""], ["Premiered", [a.season ? a.season[0] + a.season.slice(1).toLowerCase() : "", a.releaseDate].filter(Boolean).join(" ")],
     ["Aired", a.startDate ? fmtDate(a.startDate) + " to " + (a.endDate ? fmtDate(a.endDate) : "?") : ""], ["Studios", (a.studios || []).join(", ")],
   ].filter((r) => r[1]);
-  const factsHtml = facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${v && v.html ? v.html : esc(v)}</b></div>`).join("");
+  const factsHtml = facts.map(([k, v]) => `<div class="ft"><i class="icon-${FI[k] || "info"}" aria-hidden="true"></i><span>${esc(k)}</span><b>${v && v.html ? v.html : esc(v)}</b></div>`).join("");
   const desc = String(a.description || "");
   const rel = all.filter((c) => c.animeId !== a.animeId).map((c) => ({ c, n: genresOf(c).filter((x) => g.includes(x)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, 12).map((x) => x.c);
 
@@ -59,6 +60,9 @@ function render() {
     seasonTxt ? `<span class="cc"><i class="icon-calendar-days" aria-hidden="true"></i>${esc(seasonTxt)}</span>` : "",
     a.duration ? `<span class="cc"><i class="icon-clock" aria-hidden="true"></i>${esc(a.duration)} min</span>` : "",
   ].join("");
+  const langHtml = `<span class="cc hd">HD</span>${a.sub ? `<span class="cc l-sub"><i class="icon-captions" aria-hidden="true"></i>Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="cc l-dub"><i class="icon-mic" aria-hidden="true"></i>Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="cc l-hin"><i class="icon-languages" aria-hidden="true"></i>Hindi ${esc(a.hindi)}</span>` : ""}`;
+  const viewsHtml = `<span class="cc vw" id="vp" title="Total views"><i class="icon-eye" aria-hidden="true"></i><b id="av">–</b><small>views</small></span>`;
+  const descShort = String(a.description || "").replace(/\s+/g, " ").trim();
   const trailer = safeUrl(a.trailer) ? a.trailer : "";
   $("main").innerHTML = `
     <section class="a3">
@@ -69,8 +73,9 @@ function render() {
           <div class="a3-kick"><span class="k1">${esc(String(a.type || "Anime").toUpperCase())}</span>${isAdultTag(a) ? '<span class="k18">18+</span>' : ""}</div>
           <h1>${esc(a.name)}</h1>
           ${a.jname && a.jname !== a.name ? `<p class="syn2">${esc([a.jname, ...(a.synonyms || [])].join("  ·  "))}</p>` : ""}
-          <div class="a3-chips">${chipsHtml}</div>
-          <div class="a3-meta"><span class="vstat" id="vp" title="Total views"><i class="icon-eye" aria-hidden="true"></i><b id="av">–</b><small>views</small></span><div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="icon-captions" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="icon-mic" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="icon-languages" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}</div></div>
+          <div class="a3-chips">${chipsHtml}${viewsHtml}${langHtml}</div>
+          ${descShort ? `<p class="a3-desc">${esc(descShort)}</p>` : ""}
+          
           ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("<i>•</i>")}</div>` : ""}
           <div id="next"></div>
           <div class="btns">
@@ -85,13 +90,12 @@ function render() {
     <div class="wrap a3-body">
       <div class="a3-main">
         ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Synopsis</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}</section>` : ""}
-        <div class="m-facts a3-card"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div>
+        <section class="a3-card a3-facts"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></section>
         ${eps.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-clapperboard" aria-hidden="true"></i> Episodes</h2><span>${eps.length} episode${eps.length === 1 ? "" : "s"}</span></div>
           <div class="eps${eps.some((e) => safeUrl(e.image)) ? " with-img" : ""}">${eps.map((e) => { const ok = e.server1 || e.server2; const im = safeUrl(e.image), inner = `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${ok ? '<i class="icon-play pl" aria-hidden="true"></i>' : ""}`;
             return ok ? `<a class="epc${im ? " has-img" : ""}" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="epc soon${im ? " has-img" : ""}">${inner}</div>`; }).join("")}</div></section>` : ""}
         ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-user-round" aria-hidden="true"></i> Characters</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
       </div>
-      <aside class="a3-side"><div class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div></aside>
     </div>
     ${rel.length ? `<div class="wrap"><section class="rail"><div class="rh"><h2 class="serif"><i class="icon-layers" aria-hidden="true"></i> You may also like</h2></div><div class="grid-all">${rel.map(card).join("")}</div></section></div>` : ""}`;
 }
