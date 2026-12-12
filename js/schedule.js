@@ -34,7 +34,7 @@ function listHtml(items) {
   const show = expanded ? items : items.slice(0, FIRST);
   return show.map((s) => {
     const t = new Date(s.airingAt * 1000), name = s.media.title.english || s.media.title.romaji, lib = byAl.get(s.media.id);
-    const nm = lib ? `<a href="anime.html?id=${encodeURIComponent(lib)}">${esc(name)}</a>` : `<span>${esc(name)}</span>`;
+    const nm = lib ? `<a href="anime?id=${encodeURIComponent(lib)}">${esc(name)}</a>` : `<span>${esc(name)}</span>`;
     return `<li><time>${pad(t.getHours())}:${pad(t.getMinutes())}</time><div class="nm">${nm}${lib ? '<i class="bi bi-check-circle-fill inlib" title="In your library" aria-hidden="true"></i>' : ""}</div><div class="ep"><i class="fa-solid fa-caret-right" aria-hidden="true"></i> Episode ${s.episode}</div></li>`;
   }).join("") + (items.length > FIRST ? `<button class="sc-more" data-more>${expanded ? "Show less" : "Show more"}</button>` : "");
 }

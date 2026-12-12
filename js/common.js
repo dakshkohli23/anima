@@ -33,7 +33,7 @@ export function badges(c) {
 }
 export function card(c) {
   const img = safeUrl(c.imgUrl), dur = c.duration ? String(c.duration).replace(/m$/i, "") + "m" : "";
-  return `<a class="card" href="anime.html?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}">
+  return `<a class="card" href="anime?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}">
     <div class="poster">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${isAdult(c) ? '<span class="adult">18+</span>' : ""}
       <span class="cplay" aria-hidden="true"><i class="fa-solid fa-play"></i></span><div class="stat">${badges(c)}</div></div>
     <h3>${esc(c.name)}</h3>
@@ -42,7 +42,7 @@ export function card(c) {
 /* compact row: poster + name + meta (used by sidebar / top lists). rank=true adds the big number */
 export function row(c, rank) {
   const img = safeUrl(c.imgUrl);
-  return `<a class="item" href="anime.html?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}"><div class="inner">
+  return `<a class="item" href="anime?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}"><div class="inner">
     ${rank ? '<div class="rank"></div>' : ""}
     <div class="poster"><span>${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span></div>
     <div class="info"><span class="name">${esc(c.name)}</span><div class="meta"><span class="ep-status stat">${badges(c) || `<span class="ep">${esc(c.type || "")}</span>`}</span>${c.score ? `<span class="score"><i class="bi bi-star-fill" aria-hidden="true"></i> ${esc(c.score)}</span>` : ""}</div></div>
@@ -51,6 +51,14 @@ export function row(c, rank) {
 
 /* ---------- Firebase boot + gate ---------- */
 const V = "13.4.0";
+/* keep the address bar clean: /anime.html?id=1 -> /anime?id=1 (GitHub Pages serves both) */
+(function cleanUrl() {
+  try {
+    const p = location.pathname;
+    if (/\.html$/.test(p)) history.replaceState(null, "", p.replace(/\/index\.html$/, "/").replace(/\.html$/, "") + location.search + location.hash);
+  } catch {}
+})();
+
 export function init() {
   return new Promise(async (resolve) => {
     let app, A, F;
@@ -69,7 +77,7 @@ export function init() {
     const auth = A.getAuth(fb), db = F.getFirestore(fb);
     let done = false;
     A.onAuthStateChanged(auth, async (user) => {
-      if (!user) return location.replace("index.html");
+      if (!user) return location.replace("./");
       if (done) return; done = true;
       let isAdmin = false;
       try { isAdmin = (await F.getDoc(F.doc(db, "admins", user.uid))).exists(); } catch {}

@@ -1,6 +1,6 @@
 import { $, esc, safeUrl, fmtDate, getWL, setWL, slugOk, genresOf, card, init, loadLibrary, bumpView, waShare } from "./common.js";
 
-const HOME_PAGE = "home.html", WATCH_PAGE = "watch.html";   // watch.html?id=<animeId>&ep=<number>
+const HOME_PAGE = "home", WATCH_PAGE = "watch";   // watch?id=<animeId>&ep=<number>
 let ctx, anime = null, all = [];
 
 (async function boot() {
@@ -28,6 +28,7 @@ async function load(isAdmin) {
   catch (e) { el.textContent = "–"; vp.classList.add("bad"); vp.title = "Views error: " + (e.code || e.message); vp.querySelector("small").textContent = e.code || "error"; console.warn("views failed", e); }
 }
 
+const isAdultTag = (a) => /adult|hentai|18/i.test(String(a.rating || a.isAdult || "")) || a.isAdult === true;
 function render() {
   const a = anime, g = genresOf(a);
   const cover = safeUrl(a.cover) || safeUrl(a.imgUrl);
@@ -45,35 +46,43 @@ function render() {
   const desc = String(a.description || "");
   const rel = all.filter((c) => c.animeId !== a.animeId).map((c) => ({ c, n: genresOf(c).filter((x) => g.includes(x)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, 12).map((x) => x.c);
 
+  const poster = safeUrl(a.imgUrl), st = String(a.status || "").toUpperCase();
+  const stLabel = st === "RELEASING" ? "Airing" : st === "FINISHED" ? "Completed" : st === "NOT_YET_RELEASED" ? "Upcoming" : String(a.status || "").replace("_", " ");
+  const ring = a.score ? `<span class="ring" style="--p:${Math.max(0, Math.min(100, Number(a.score) || 0))}"><b>${esc(Math.round(Number(a.score) || 0))}</b><small>%</small></span>` : "";
+  const dl = (a.characters || []);
   $("main").innerHTML = `
-    <div class="banner" ${cover ? `style="background-image:url('${esc(cover)}')"` : ""}></div>
-    <div class="wrap">
-      <div class="ainfo">
-        <div class="side">${safeUrl(a.imgUrl) ? `<img class="pimg" src="${esc(a.imgUrl)}" alt="${esc(a.name)}">` : '<div class="pimg"></div>'}
-          <div class="facts">${factsHtml}</div></div>
-        <div class="main-info">
+    <section class="a3">
+      <div class="a3-bg${cover && safeUrl(a.cover) ? "" : " soft"}" ${cover ? `style="background-image:url('${esc(cover)}')"` : ""}></div>
+      <div class="wrap a3-grid">
+        <div class="a3-poster">${poster ? `<img src="${esc(poster)}" alt="${esc(a.name)}">` : '<div class="pimg"></div>'}${stLabel ? `<span class="a3-st ${st === "RELEASING" ? "live" : ""}">${esc(stLabel)}</span>` : ""}</div>
+        <div class="a3-info">
           <div class="viewpill" id="vp" title="Total views"><span class="vi"><i class="bi bi-eye-fill" aria-hidden="true"></i></span><span class="vt"><b id="av">–</b><small>Views</small></span></div>
-          <h1 class="serif">${esc(a.name)}</h1>
+          <div class="a3-kick"><span class="k1">${esc(String(a.type || "Anime").toUpperCase())}</span>${a.releaseDate ? `<span>${esc(a.releaseDate)}</span>` : ""}${a.duration ? `<span>${esc(a.duration)} min</span>` : ""}${isAdultTag(a) ? '<span class="k18">18+</span>' : ""}</div>
+          <h1>${esc(a.name)}</h1>
           ${a.jname && a.jname !== a.name ? `<p class="syn2">${esc([a.jname, ...(a.synonyms || [])].join("  ·  "))}</p>` : ""}
-          ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse.html?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}
-          <div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="bi bi-translate" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}${a.isAdult === true ? '<span class="pill adult">18+</span>' : ""}
-            <span class="dot"></span>${esc(String(a.type || "").toUpperCase())}${a.duration ? `<span class="dot"></span>${esc(a.duration)} min` : ""}${a.releaseDate ? `<span class="dot"></span>${esc(a.releaseDate)}` : ""}</div>
+          <div class="a3-meta">${ring}<div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="bi bi-translate" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}</div></div>
+          ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}
           <div id="next"></div>
-          ${desc ? `<p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}` : ""}
           <div class="btns">
-            ${first ? `<a class="btn p" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="bi bi-play-btn" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p off"><i class="fa-solid fa-clock" aria-hidden="true"></i> Episodes coming soon</span>`}
-            <a class="btn s" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share</a>
+            ${first ? `<a class="btn p big" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="fa-solid fa-play" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p big off"><i class="fa-solid fa-clock" aria-hidden="true"></i> Episodes coming soon</span>`}
             <button class="btn s ${inWL ? "on" : ""}" id="wl">${inWL ? "<i class='fa-solid fa-check' aria-hidden='true'></i> In Watch list" : "<i class='fa-solid fa-plus' aria-hidden='true'></i> Watch list"}</button>
+            <a class="btn s" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share</a>
           </div>
-          <div class="m-facts"><div class="facts">${factsHtml}</div></div>
         </div>
       </div>
-      ${eps.length ? `<section class="rail"><div class="rh"><h2 class="serif"><i class="bi bi-collection-play-fill" aria-hidden="true"></i> Episodes</h2><span>${eps.length} episode${eps.length === 1 ? "" : "s"}</span></div>
-        <div class="eps">${eps.map((e) => { const ok = e.server1 || e.server2; const inner = `<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>`;
-          return ok ? `<a class="epc" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="epc soon">${inner}</div>`; }).join("")}</div></section>` : ""}
-      ${(a.characters || []).length ? `<section class="rail"><div class="rh"><h2 class="serif"><i class="bi bi-person-badge" aria-hidden="true"></i> Characters</h2></div><div class="chars">${a.characters.map((c) => `<div class="ch">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<div><b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div></div>`).join("")}</div></section>` : ""}
-      ${rel.length ? `<section class="rail"><div class="rh"><h2 class="serif"><i class="bi bi-hdd-stack-fill" aria-hidden="true"></i> You may also like</h2></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}
-    </div>`;
+    </section>
+    <div class="wrap a3-body">
+      <div class="a3-main">
+        ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-card-text" aria-hidden="true"></i> Synopsis</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}</section>` : ""}
+        <div class="m-facts a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-info-circle" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div>
+        ${eps.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-collection-play-fill" aria-hidden="true"></i> Episodes</h2><span>${eps.length} episode${eps.length === 1 ? "" : "s"}</span></div>
+          <div class="eps">${eps.map((e) => { const ok = e.server1 || e.server2; const inner = `<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${ok ? '<i class="fa-solid fa-play pl" aria-hidden="true"></i>' : ""}`;
+            return ok ? `<a class="epc" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="epc soon">${inner}</div>`; }).join("")}</div></section>` : ""}
+        ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-person-badge" aria-hidden="true"></i> Characters</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
+      </div>
+      <aside class="a3-side"><div class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-info-circle" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div></aside>
+    </div>
+    ${rel.length ? `<div class="wrap"><section class="rail"><div class="rh"><h2 class="serif"><i class="bi bi-hdd-stack-fill" aria-hidden="true"></i> You may also like</h2></div><div class="grid-all">${rel.map(card).join("")}</div></section></div>` : ""}`;
 }
 
 /* live next-episode countdown from AniList (only for airing shows) */

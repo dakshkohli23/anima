@@ -33,7 +33,7 @@ const markSeen = (id, n) => { markLast(id, n); const s = seen(); s.add(id + ":" 
   play(ep);
 })();
 
-function msg(t, p) { $("content").innerHTML = `<div class="empty"><h2>${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="home.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to library</a></p></div>`; }
+function msg(t, p) { $("content").innerHTML = `<div class="empty"><h2>${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="home"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to library</a></p></div>`; }
 
 function layout(lib) {
   const g = genresOf(a);
@@ -56,8 +56,8 @@ function layout(lib) {
         ${a.jname && a.jname !== a.name ? `<div class="alias">${esc([a.jname, ...(a.synonyms || [])].join(", "))}</div>` : ""}
         <div class="film-stats"><span class="tick">HD</span>${a.sub ? '<span class="tick sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> SUB</span>' : ""}${a.dub ? '<span class="tick dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> DUB</span>' : ""}${a.hindi ? '<span class="tick hindi"><i class="bi bi-translate" aria-hidden="true"></i> HINDI</span>' : ""}<span>${esc(a.type || "")}</span>${a.duration ? `<span>${esc(a.duration)}m</span>` : ""}</div>
         <p class="film-description">${esc(plain(a.description))}</p>
-        <div class="meta">${meta.map(([k, v]) => `<div>${esc(k)}: <b>${esc(v)}</b></div>`).join("")}${g.length ? `<div class="g">Genre: ${g.map((x) => `<a href="browse.html?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}</div>
-        <p style="margin-top:14px"><a class="btn s" href="anime.html?id=${encodeURIComponent(a.animeId)}"><i class="bi bi-postcard-heart-fill" aria-hidden="true"></i> View Anime Details</a></p></div></div>
+        <div class="meta">${meta.map(([k, v]) => `<div>${esc(k)}: <b>${esc(v)}</b></div>`).join("")}${g.length ? `<div class="g">Genre: ${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}</div>
+        <p style="margin-top:14px"><a class="btn s" href="anime?id=${encodeURIComponent(a.animeId)}"><i class="bi bi-postcard-heart-fill" aria-hidden="true"></i> View Anime Details</a></p></div></div>
   </aside>
   <aside class="sidebar">${picks.length ? `<section id="editor-choice"><div class="head"><div class="title"><i class="bi bi-award-fill" aria-hidden="true"></i> Editor Choice</div></div><div class="side-items">${picks.map((c) => row(c)).join("")}</div></section>` : ""}</aside></div>
   ${rel.length ? `<section class="block-seasons"><div class="head"><div class="title"><i class="bi bi-hdd-stack-fill" aria-hidden="true"></i> You may also like</div></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}`;

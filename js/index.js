@@ -1,6 +1,7 @@
 import { firebaseConfig } from "./config.js";
 
-const REDIRECT_AFTER_LOGIN = "home.html";
+const REDIRECT_AFTER_LOGIN = "home";
+try { if (/index\.html$/.test(location.pathname)) history.replaceState(null, "", location.pathname.replace(/index\.html$/, "") + location.search); } catch {}
 
 const $ = (id) => document.getElementById(id);
 const form = $("form"), alertBox = $("alert"), btn = $("submit");
