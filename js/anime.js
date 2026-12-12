@@ -8,7 +8,7 @@ let ctx, anime = null, all = [];
   await load(ctx.isAdmin);
 })();
 
-function msg(t, p) { $("main").innerHTML = `<div class="wrap"><div class="empty"><h2 class="serif">${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="${HOME_PAGE}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to library</a></p></div></div>`; }
+function msg(t, p) { $("main").innerHTML = `<div class="wrap"><div class="empty"><h2 class="serif">${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="${HOME_PAGE}"><i class="icon-arrow-left" aria-hidden="true"></i> Back to library</a></p></div></div>`; }
 
 async function load(isAdmin) {
   const id = new URLSearchParams(location.search).get("id") || "";
@@ -37,7 +37,7 @@ function render() {
   const first = playable[0];
   const inWL = getWL().includes(a.animeId);
   const facts = [
-    ["Score", a.score ? { html: '<i class="bi bi-star-fill" aria-hidden="true"></i> ' + esc(a.score) } : ""], ["Status", String(a.status || "").replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())],
+    ["Score", a.score ? { html: '<i class="icon-star" aria-hidden="true"></i> ' + esc(a.score) } : ""], ["Status", String(a.status || "").replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase())],
     ["Episodes", [a.sub || (eps.length || ""), a.totalEpisodes].filter(Boolean).join(" / ")], ["Duration", a.duration ? a.duration + " min" : ""],
     ["Country", a.country || ""], ["Premiered", [a.season ? a.season[0] + a.season.slice(1).toLowerCase() : "", a.releaseDate].filter(Boolean).join(" ")],
     ["Aired", a.startDate ? fmtDate(a.startDate) + " to " + (a.endDate ? fmtDate(a.endDate) : "?") : ""], ["Studios", (a.studios || []).join(", ")],
@@ -50,38 +50,50 @@ function render() {
   const stLabel = st === "RELEASING" ? "Airing" : st === "FINISHED" ? "Completed" : st === "NOT_YET_RELEASED" ? "Upcoming" : String(a.status || "").replace("_", " ");
   const ring = a.score ? `<span class="ring" style="--p:${Math.max(0, Math.min(100, Number(a.score) || 0))}"><b>${esc(Math.round(Number(a.score) || 0))}</b><small>%</small></span>` : "";
   const dl = (a.characters || []);
+  const seasonTxt = [a.season ? a.season[0] + String(a.season).slice(1).toLowerCase() : "", a.releaseDate].filter(Boolean).join(" ");
+  const epCount = a.totalEpisodes || a.sub || eps.length || "";
+  const chipsHtml = [
+    a.score ? `<span class="cc sc"><i class="icon-star" aria-hidden="true"></i>${esc((Number(a.score) / 10).toFixed(1))}</span>` : "",
+    stLabel ? `<span class="cc st ${st === "RELEASING" ? "live" : ""}"><i class="dot" aria-hidden="true"></i>${esc(stLabel)}</span>` : "",
+    epCount ? `<span class="cc"><i class="icon-tv" aria-hidden="true"></i>${esc(epCount)} eps</span>` : "",
+    seasonTxt ? `<span class="cc"><i class="icon-calendar-days" aria-hidden="true"></i>${esc(seasonTxt)}</span>` : "",
+    a.duration ? `<span class="cc"><i class="icon-clock" aria-hidden="true"></i>${esc(a.duration)} min</span>` : "",
+  ].join("");
+  const trailer = safeUrl(a.trailer) ? a.trailer : "";
   $("main").innerHTML = `
     <section class="a3">
       <div class="a3-bg${cover && safeUrl(a.cover) ? "" : " soft"}" ${cover ? `style="background-image:url('${esc(cover)}')"` : ""}></div>
       <div class="wrap a3-grid">
         <div class="a3-poster">${poster ? `<img src="${esc(poster)}" alt="${esc(a.name)}">` : '<div class="pimg"></div>'}${stLabel ? `<span class="a3-st ${st === "RELEASING" ? "live" : ""}">${esc(stLabel)}</span>` : ""}</div>
         <div class="a3-info">
-          <div class="a3-kick"><span class="k1">${esc(String(a.type || "Anime").toUpperCase())}</span>${a.releaseDate ? `<span>${esc(a.releaseDate)}</span>` : ""}${a.duration ? `<span>${esc(a.duration)} min</span>` : ""}${isAdultTag(a) ? '<span class="k18">18+</span>' : ""}</div>
+          <div class="a3-kick"><span class="k1">${esc(String(a.type || "Anime").toUpperCase())}</span>${isAdultTag(a) ? '<span class="k18">18+</span>' : ""}</div>
           <h1>${esc(a.name)}</h1>
           ${a.jname && a.jname !== a.name ? `<p class="syn2">${esc([a.jname, ...(a.synonyms || [])].join("  ·  "))}</p>` : ""}
-          <div class="a3-meta">${ring}<span class="vstat" id="vp" title="Total views"><i class="bi bi-eye-fill" aria-hidden="true"></i><b id="av">–</b><small>views</small></span><div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="bi bi-translate" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}</div></div>
-          ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}
+          <div class="a3-chips">${chipsHtml}</div>
+          <div class="a3-meta"><span class="vstat" id="vp" title="Total views"><i class="icon-eye" aria-hidden="true"></i><b id="av">–</b><small>views</small></span><div class="chips"><span class="pill">HD</span>${a.sub ? `<span class="pill sub"><i class="icon-captions" aria-hidden="true"></i> Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="pill dub"><i class="icon-mic" aria-hidden="true"></i> Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="pill hindi"><i class="icon-languages" aria-hidden="true"></i> Hindi ${esc(a.hindi)}</span>` : ""}</div></div>
+          ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("<i>•</i>")}</div>` : ""}
           <div id="next"></div>
           <div class="btns">
-            ${first ? `<a class="btn p big" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="fa-solid fa-play" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p big off"><i class="fa-solid fa-clock" aria-hidden="true"></i> Episodes coming soon</span>`}
-            <button class="btn s ${inWL ? "on" : ""}" id="wl">${inWL ? "<i class='fa-solid fa-check' aria-hidden='true'></i> In Watch list" : "<i class='fa-solid fa-plus' aria-hidden='true'></i> Watch list"}</button>
-            <a class="btn s" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share</a>
+            ${first ? `<a class="btn p big" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="icon-play" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p big off"><i class="icon-clock" aria-hidden="true"></i> Coming soon</span>`}
+            <button class="btn s ${inWL ? "on" : ""}" id="wl">${inWL ? "<i class='icon-check' aria-hidden='true'></i> In List" : "<i class='icon-bookmark-plus' aria-hidden='true'></i> Add to List"}</button>
+            <a class="btn s ic" id="share" title="Share" aria-label="Share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-share-2" aria-hidden="true"></i></a>
+            ${trailer ? `<a class="btn s" id="trailer" target="_blank" rel="noopener noreferrer" href="${esc(trailer)}"><i class="icon-external-link" aria-hidden="true"></i> Trailer</a>` : ""}
           </div>
         </div>
       </div>
     </section>
     <div class="wrap a3-body">
       <div class="a3-main">
-        ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-card-text" aria-hidden="true"></i> Synopsis</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}</section>` : ""}
-        <div class="m-facts a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-info-circle" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div>
-        ${eps.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-collection-play-fill" aria-hidden="true"></i> Episodes</h2><span>${eps.length} episode${eps.length === 1 ? "" : "s"}</span></div>
-          <div class="eps${eps.some((e) => safeUrl(e.image)) ? " with-img" : ""}">${eps.map((e) => { const ok = e.server1 || e.server2; const im = safeUrl(e.image), inner = `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${ok ? '<i class="fa-solid fa-play pl" aria-hidden="true"></i>' : ""}`;
+        ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Synopsis</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}</section>` : ""}
+        <div class="m-facts a3-card"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div>
+        ${eps.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-clapperboard" aria-hidden="true"></i> Episodes</h2><span>${eps.length} episode${eps.length === 1 ? "" : "s"}</span></div>
+          <div class="eps${eps.some((e) => safeUrl(e.image)) ? " with-img" : ""}">${eps.map((e) => { const ok = e.server1 || e.server2; const im = safeUrl(e.image), inner = `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${ok ? '<i class="icon-play pl" aria-hidden="true"></i>' : ""}`;
             return ok ? `<a class="epc${im ? " has-img" : ""}" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="epc soon${im ? " has-img" : ""}">${inner}</div>`; }).join("")}</div></section>` : ""}
-        ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-person-badge" aria-hidden="true"></i> Characters</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
+        ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-user-round" aria-hidden="true"></i> Characters</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
       </div>
-      <aside class="a3-side"><div class="a3-card"><div class="rh"><h2 class="serif"><i class="bi bi-info-circle" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div></aside>
+      <aside class="a3-side"><div class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></div></aside>
     </div>
-    ${rel.length ? `<div class="wrap"><section class="rail"><div class="rh"><h2 class="serif"><i class="bi bi-hdd-stack-fill" aria-hidden="true"></i> You may also like</h2></div><div class="grid-all">${rel.map(card).join("")}</div></section></div>` : ""}`;
+    ${rel.length ? `<div class="wrap"><section class="rail"><div class="rh"><h2 class="serif"><i class="icon-layers" aria-hidden="true"></i> You may also like</h2></div><div class="grid-all">${rel.map(card).join("")}</div></section></div>` : ""}`;
 }
 
 /* live next-episode countdown from AniList (only for airing shows) */
@@ -96,9 +108,9 @@ async function nextEpisode() {
     let left = n.timeUntilAiring;
     const tick = () => {
       if (!$("next")) return clearInterval(t);
-      if (left <= 0) { $("next").innerHTML = `<span class="next"><i class="fa-solid fa-bell" aria-hidden="true"></i> Episode ${n.episode} is now airing!</span>`; return clearInterval(t); }
+      if (left <= 0) { $("next").innerHTML = `<span class="next"><i class="dot" aria-hidden="true"></i> Ep ${n.episode} is airing now!</span>`; return clearInterval(t); }
       const d = Math.floor(left / 86400), h = Math.floor((left % 86400) / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
-      $("next").innerHTML = `<span class="next"><i class="fa-solid fa-bell" aria-hidden="true"></i> Episode ${n.episode} airs in ${d}d ${h}h ${m}m ${s}s</span>`; left--;
+      $("next").innerHTML = `<span class="next"><i class="dot" aria-hidden="true"></i> Ep ${n.episode} in ${d}d ${h}h ${m}m est.</span>`; left--;
     };
     tick(); const t = setInterval(tick, 1000);
   } catch {}
@@ -111,7 +123,7 @@ document.addEventListener("click", (e) => {
     const l = getWL(), i = l.indexOf(anime.animeId);
     if (i >= 0) l.splice(i, 1); else l.push(anime.animeId);
     setWL(l);
-    const on = i < 0; $("wl").classList.toggle("on", on); $("wl").innerHTML = on ? "<i class='fa-solid fa-check'></i> In Watch list" : "<i class='bi bi-plus-square-dotted'></i> Watch list";
+    const on = i < 0; $("wl").classList.toggle("on", on); $("wl").innerHTML = on ? "<i class='icon-check'></i> In Watch list" : "<i class='icon-bookmark-plus'></i> Watch list";
     return toast(on ? "Added to Watch list" : "Removed from Watch list");
   }
   if (e.target.closest("#ov-t")) { const o = $("ov").classList.toggle("clamp"); $("ov-t").textContent = o ? "+ More" : "− Less"; return; }

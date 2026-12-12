@@ -35,7 +35,7 @@ function listHtml(items) {
   return show.map((s) => {
     const t = new Date(s.airingAt * 1000), name = s.media.title.english || s.media.title.romaji, lib = byAl.get(s.media.id);
     const nm = lib ? `<a href="anime?id=${encodeURIComponent(lib)}">${esc(name)}</a>` : `<span>${esc(name)}</span>`;
-    return `<li><time>${pad(t.getHours())}:${pad(t.getMinutes())}</time><div class="nm">${nm}${lib ? '<i class="bi bi-check-circle-fill inlib" title="In your library" aria-hidden="true"></i>' : ""}</div><div class="ep"><i class="fa-solid fa-caret-right" aria-hidden="true"></i> Episode ${s.episode}</div></li>`;
+    return `<li><time>${pad(t.getHours())}:${pad(t.getMinutes())}</time><div class="nm">${nm}${lib ? '<i class="icon-circle-check inlib" title="In your library" aria-hidden="true"></i>' : ""}</div><div class="ep"><i class="icon-chevron-right" aria-hidden="true"></i> Episode ${s.episode}</div></li>`;
   }).join("") + (items.length > FIRST ? `<button class="sc-more" data-more>${expanded ? "Show less" : "Show more"}</button>` : "");
 }
 async function paint() {
@@ -59,8 +59,8 @@ export function mountSchedule(el, lib) {
   const t0 = startOfDay(new Date());
   days = Array.from({ length: DAYS }, (_, i) => new Date(t0.getTime() + i * 86400000 + 3600000 * 0)).map((d, i) => { const x = new Date(t0); x.setDate(t0.getDate() + i); return x; });
   byAl = new Map((lib || []).filter((c) => c.anilistId).map((c) => [Number(c.anilistId), c.animeId]));
-  el.innerHTML = `<section class="schedule"><div class="head"><div class="title"><i class="bi bi-calendar-week" aria-hidden="true"></i> Estimated Schedule</div><span class="sc-clock"></span></div>
-    <div class="sc-nav"><button class="sc-arrow" data-dir="-1" aria-label="Previous days"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><div class="sc-days" role="tablist"></div><button class="sc-arrow" data-dir="1" aria-label="Next days"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div>
+  el.innerHTML = `<section class="schedule"><div class="head"><div class="title"><i class="icon-calendar-days" aria-hidden="true"></i> Estimated Schedule</div><span class="sc-clock"></span></div>
+    <div class="sc-nav"><button class="sc-arrow" data-dir="-1" aria-label="Previous days"><i class="icon-chevron-left" aria-hidden="true"></i></button><div class="sc-days" role="tablist"></div><button class="sc-arrow" data-dir="1" aria-label="Next days"><i class="icon-chevron-right" aria-hidden="true"></i></button></div>
     <ul class="sc-list"></ul></section>`;
   el.onclick = (e) => {
     const d = e.target.closest("[data-day]"); if (d) { sel = Number(d.dataset.day); expanded = false; return paint(); }

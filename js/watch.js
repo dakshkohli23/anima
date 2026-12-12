@@ -33,7 +33,7 @@ const markSeen = (id, n) => { markLast(id, n); const s = seen(); s.add(id + ":" 
   play(ep);
 })();
 
-function msg(t, p) { $("content").innerHTML = `<div class="empty"><h2>${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="home"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to library</a></p></div>`; }
+function msg(t, p) { $("content").innerHTML = `<div class="empty"><h2>${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="home"><i class="icon-arrow-left" aria-hidden="true"></i> Back to library</a></p></div>`; }
 
 function layout(lib) {
   const g = genresOf(a);
@@ -44,9 +44,9 @@ function layout(lib) {
   <div class="aside-wrapper"><aside class="main">
     <div class="anime_name"><h2 class="title-h">${esc(a.name)}</h2></div>
     <div id="w-media"><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div>
-      <div id="controls"><div class="left"><button class="ctrl" id="light"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl" id="dl"><i class="fa-solid fa-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="bi bi-telegram" aria-hidden="true"></i> Report</a>` : ""}</div>
-      <div class="right"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="fa-solid fa-caret-left" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="fa-solid fa-caret-right" aria-hidden="true"></i></button></div></div></div></div>
-    <div class="player-servers"><div class="ps-status"><strong>You're watching <b id="ep-name"></b></strong><strong>Views <b><i class="bi bi-eye-fill" aria-hidden="true"></i> <span id="views">–</span></b></strong></div>
+      <div id="controls"><div class="left"><button class="ctrl" id="light"><i class="icon-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl" id="dl"><i class="icon-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-message-circle" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="icon-send" aria-hidden="true"></i> Report</a>` : ""}</div>
+      <div class="right"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="icon-chevron-left" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="icon-chevron-right" aria-hidden="true"></i></button></div></div></div></div>
+    <div class="player-servers"><div class="ps-status"><strong>You're watching <b id="ep-name"></b></strong><strong>Views <b><i class="icon-eye" aria-hidden="true"></i> <span id="views">–</span></b></strong></div>
       <div class="servers" id="servers"></div></div>
     <div id="episodes"><div class="ep-section"><div class="head"><div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range">‹</button>' : ""}<select id="range" aria-label="Episode range"></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range">›</button>' : ""}</div>
       <form id="goto"><label for="gn">Go to episode</label><input id="gn" inputmode="numeric" maxlength="5" placeholder="${ep}"><button class="btn p" type="submit">GO</button></form></div>
@@ -54,13 +54,13 @@ function layout(lib) {
     <div class="info-box"><div class="info-img">${safeUrl(a.imgUrl) ? `<img src="${esc(a.imgUrl)}" alt="${esc(a.name)}">` : ""}</div>
       <div class="info-content"><h2 class="title-h">${esc(a.name)}</h2>
         ${a.jname && a.jname !== a.name ? `<div class="alias">${esc([a.jname, ...(a.synonyms || [])].join(", "))}</div>` : ""}
-        <div class="film-stats"><span class="tick">HD</span>${a.sub ? '<span class="tick sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> SUB</span>' : ""}${a.dub ? '<span class="tick dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> DUB</span>' : ""}${a.hindi ? '<span class="tick hindi"><i class="bi bi-translate" aria-hidden="true"></i> HINDI</span>' : ""}<span>${esc(a.type || "")}</span>${a.duration ? `<span>${esc(a.duration)}m</span>` : ""}</div>
+        <div class="film-stats"><span class="tick">HD</span>${a.sub ? '<span class="tick sub"><i class="icon-captions" aria-hidden="true"></i> SUB</span>' : ""}${a.dub ? '<span class="tick dub"><i class="icon-mic" aria-hidden="true"></i> DUB</span>' : ""}${a.hindi ? '<span class="tick hindi"><i class="icon-languages" aria-hidden="true"></i> HINDI</span>' : ""}<span>${esc(a.type || "")}</span>${a.duration ? `<span>${esc(a.duration)}m</span>` : ""}</div>
         <p class="film-description">${esc(plain(a.description))}</p>
         <div class="meta">${meta.map(([k, v]) => `<div>${esc(k)}: <b>${esc(v)}</b></div>`).join("")}${g.length ? `<div class="g">Genre: ${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}</div>
-        <p style="margin-top:14px"><a class="btn s" href="anime?id=${encodeURIComponent(a.animeId)}"><i class="bi bi-postcard-heart-fill" aria-hidden="true"></i> View Anime Details</a></p></div></div>
+        <p style="margin-top:14px"><a class="btn s" href="anime?id=${encodeURIComponent(a.animeId)}"><i class="icon-book-open" aria-hidden="true"></i> View Anime Details</a></p></div></div>
   </aside>
-  <aside class="sidebar">${picks.length ? `<section id="editor-choice"><div class="head"><div class="title"><i class="bi bi-award-fill" aria-hidden="true"></i> Editor Choice</div></div><div class="side-items">${picks.map((c) => row(c)).join("")}</div></section>` : ""}</aside></div>
-  ${rel.length ? `<section class="block-seasons"><div class="head"><div class="title"><i class="bi bi-hdd-stack-fill" aria-hidden="true"></i> You may also like</div></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}`;
+  <aside class="sidebar">${picks.length ? `<section id="editor-choice"><div class="head"><div class="title"><i class="icon-award" aria-hidden="true"></i> Editor Choice</div></div><div class="side-items">${picks.map((c) => row(c)).join("")}</div></section>` : ""}</aside></div>
+  ${rel.length ? `<section class="block-seasons"><div class="head"><div class="title"><i class="icon-layers" aria-hidden="true"></i> You may also like</div></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}`;
   fillRange();
 }
 
@@ -110,9 +110,9 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#next")) return step(1);
   if (e.target.closest("#rprev")) { range = Math.max(0, range - 1); return fillRange(); }
   if (e.target.closest("#rnext")) { range = Math.min(Math.ceil(eps.length / CHUNK) - 1, range + 1); return fillRange(); }
-  if (e.target.closest("#light")) { const on = document.body.classList.toggle("lights-off"); $("light").innerHTML = on ? '<i class="fa-solid fa-lightbulb"></i> Light on' : '<i class="fa-solid fa-lightbulb"></i> Light'; return; }
+  if (e.target.closest("#light")) { const on = document.body.classList.toggle("lights-off"); $("light").innerHTML = on ? '<i class="icon-lightbulb"></i> Light on' : '<i class="icon-lightbulb"></i> Light'; return; }
   if (e.target.closest("#dl")) { const src = $("video1").getAttribute("src"); if (src) window.open(src.replace("/e/", "/d/"), "_blank", "noopener"); return; }
-  if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").innerHTML = '<i class="fa-solid fa-lightbulb"></i> Light'; }
+  if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").innerHTML = '<i class="icon-lightbulb"></i> Light'; }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "range") { range = Number(e.target.value); fillRange(); } });
 document.addEventListener("submit", (e) => {

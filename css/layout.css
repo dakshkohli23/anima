@@ -176,20 +176,22 @@ section+section{margin-top:34px}
 .type.ova,.tick.hindi,.pill.hindi{background:#F888AE;border-color:#F888AE;color:#1C2A37}
 .spot{color:#1C2A37}
 /* font awesome */
-i.fa-solid{font-style:normal}
-.btn i.fa-solid,.ctrl i.fa-solid,.nav i.fa-solid{margin-right:6px;font-size:.9em}
+
+.btn i[class^="icon-"],.ctrl i[class^="icon-"],.nav i[class^="icon-"]{margin-right:6px;font-size:.9em}
 .king-head-nav-a small i{font-size:.7em;margin-left:2px}
 .king-head-nav-a small{font-size:inherit}
 .stat .score i,.score i{color:#F5B301;margin-right:3px}
 .wl-item .rm i{margin:0}
 .ctrl#prev i,.ctrl#next i{margin:0}
 
-.btn i.bi,.title i.bi,.rh i.bi{margin-right:4px}
-.score i.bi,.facts i.bi{color:#F5B301}
+.btn i[class^="icon-"],.title i[class^="icon-"],.rh i[class^="icon-"]{margin-right:4px}
+.score i,.facts i.icon-star,.stat .score i{color:#F5B301}
 
 /* crisp + centered icons */
-i.bi,i.fa-solid{display:inline-block;font-style:normal;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:auto}
-i.bi{font-family:"bootstrap-icons"!important;font-weight:400!important;font-synthesis:none}
+i[class^="icon-"]{display:inline-block;font-style:normal;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:auto}
+i[class^="icon-"]{font-weight:400!important;font-synthesis:none}
+[data-wl][aria-pressed="true"] i{color:#F888AE}
+.icon-star.gold,.score .icon-star,.facts .icon-star{color:#F5B301}
 .btn,.ctrl,.pill,.tick,.type,.stat span,.score,.king-search-results .all{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .stat span,.pill,.tick,.type{gap:4px}
 .stat span i,.pill i,.tick i{font-size:1.05em;vertical-align:0}

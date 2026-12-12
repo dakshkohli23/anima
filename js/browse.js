@@ -27,7 +27,7 @@ function render() {
   if (s) list = list.filter((c) => `${c.name || ""} ${c.jname || ""}`.toLowerCase().includes(s));
   if (az) list = [...list].sort((a, b) => String(a.name).localeCompare(String(b.name)));
 
-  const title = s ? `<i class="bi bi-eyeglasses"></i> Anime Search : ${esc(q.trim())}` : genre ? `Genre: ${esc(genre)}` : az ? '<i class="bi bi-list-stars"></i> A-Z Anime List' : type ? (TYPES.find((t) => t[0] === type) || [, esc(type)])[1] : "All anime";
+  const title = s ? `<i class="icon-search"></i> Anime Search : ${esc(q.trim())}` : genre ? `Genre: ${esc(genre)}` : az ? '<i class="icon-list-ordered"></i> A-Z Anime List' : type ? (TYPES.find((t) => t[0] === type) || [, esc(type)])[1] : "All anime";
   document.title = title.replace(/&[a-z#0-9]+;/g, "") + " · AniPulse";
   const filters = `<div class="text-tabs" role="group" aria-label="Type">${TYPES.map(([k, l]) => `<button class="tab${type === k ? " active" : ""}" data-type="${k}">${l}</button>`).join("")}</div>`;
   const letters = az ? `<div class="az" role="group" aria-label="Letter"><button data-az="*" aria-pressed="${az === "*"}">All</button>${LETTERS.map((l) => `<button data-az="${l}" aria-pressed="${az === l}">${l}</button>`).join("")}</div>` : "";
@@ -35,7 +35,7 @@ function render() {
   $("content").innerHTML = `<section class="browse"><div class="head"><div class="title">${title}</div><span class="count">${list.length} title${list.length === 1 ? "" : "s"}</span></div>
     ${TYPES.length > 2 ? filters : ""}${letters}
     ${page.length ? `<div class="grid-all">${page.map(card).join("")}</div>${list.length > shown ? '<button class="more" id="more">Load more</button>' : ""}`
-      : `<div class="search-error-box empty"><h2><i class="bi bi-emoji-dizzy-fill"></i> No anime found</h2><p>Try another search, type, genre or letter.</p></div>`}</section>`;
+      : `<div class="search-error-box empty"><h2><i class="icon-frown"></i> No anime found</h2><p>Try another search, type, genre or letter.</p></div>`}</section>`;
 }
 
 function sync() {

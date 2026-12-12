@@ -55,9 +55,9 @@ export function renderLayout(ctx) {
       <a class="brand" href="home" aria-label="AniPulse home"><i></i>ANIPULSE</a>
       <nav class="king-head-nav" aria-label="Primary"><ul>
         <li><a class="king-head-nav-a" href="home"${cur("home")}>Home</a></li>
-        <li class="has-dd" id="dd-types-w" hidden><a class="king-head-nav-a" href="browse" aria-haspopup="true">Types <small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></small></a>
+        <li class="has-dd" id="dd-types-w" hidden><a class="king-head-nav-a" href="browse" aria-haspopup="true">Types <small><i class="icon-chevron-down" aria-hidden="true"></i></small></a>
           <div class="king-nav-dropdown"><div class="cols" id="dd-types"></div></div></li>
-        <li class="has-dd" id="dd-genres-w" hidden><a class="king-head-nav-a" href="browse" aria-haspopup="true">Genres <small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></small></a>
+        <li class="has-dd" id="dd-genres-w" hidden><a class="king-head-nav-a" href="browse" aria-haspopup="true">Genres <small><i class="icon-chevron-down" aria-hidden="true"></i></small></a>
           <div class="king-nav-dropdown"><div class="cols" id="dd-genres"></div></div></li>
         <li id="nav-az" hidden><a class="king-head-nav-a" href="browse?az=*"${here === "browse" && params.get("az") ? ' aria-current="page"' : ""}>A-Z List</a></li>
         <li><a class="king-head-nav-a" href="home#editor">Spotlight</a></li>
@@ -65,7 +65,7 @@ export function renderLayout(ctx) {
         <li><a class="king-head-nav-a" href="watchlist"${cur("watchlist")}>Watchlist</a></li>
       </ul></nav>
       <div class="sp"></div>
-      <button class="hsearch" id="hsbtn" type="button" aria-label="Search anime" aria-haspopup="dialog"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span><kbd>Ctrl K</kbd></button>
+      <button class="hsearch" id="hsbtn" type="button" aria-label="Search anime" aria-haspopup="dialog"><i class="icon-search" aria-hidden="true"></i><span>Search</span><kbd>Ctrl K</kbd></button>
       <div class="menu">
         <button class="avatar header-login" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${esc(name.trim().charAt(0).toUpperCase())}</button>
         <div class="pop" id="pop" role="menu">
@@ -83,11 +83,11 @@ export function renderLayout(ctx) {
     </nav>
   </header>
   <nav class="bnav" aria-label="Quick navigation">
-    <a href="home"${cur("home")}><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
-    <a href="browse"${cur("browse")}><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Browse</span></a>
-    <button type="button" id="bsearch"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></button>
-    <a href="watchlist"${cur("watchlist")}><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Watchlist</span></a>
-    <button type="button" id="bmenu" aria-label="Open menu"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+    <a href="home"${cur("home")}><i class="icon-house" aria-hidden="true"></i><span>Home</span></a>
+    <a href="browse"${cur("browse")}><i class="icon-compass" aria-hidden="true"></i><span>Browse</span></a>
+    <button type="button" id="bsearch"><i class="icon-search" aria-hidden="true"></i><span>Search</span></button>
+    <a href="watchlist"${cur("watchlist")}><i class="icon-heart" aria-hidden="true"></i><span>Watchlist</span></a>
+    <button type="button" id="bmenu" aria-label="Open menu"><i class="icon-menu" aria-hidden="true"></i><span>Menu</span></button>
   </nav>
   <div class="sov" id="sov" hidden role="dialog" aria-modal="true" aria-label="Search anime">
     <div class="sov-card gl">
@@ -121,7 +121,7 @@ export function renderLayout(ctx) {
       <div class="inline-links" id="ft-az-w" hidden><label>A-Z List</label><div id="ft-az" class="ft-list"></div></div>
       <div class="inline-links" id="ft-types-w" hidden><label>Types</label><div id="ft-types" class="ft-list"></div></div>
       <div class="inline-links" id="ft-genres-w" hidden><label>Genres</label><div id="ft-genres" class="ft-list"></div></div>
-      <div class="foot-links"><a href="home">Home</a><a href="watchlist">Watchlist</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="bi bi-whatsapp" aria-hidden="true"></i> Share AniPulse</a></div>
+      <div class="foot-links"><a href="home">Home</a><a href="watchlist">Watchlist</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="icon-message-circle" aria-hidden="true"></i> Share AniPulse</a></div>
       <p class="disclaimer">AniPulse is a private, invite-only library. Titles are shown to approved members only.</p>
       <p class="copyright">© ${new Date().getFullYear()} AniPulse · members only</p>
     </div>

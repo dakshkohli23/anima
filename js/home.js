@@ -27,7 +27,7 @@ async function heroSlides(ctx) {
 }
 
 /* ---------- hero v3: trending showcase (3D poster carousel + big type), auto-rotates ---------- */
-const TYPE_ICON = { TV: "tv", MOVIE: "film", OVA: "disc", ONA: "wifi", SPECIAL: "stars" };
+const TYPE_ICON = { TV: "tv", MOVIE: "film", OVA: "disc-3", ONA: "wifi", SPECIAL: "sparkles" };
 const wlHas = (id) => getWL().includes(id);
 function offsetOf(i) { const n = picks.length; let o = ((i - slide) % n + n) % n; if (o > n / 2) o -= n; return o; }
 function placeCards() {
@@ -41,8 +41,8 @@ function renderSpotlight() {
   const quick = `<div class="container quick-wrap"><div class="quick gl">
       <p class="eyebrow">${lib.length} titles • ${genreCount.size} genres</p>
       <h2>What are we watching today?</h2>
-      <form class="qform" action="browse" role="search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input name="q" type="search" placeholder="Search anime, movies, genres..." maxlength="80" aria-label="Search anime" autocomplete="off"><button class="btn p" type="submit">Search</button></form>
-      <div class="qchips">${gtop.map(([g]) => `<a href="browse?genre=${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}<button type="button" class="surprise" id="surprise"><i class="fa-solid fa-dice" aria-hidden="true"></i> Surprise me</button></div>
+      <form class="qform" action="browse" role="search"><i class="icon-search" aria-hidden="true"></i><input name="q" type="search" placeholder="Search anime, movies, genres..." maxlength="80" aria-label="Search anime" autocomplete="off"><button class="btn p" type="submit">Search</button></form>
+      <div class="qchips">${gtop.map(([g]) => `<a href="browse?genre=${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}<button type="button" class="surprise" id="surprise"><i class="icon-dices" aria-hidden="true"></i> Surprise me</button></div>
     </div></div>`;
   if (!picks.length) { box.innerHTML = quick; return; }
   const n = picks.length, pad = (x) => String(x).padStart(2, "0");
@@ -55,20 +55,20 @@ function renderSpotlight() {
       <div class="h3-left">
         ${picks.map((c, i) => { const tags = genresOf(c).slice(0, 3);
           return `<article class="h3-info${i === 0 ? " on" : ""}" data-i="${i}" ${i ? 'aria-hidden="true"' : ""}>
-            <span class="spot"><i class="fa-solid fa-fire" aria-hidden="true"></i> ${esc(c._label || "Trending #" + (i + 1))}</span>
+            <span class="spot"><i class="icon-flame" aria-hidden="true"></i> ${esc(c._label || "Trending #" + (i + 1))}</span>
             <h2 class="title">${esc(c.name)}</h2>
-            <div class="h3-meta">${c.score ? ring(c.score) : ""}<div class="mm">${[c.type, c.releaseDate, c.duration ? c.duration + "m" : ""].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("")}${c.sub ? `<span class="sub"><i class="bi bi-badge-cc-fill"></i> ${esc(c.sub)}</span>` : ""}${c.dub ? `<span class="dub"><i class="bi bi-mic-fill"></i> ${esc(c.dub)}</span>` : ""}</div></div>
+            <div class="h3-meta">${c.score ? ring(c.score) : ""}<div class="mm">${[c.type, c.releaseDate, c.duration ? c.duration + "m" : ""].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("")}${c.sub ? `<span class="sub"><i class="icon-captions"></i> ${esc(c.sub)}</span>` : ""}${c.dub ? `<span class="dub"><i class="icon-mic"></i> ${esc(c.dub)}</span>` : ""}</div></div>
             ${tags.length ? `<div class="h3-tags">${tags.map((g) => `<a href="browse?genre=${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}</div>` : ""}
             <p class="desc">${esc(plain(c.description).slice(0, 210))}</p>
-            <div class="bottom"><a class="btn p big" href="watch?id=${encodeURIComponent(c.animeId)}&ep=1"><i class="fa-solid fa-play" aria-hidden="true"></i> Watch now</a><a class="btn s" href="anime?id=${encodeURIComponent(c.animeId)}"><i class="bi bi-info-circle" aria-hidden="true"></i> Details</a><button class="btn s icon" data-wl="${esc(c.animeId)}" aria-label="Add to watch list" aria-pressed="${wlHas(c.animeId)}"><i class="fa-${wlHas(c.animeId) ? "solid" : "regular"} fa-heart" aria-hidden="true"></i></button></div>
+            <div class="bottom"><a class="btn p big" href="watch?id=${encodeURIComponent(c.animeId)}&ep=1"><i class="icon-play" aria-hidden="true"></i> Watch now</a><a class="btn s" href="anime?id=${encodeURIComponent(c.animeId)}"><i class="icon-info" aria-hidden="true"></i> Details</a><button class="btn s icon" data-wl="${esc(c.animeId)}" aria-label="Add to watch list" aria-pressed="${wlHas(c.animeId)}"><i class="fa-${wlHas(c.animeId) ? "solid" : "regular"} fa-heart" aria-hidden="true"></i></button></div>
           </article>`; }).join("")}
       </div>
       <div class="h3-right"><div class="cf" aria-label="Trending posters">
         ${picks.map((c, i) => { const p = safeUrl(c.imgUrl) || safeUrl(c.cover);
-          return `<div class="cf-card" data-go="${i}" role="button" aria-label="${esc(c.name)}">${p ? `<img src="${esc(p)}" alt="" loading="${i < 3 ? "eager" : "lazy"}">` : ""}<span class="rk">${pad(i + 1)}</span><a class="cf-open" href="anime?id=${encodeURIComponent(c.animeId)}" aria-label="Open ${esc(c.name)}"><i class="fa-solid fa-play" aria-hidden="true"></i></a></div>`; }).join("")}
+          return `<div class="cf-card" data-go="${i}" role="button" aria-label="${esc(c.name)}">${p ? `<img src="${esc(p)}" alt="" loading="${i < 3 ? "eager" : "lazy"}">` : ""}<span class="rk">${pad(i + 1)}</span><a class="cf-open" href="anime?id=${encodeURIComponent(c.animeId)}" aria-label="Open ${esc(c.name)}"><i class="icon-play" aria-hidden="true"></i></a></div>`; }).join("")}
       </div></div>
     </div>
-    ${n > 1 ? `<div class="h3-ctrl"><button class="nav prev" aria-label="Previous"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><div class="cnt"><b id="h3n">01</b><span>/ ${pad(n)}</span></div><div class="bar"><span class="fill"></span></div><button class="nav next" aria-label="Next"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>` : ""}
+    ${n > 1 ? `<div class="h3-ctrl"><button class="nav prev" aria-label="Previous"><i class="icon-arrow-left" aria-hidden="true"></i></button><div class="cnt"><b id="h3n">01</b><span>/ ${pad(n)}</span></div><div class="bar"><span class="fill"></span></div><button class="nav next" aria-label="Next"><i class="icon-arrow-right" aria-hidden="true"></i></button></div>` : ""}
   </div></section>${quick}`;
   const st = box.querySelector(".swiper");
   placeCards();
@@ -108,19 +108,19 @@ function renderBody() {
   const glist = gpick ? lib.filter((c) => genresOf(c).includes(gpick)).slice(0, 12) : [];
   const t10 = (top.length >= 5 ? top : newest).slice(0, 10);
   $("content").innerHTML = `
-  ${tiles.length > 1 ? `<section class="tiles" aria-label="Browse by type"><div class="head"><div class="title"><i class="bi bi-grid-fill" aria-hidden="true"></i> Browse by Type</div></div>
-    <div class="tile-row">${tiles.map(([t, n]) => `<a class="tile" href="browse?type=${encodeURIComponent(t)}"><i class="bi bi-${TYPE_ICON[t] || "collection-play"}" aria-hidden="true"></i><b>${esc({ TV: "TV Series", MOVIE: "Movies" }[t] || t)}</b><small>${n} title${n === 1 ? "" : "s"}</small></a>`).join("")}</div></section>` : ""}
+  ${tiles.length > 1 ? `<section class="tiles" aria-label="Browse by type"><div class="head"><div class="title"><i class="icon-layout-grid" aria-hidden="true"></i> Browse by Type</div></div>
+    <div class="tile-row">${tiles.map(([t, n]) => `<a class="tile" href="browse?type=${encodeURIComponent(t)}"><i class="icon-${TYPE_ICON[t] || "clapperboard"}" aria-hidden="true"></i><b>${esc({ TV: "TV Series", MOVIE: "Movies" }[t] || t)}</b><small>${n} title${n === 1 ? "" : "s"}</small></a>`).join("")}</div></section>` : ""}
   <div class="aside-wrapper">
     <aside class="main">
       <section id="recent-update">
-        <div class="head"><div class="title"><i class="fa-solid fa-fire" aria-hidden="true"></i> Recently Added</div>
+        <div class="head"><div class="title"><i class="icon-flame" aria-hidden="true"></i> Recently Added</div>
           <div class="text-tabs">${TABS.map(([k, l]) => `<button class="tab${tab === k ? " active" : ""}" data-tab="${k}">${l}</button>`).join("")}</div></div>
         ${page.length ? `<div class="grid-all">${page.map(card).join("")}</div>${list.length > shown ? '<button class="more" id="more">Load more</button>' : ""}` : '<div class="empty"><h2>No titles here yet.</h2></div>'}
       </section>
     </aside>
     <aside class="sidebar">
       <section id="top-anime">
-        <div class="head"><div class="title"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Top Anime</div>
+        <div class="head"><div class="title"><i class="icon-trophy" aria-hidden="true"></i> Top Anime</div>
           <div class="text-tabs"><button class="tab active" data-side="top">Top Rated</button><button class="tab" data-side="new">New</button></div></div>
         <div class="side-items" id="side-list">${top.length ? top.map((c) => row(c, true)).join("") : newest.map((c) => row(c, true)).join("")}</div>
       </section>
@@ -128,9 +128,9 @@ function renderBody() {
         <div class="genre-chips">${genres.map(([g, n]) => `<a href="browse?genre=${encodeURIComponent(g)}">${esc(g)} <small>${n}</small></a>`).join("")}</div></section>` : ""}
     </aside>
   </div>
-  <section class="t10"><div class="head"><div class="title"><i class="bi bi-trophy-fill" aria-hidden="true"></i> Top 10</div></div>
+  <section class="t10"><div class="head"><div class="title"><i class="icon-trophy" aria-hidden="true"></i> Top 10</div></div>
     <div class="t10-row">${t10.map((c, i) => `<div class="t10-item"><span class="n">${i + 1}</span>${card(c)}</div>`).join("")}</div></section>
-  ${gpick ? `<section class="grail"><div class="head"><div class="title"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Today's Genre: ${esc(gpick)}</div><a class="count" href="browse?genre=${encodeURIComponent(gpick)}">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+  ${gpick ? `<section class="grail"><div class="head"><div class="title"><i class="icon-zap" aria-hidden="true"></i> Today's Genre: ${esc(gpick)}</div><a class="count" href="browse?genre=${encodeURIComponent(gpick)}">View all <i class="icon-arrow-right" aria-hidden="true"></i></a></div>
     <div class="t10-row g-row">${glist.map((c) => `<div class="g-item">${card(c)}</div>`).join("")}</div></section>` : ""}
   <div class="top-tables">
     ${[["Top Airing", airing], ["Most Popular", popular], ["Completed", done]].map(([t, l]) => `<section><div class="head"><div class="title">${t}</div></div>
@@ -147,9 +147,9 @@ function continueRow() {
   const box = $("continue"), m = lastMap(), byId = new Map(lib.map((c) => [c.animeId, c]));
   const items = Object.entries(m).filter(([id]) => byId.has(id)).sort((a, b) => b[1].t - a[1].t).slice(0, 12);
   if (!items.length) { box.innerHTML = ""; return; }
-  box.innerHTML = `<section class="cw"><div class="head"><div class="title"><i class="bi bi-clock-history" aria-hidden="true"></i> Continue Watching</div></div>
+  box.innerHTML = `<section class="cw"><div class="head"><div class="title"><i class="icon-history" aria-hidden="true"></i> Continue Watching</div></div>
     <div class="cw-row">${items.map(([id, v]) => { const c = byId.get(id), img = safeUrl(c.imgUrl || c.cover);
-      return `<div class="cw-item"><a class="cw-card" href="watch?id=${encodeURIComponent(id)}&ep=${Number(v.ep) || 1}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="cw-play"><i class="fa-solid fa-play" aria-hidden="true"></i></span><span class="cw-info"><b>${esc(c.name)}</b><small>Episode ${Number(v.ep) || 1}</small></span></a><button class="cw-rm" data-cwrm="${esc(id)}" aria-label="Remove ${esc(c.name)} from Continue Watching"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>`; }).join("")}</div></section>`;
+      return `<div class="cw-item"><a class="cw-card" href="watch?id=${encodeURIComponent(id)}&ep=${Number(v.ep) || 1}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span class="cw-play"><i class="icon-play" aria-hidden="true"></i></span><span class="cw-info"><b>${esc(c.name)}</b><small>Episode ${Number(v.ep) || 1}</small></span></a><button class="cw-rm" data-cwrm="${esc(id)}" aria-label="Remove ${esc(c.name)} from Continue Watching"><i class="icon-x" aria-hidden="true"></i></button></div>`; }).join("")}</div></section>`;
 }
 
 document.addEventListener("click", (e) => {
@@ -165,5 +165,5 @@ document.addEventListener("click", (e) => {
   const cf = e.target.closest("[data-go]");
   if (cf) { const i = Number(cf.dataset.go); if (i !== slide) { e.preventDefault(); go(i); } else if (!e.target.closest(".cf-open")) { location.href = "anime?id=" + encodeURIComponent(picks[i].animeId); } return; }
   const w = e.target.closest("[data-wl]");
-  if (w) { const id = w.dataset.wl, on = getWL().includes(id); setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]); w.setAttribute("aria-pressed", String(!on)); w.querySelector("i").className = "fa-" + (on ? "regular" : "solid") + " fa-heart"; return; }
+  if (w) { const id = w.dataset.wl, on = getWL().includes(id); setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]); w.setAttribute("aria-pressed", String(!on)); return; }
 });

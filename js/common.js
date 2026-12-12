@@ -25,9 +25,9 @@ export function waShare(text, url) {
 }
 export function badges(c) {
   const b = [];
-  if (c.sub) b.push(`<span class="sub"><i class="bi bi-badge-cc-fill" aria-hidden="true"></i> ${esc(c.sub)}</span>`);
-  if (c.dub) b.push(`<span class="dub"><i class="bi bi-mic-fill" aria-hidden="true"></i> ${esc(c.dub)}</span>`);
-  if (c.hindi) b.push(`<span class="hindi"><i class="bi bi-translate" aria-hidden="true"></i> ${esc(c.hindi)}</span>`);
+  if (c.sub) b.push(`<span class="sub"><i class="icon-captions" aria-hidden="true"></i> ${esc(c.sub)}</span>`);
+  if (c.dub) b.push(`<span class="dub"><i class="icon-mic" aria-hidden="true"></i> ${esc(c.dub)}</span>`);
+  if (c.hindi) b.push(`<span class="hindi"><i class="icon-languages" aria-hidden="true"></i> ${esc(c.hindi)}</span>`);
   if (c.totalEpisodes) b.push(`<span class="ep">${esc(c.totalEpisodes)}</span>`);
   return b.join("");
 }
@@ -35,7 +35,7 @@ export function card(c) {
   const img = safeUrl(c.imgUrl), dur = c.duration ? String(c.duration).replace(/m$/i, "") + "m" : "";
   return `<a class="card" href="anime?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}">
     <div class="poster">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${isAdult(c) ? '<span class="adult">18+</span>' : ""}
-      <span class="cplay" aria-hidden="true"><i class="fa-solid fa-play"></i></span><div class="stat">${badges(c)}</div></div>
+      <span class="cplay" aria-hidden="true"><i class="icon-play"></i></span><div class="stat">${badges(c)}</div></div>
     <h3>${esc(c.name)}</h3>
     <div class="info"><span class="type ${esc(typeKey(c))}">${esc(c.type || "")}</span>${dur ? `<span class="dot">•</span><span class="dur">${esc(dur)}</span>` : ""}</div></a>`;
 }
@@ -45,7 +45,7 @@ export function row(c, rank) {
   return `<a class="item" href="anime?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}"><div class="inner">
     ${rank ? '<div class="rank"></div>' : ""}
     <div class="poster"><span>${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span></div>
-    <div class="info"><span class="name">${esc(c.name)}</span><div class="meta"><span class="ep-status stat">${badges(c) || `<span class="ep">${esc(c.type || "")}</span>`}</span>${c.score ? `<span class="score"><i class="bi bi-star-fill" aria-hidden="true"></i> ${esc(c.score)}</span>` : ""}</div></div>
+    <div class="info"><span class="name">${esc(c.name)}</span><div class="meta"><span class="ep-status stat">${badges(c) || `<span class="ep">${esc(c.type || "")}</span>`}</span>${c.score ? `<span class="score"><i class="icon-star" aria-hidden="true"></i> ${esc(c.score)}</span>` : ""}</div></div>
   </div></a>`;
 }
 
