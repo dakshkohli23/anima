@@ -103,7 +103,8 @@ function render() {
           <div class="eplist grid" id="eplist"></div>
         </section>` : ""}
         ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Story</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 300 ? '<button class="lnk" id="ov-t">Read more <i class="icon-chevron-down" aria-hidden="true"></i></button>' : ""}</section>` : ""}
-        ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-users" aria-hidden="true"></i> Cast</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch" tabindex="0">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
+        <section class="a3-card" id="castsec"${dl.length ? "" : " hidden"}></section>
+        <section class="a3-card" id="relsec" hidden></section>
       </div>
       <aside class="a3-side">
         <section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="dl">${factsHtml}</div></section>
@@ -112,6 +113,8 @@ function render() {
     </div>
     ${rel.length ? `<div class="wrap"><section class="a3-card morelike"><div class="rh"><h2 class="serif"><i class="icon-sparkles" aria-hidden="true"></i> More like this</h2><span class="arrows"><button type="button" id="mlp" aria-label="Previous"><i class="icon-chevron-left"></i></button><button type="button" id="mln" aria-label="Next"><i class="icon-chevron-right"></i></button></span></div><div class="mlrow" id="mlrow">${rel.map(card).join("")}</div></section></div>` : ""}`;
   wireUi(eps, a, seenSet, lastEp);
+  renderCast(dl);
+  aniExtras(a);
 }
 
 /* episodes: layout toggle, jump box, ranges, watched marks; story toggle; "more like this" arrows */
@@ -177,3 +180,55 @@ document.addEventListener("click", (e) => {
     return toast(on ? "Added to Watch list" : "Removed from Watch list");
   }
 });
+
+
+/* ---- cast (no limit) + relations, both from AniList ---- */
+const RELNAME = { PREQUEL: "Prequel", SEQUEL: "Sequel", PARENT: "Parent story", SIDE_STORY: "Side story", SPIN_OFF: "Spin-off", ALTERNATIVE: "Alternative", SUMMARY: "Summary", CHARACTER: "Shared characters", OTHER: "Related", COMPILATION: "Compilation", CONTAINS: "Contains" };
+function renderCast(list) {
+  const sec = $("castsec"); if (!sec) return;
+  if (!list.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const SHOW = 16; let all = false;
+  const draw = () => {
+    const rows = all ? list : list.slice(0, SHOW);
+    sec.innerHTML = `<div class="rh"><h2 class="serif"><i class="icon-users" aria-hidden="true"></i> Cast</h2><span>${list.length}</span></div>
+      <div class="chars grid">${rows.map((c) => `<div class="ch" tabindex="0">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div>
+      ${list.length > SHOW ? `<button type="button" class="lnk" id="castmore">${all ? 'Show less <i class="icon-chevron-up"></i>' : `Show all ${list.length} <i class="icon-chevron-down"></i>`}</button>` : ""}`;
+    const b = $("castmore"); if (b) b.onclick = () => { all = !all; draw(); };
+  };
+  draw();
+}
+async function aniExtras(a) {
+  if (!a.anilistId) return;
+  const key = "ap_ext_" + a.anilistId;
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem(key)); } catch {}
+  const gql = async (query, variables) => { const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query, variables }) }); return (await r.json())?.data; };
+  try {
+    if (!d) {
+      const first = await gql("query($id:Int){Media(id:$id,type:ANIME){relations{edges{relationType(version:2) node{id type format status episodes seasonYear title{romaji english} coverImage{large}}}}}}", { id: Number(a.anilistId) });
+      const rels = (first?.Media?.relations?.edges || []).filter((e) => e.node && e.node.type === "ANIME").map((e) => ({ rel: e.relationType, id: e.node.id, format: e.node.format, status: e.node.status, eps: e.node.episodes, year: e.node.seasonYear, name: e.node.title.english || e.node.title.romaji, img: e.node.coverImage?.large || "" }));
+      const cast = [];
+      for (let pg = 1; pg <= 10; pg++) {
+        const r = await gql("query($id:Int,$p:Int){Media(id:$id,type:ANIME){characters(sort:[ROLE,RELEVANCE],perPage:25,page:$p){pageInfo{hasNextPage} edges{role node{name{full} image{large}}}}}}", { id: Number(a.anilistId), p: pg });
+        const ch = r?.Media?.characters; if (!ch) break;
+        ch.edges.forEach((e) => { if (e.node?.image?.large) cast.push({ name: e.node.name.full, role: e.role || "", image: e.node.image.large }); });
+        if (!ch.pageInfo.hasNextPage) break;
+      }
+      d = { rels, cast };
+      try { sessionStorage.setItem(key, JSON.stringify(d)); } catch {}
+    }
+  } catch { d = null; }
+  if (!d) return;
+  if (d.cast && d.cast.length > (a.characters || []).length) renderCast(d.cast);
+  const sec = $("relsec");
+  if (sec && d.rels && d.rels.length) {
+    const byAl = new Map(all.filter((c) => c.anilistId).map((c) => [Number(c.anilistId), c]));
+    const order = ["PARENT", "PREQUEL", "SEQUEL", "SIDE_STORY", "SPIN_OFF", "ALTERNATIVE", "SUMMARY", "OTHER"];
+    const rels = d.rels.slice().sort((x, y) => (order.indexOf(x.rel) + 99) % 99 - (order.indexOf(y.rel) + 99) % 99);
+    sec.hidden = false;
+    sec.innerHTML = `<div class="rh"><h2 class="serif"><i class="icon-git-branch" aria-hidden="true"></i> Related anime</h2><span>${rels.length}</span></div>
+      <div class="rels">${rels.map((r) => { const own = byAl.get(r.id), img = safeUrl(r.img), href = own ? "anime?id=" + encodeURIComponent(own.animeId) : "https://anilist.co/anime/" + r.id;
+        return `<a class="rel${own ? "" : " ext"}" href="${esc(href)}"${own ? "" : ' target="_blank" rel="noopener noreferrer"'}><span class="rimg">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<em>${esc(RELNAME[r.rel] || "Related")}</em></span><span class="rinfo"><b>${esc(r.name)}</b><small>${esc([String(r.format || "").replace("_", " "), r.year, r.eps ? r.eps + " eps" : ""].filter(Boolean).join(" · "))}</small><i class="rs">${own ? '<i class="icon-play"></i> Watch here' : '<i class="icon-external-link"></i> On AniList'}</i></span></a>`; }).join("")}</div>`;
+  }
+}
