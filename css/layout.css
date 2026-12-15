@@ -325,3 +325,9 @@ body.sov-open{overflow:hidden}
 .h3-meta.cl:first-of-type{margin-top:4px}
 .h3-tags i{font-style:normal;opacity:.5;font-size:10px;align-self:center}
 .cf{transition:transform .25s ease-out;transform-style:preserve-3d}
+
+/* nav icons */
+.king-head-nav-a{display:inline-flex;align-items:center;gap:7px}
+.king-head-nav-a>i[class^="icon-"]{font-size:16px;opacity:.9;flex:none}
+.king-head-nav-a small{display:inline-flex;margin-left:-2px}
+.king-head-nav-a small i{font-size:12px!important;margin:0!important}

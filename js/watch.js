@@ -1,4 +1,4 @@
-import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk, fail, bumpView, waShare } from "./common.js";
+import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk, fail, bumpView, waShare, getWL, setWL } from "./common.js";
 
 const CHUNK = 100;
 const qs = new URLSearchParams(location.search);
@@ -36,31 +36,53 @@ const markSeen = (id, n) => { markLast(id, n); const s = seen(); s.add(id + ":" 
 function msg(t, p) { $("content").innerHTML = `<div class="empty"><h2>${esc(t)}</h2><p>${esc(p || "")}</p><p style="margin-top:16px"><a class="btn p" href="home"><i class="icon-arrow-left" aria-hidden="true"></i> Back to library</a></p></div>`; }
 
 function layout(lib) {
+  document.body.classList.add("wpg");
   const g = genresOf(a);
-  const picks = lib.filter((c) => c.editorPick && c.animeId !== a.animeId).slice(0, 8);
-  const rel = lib.filter((c) => c.animeId !== a.animeId).map((c) => ({ c, n: genresOf(c).filter((x) => g.includes(x)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, 12).map((x) => x.c);
-  const meta = [["Type", a.type], ["Studios", (a.studios || []).join(", ")], ["Season", [a.season, a.releaseDate].filter(Boolean).join(" ")], ["Status", String(a.status || "").replace("_", " ")], ["Episodes", [a.sub, a.totalEpisodes].filter(Boolean).join("/")], ["Rating", a.score ? a.score + "%" : ""], ["Duration", a.duration ? a.duration + " mins" : ""]].filter((r) => r[1]);
+  const picks = lib.filter((c) => c.editorPick && c.animeId !== a.animeId).slice(0, 10);
+  const rel = lib.filter((c) => c.animeId !== a.animeId).map((c) => ({ c, n: genresOf(c).filter((x) => g.includes(x)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, 14).map((x) => x.c);
+  const stt = String(a.status || "").toUpperCase(), stLabel = stt === "RELEASING" ? "Airing" : stt === "FINISHED" ? "Completed" : String(a.status || "").replace("_", " ");
+  const dl = [["Type", a.type], ["Studios", (a.studios || []).join(", ")], ["Season", [a.season ? a.season[0] + String(a.season).slice(1).toLowerCase() : "", a.releaseDate].filter(Boolean).join(" ")], ["Status", stLabel], ["Episodes", [a.sub, a.totalEpisodes].filter(Boolean).join(" / ")], ["Score", a.score ? a.score + " / 100" : ""], ["Duration", a.duration ? a.duration + " min" : ""]].filter((r) => r[1]);
+  const inWL = getWL().includes(a.animeId);
+  const bg = safeUrl(a.cover) || safeUrl(a.imgUrl) || "";
   $("content").innerHTML = `
-  <div class="aside-wrapper"><aside class="main">
-    <div class="anime_name"><h2 class="title-h">${esc(a.name)}</h2></div>
-    <div id="w-media"><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div>
-      <div id="controls"><div class="left"><button class="ctrl" id="light"><i class="icon-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl" id="dl"><i class="icon-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-message-circle" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="icon-send" aria-hidden="true"></i> Report</a>` : ""}</div>
-      <div class="right"><button class="ctrl" id="auto" aria-pressed="false" title="Auto-play next episode (timer based)"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl" id="prev" aria-label="Previous episode"><i class="icon-chevron-left" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="icon-chevron-right" aria-hidden="true"></i></button></div></div></div></div>
-    <div class="player-servers"><div class="ps-status"><strong>You're watching <b id="ep-name"></b></strong><strong>Views <b><i class="icon-eye" aria-hidden="true"></i> <span id="views">–</span></b></strong></div>
-      <div class="servers" id="servers"></div></div>
-    <div id="episodes"><div class="ep-section"><div class="head"><div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range">‹</button>' : ""}<select id="range" aria-label="Episode range"></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range">›</button>' : ""}</div>
-      <form id="goto"><label for="gn">Go to episode</label><input id="gn" inputmode="numeric" maxlength="5" placeholder="${ep}"><button class="btn p" type="submit">GO</button></form></div>
-      <ul class="episodes" id="eplist"></ul></div></div>
-    <div class="info-box"><div class="info-img">${safeUrl(a.imgUrl) ? `<img src="${esc(a.imgUrl)}" alt="${esc(a.name)}">` : ""}</div>
-      <div class="info-content"><h2 class="title-h">${esc(a.name)}</h2>
-        ${a.jname && a.jname !== a.name ? `<div class="alias">${esc([a.jname, ...(a.synonyms || [])].join(", "))}</div>` : ""}
-        <div class="film-stats"><span class="tick">HD</span>${a.sub ? '<span class="tick sub"><i class="icon-captions" aria-hidden="true"></i> SUB</span>' : ""}${a.dub ? '<span class="tick dub"><i class="icon-mic" aria-hidden="true"></i> DUB</span>' : ""}${a.hindi ? '<span class="tick hindi"><i class="icon-languages" aria-hidden="true"></i> HINDI</span>' : ""}<span>${esc(a.type || "")}</span>${a.duration ? `<span>${esc(a.duration)}m</span>` : ""}</div>
-        <p class="film-description">${esc(plain(a.description))}</p>
-        <div class="meta">${meta.map(([k, v]) => `<div>${esc(k)}: <b>${esc(v)}</b></div>`).join("")}${g.length ? `<div class="g">Genre: ${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}</div>
-        <p style="margin-top:14px"><a class="btn s" href="anime?id=${encodeURIComponent(a.animeId)}"><i class="icon-book-open" aria-hidden="true"></i> View Anime Details</a></p></div></div>
-  </aside>
-  <aside class="sidebar">${picks.length ? `<section id="editor-choice"><div class="head"><div class="title"><i class="icon-award" aria-hidden="true"></i> Editor Choice</div></div><div class="side-items">${picks.map((c) => row(c)).join("")}</div></section>` : ""}</aside></div>
-  ${rel.length ? `<section class="block-seasons"><div class="head"><div class="title"><i class="icon-layers" aria-hidden="true"></i> You may also like</div></div><div class="grid-all">${rel.map(card).join("")}</div></section>` : ""}`;
+  <section class="wt">
+    <div class="wt-bg"${bg ? ` style="background-image:url('${esc(bg)}')"` : ""}></div>
+    <div class="wt-in">
+      <div class="wt-top"><a class="crumb" href="anime?id=${encodeURIComponent(a.animeId)}"><i class="icon-chevron-left" aria-hidden="true"></i><span>${esc(a.name)}</span></a><span class="epcount" id="epcount"></span></div>
+      <div class="wt-grid">
+        <div class="wt-left">
+          <div id="w-media"><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div></div></div>
+          <div id="controls">
+            <div class="grp"><button class="ctrl tg" id="auto" aria-pressed="false" title="Auto-play next episode (timer based)"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl tg" id="light"><i class="icon-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl tg" id="theater" title="Wide player"><i class="icon-monitor-play" aria-hidden="true"></i> Theater</button></div>
+            <div class="grp"><button class="ctrl" id="dl"><i class="icon-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-share-2" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="icon-flag" aria-hidden="true"></i> Report</a>` : ""}</div>
+            <div class="grp nav"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="icon-skip-back" aria-hidden="true"></i> Prev</button><button class="ctrl nx" id="next" aria-label="Next episode">Next <i class="icon-skip-forward" aria-hidden="true"></i></button></div>
+          </div>
+          <div class="player-servers"><div class="ps-status"><span>You're watching <b id="ep-name"></b></span><span class="vw"><i class="icon-eye" aria-hidden="true"></i> <b id="views">–</b> views</span></div>
+            <div class="srvrow"><span class="lbl"><i class="icon-server" aria-hidden="true"></i> Server</span><div class="servers" id="servers"></div></div></div>
+        </div>
+        <aside class="wt-eps" id="episodes">
+          <div class="eh"><h2><i class="icon-clapperboard" aria-hidden="true"></i> Episodes <small>${eps.length}</small></h2>
+            <div class="seg" id="epview" role="group" aria-label="Episode layout"><button type="button" data-v="grid" title="Numbers"><i class="icon-layout-grid"></i></button><button type="button" data-v="list" class="on" title="Names"><i class="icon-list"></i></button></div></div>
+          <div class="etools"><form id="goto"><i class="icon-search" aria-hidden="true"></i><input id="gn" inputmode="numeric" maxlength="5" placeholder="Jump to episode…" aria-label="Go to episode"><button class="go" type="submit" aria-label="Go"><i class="icon-arrow-right"></i></button></form>
+            <div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range"><i class="icon-chevron-left"></i></button>' : ""}<select id="range" aria-label="Episode range"${eps.length > CHUNK ? "" : " hidden"}></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range"><i class="icon-chevron-right"></i></button>' : ""}</div></div>
+          <ul class="episodes list" id="eplist"></ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <div class="wt-body">
+    <section class="wcard winfo"><div class="wposter">${safeUrl(a.imgUrl) ? `<img src="${esc(a.imgUrl)}" alt="${esc(a.name)}">` : ""}</div>
+      <div class="wtext"><h1>${esc(a.name)}</h1>${a.jname && a.jname !== a.name ? `<div class="alias">${esc([a.jname, ...(a.synonyms || [])].join(", "))}</div>` : ""}
+        <div class="a3-chips">${a.score ? `<span class="cc sc"><i class="icon-star"></i>${(Number(a.score) / 10).toFixed(1)}</span>` : ""}${stLabel ? `<span class="cc st${stt === "RELEASING" ? " live" : ""}"><i class="dot"></i>${esc(stLabel)}</span>` : ""}${a.type ? `<span class="cc"><i class="icon-tv"></i>${esc(String(a.type).toUpperCase())}</span>` : ""}${a.duration ? `<span class="cc"><i class="icon-clock"></i>${esc(a.duration)} min</span>` : ""}<span class="cc hd">HD</span>${a.sub ? `<span class="cc l-sub"><i class="icon-captions"></i>Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="cc l-dub"><i class="icon-mic"></i>Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="cc l-hin"><i class="icon-languages"></i>Hindi ${esc(a.hindi)}</span>` : ""}</div>
+        ${g.length ? `<div class="gchips">${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div>` : ""}
+        <div class="wbtn"><button class="btn p" id="wl" type="button">${inWL ? '<i class="icon-check"></i> In List' : '<i class="icon-plus"></i> Add to List'}</button><a class="btn s" href="anime?id=${encodeURIComponent(a.animeId)}"><i class="icon-info" aria-hidden="true"></i> Anime page</a></div></div></section>
+    <div class="wgrid2">
+      <section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Story</h2></div><p class="film-description clampable" id="wdesc">${esc(plain(a.description)) || "No synopsis yet."}</p></section>
+      <section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="wdl">${dl.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div></section>
+    </div>
+    ${picks.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-award" aria-hidden="true"></i> Editor's Choice</h2></div><div class="wrow">${picks.map(card).join("")}</div></section>` : ""}
+    ${rel.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-sparkles" aria-hidden="true"></i> You may also like</h2></div><div class="wrow">${rel.map(card).join("")}</div></section>` : ""}
+  </div>`;
   fillRange();
 }
 
@@ -70,9 +92,10 @@ function fillRange() {
   $("range").value = String(range);
   const seenSet = seen();
   $("eplist").innerHTML = eps.slice(range * CHUNK, (range + 1) * CHUNK).map((e) => {
-    const ok = e.server1 || e.server2;
-    return `<li><button class="ep${e.number === ep ? " active" : ""}${seenSet.has(a.animeId + ":" + e.number) ? " visited" : ""}${ok ? "" : " soon"}" data-ep="${e.number}" title="${esc(e.title || "Episode " + e.number)}${ok ? "" : " (coming soon)"}">${e.number}</button></li>`;
+    const ok = e.server1 || e.server2, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number);
+    return `<li><button class="ep${e.number === ep ? " active" : ""}${done ? " visited" : ""}${ok ? "" : " soon"}" data-ep="${e.number}" title="${esc(e.title || "Episode " + e.number)}${ok ? "" : " (coming soon)"}">${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${e.number}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : " <small>soon</small>"}</span>${done ? '<i class="icon-check ck" aria-hidden="true"></i>' : '<i class="icon-play pl" aria-hidden="true"></i>'}</button></li>`;
   }).join("");
+  const act = $("eplist").querySelector(".ep.active"); if (act && $("eplist").scrollTo) { const box = $("eplist"); box.scrollTop = Math.max(0, act.offsetTop - box.clientHeight / 2 + act.clientHeight / 2 - box.offsetTop); }
 }
 
 const base = (u) => { u = String(u || "").trim(); return /^https:\/\//i.test(u) ? u.replace(/\/*$/, "/") : ""; };
@@ -86,6 +109,7 @@ function play(n, s) {
   const msgBox = $("pmsg"), fr = $("video1");
   if (src) { msgBox.hidden = true; fr.hidden = false; if (fr.getAttribute("src") !== src) fr.src = src; }
   else { fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = false; msgBox.textContent = !base(server === 2 ? cfg.server2Api : cfg.server1Api) && (e.server1 || e.server2) ? "Player servers are not configured yet (Admin panel → Settings)." : "This episode isn't available yet."; }
+  { const ec = $("epcount"); if (ec) ec.textContent = "Ep " + n + " / " + eps[eps.length - 1].number; }
   $("ep-name").textContent = `Ep ${n}${e.title ? " - " + e.title : ""}`;
   $("servers").innerHTML = [1, 2].filter((s2) => e["server" + s2]).map((s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">Server ${s2}</button>`).join("");
   const i = eps.indexOf(e); $("prev").hidden = i === 0; $("next").hidden = i === eps.length - 1;
@@ -131,9 +155,12 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#next")) return step(1);
   if (e.target.closest("#rprev")) { range = Math.max(0, range - 1); return fillRange(); }
   if (e.target.closest("#rnext")) { range = Math.min(Math.ceil(eps.length / CHUNK) - 1, range + 1); return fillRange(); }
-  if (e.target.closest("#light")) { const on = document.body.classList.toggle("lights-off"); $("light").innerHTML = on ? '<i class="icon-lightbulb"></i> Light on' : '<i class="icon-lightbulb"></i> Light'; return; }
+  if (e.target.closest("#light")) { const on = document.body.classList.toggle("lights-off"); $("light").classList.toggle("on", on); $("light").innerHTML = on ? '<i class="icon-lightbulb"></i> Light off' : '<i class="icon-lightbulb"></i> Light'; return; }
+  if (e.target.closest("#theater")) { const on = document.body.classList.toggle("theater"); $("theater").classList.toggle("on", on); return; }
+  if (e.target.closest("#epview")) { const b2 = e.target.closest("#epview button"); if (b2) { $("eplist").className = "episodes " + b2.dataset.v; [...$("epview").children].forEach((x) => x.classList.toggle("on", x === b2)); } return; }
+  if (e.target.closest("#wl")) { const id = a.animeId, on = getWL().includes(id); setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]); $("wl").innerHTML = on ? '<i class="icon-plus"></i> Add to List' : '<i class="icon-check"></i> In List'; return; }
   if (e.target.closest("#dl")) { const src = $("video1").getAttribute("src"); if (src) window.open(src.replace("/e/", "/d/"), "_blank", "noopener"); return; }
-  if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").innerHTML = '<i class="icon-lightbulb"></i> Light'; }
+  if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").classList.remove("on"); $("light").innerHTML = '<i class="icon-lightbulb"></i> Light'; }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "range") { range = Number(e.target.value); fillRange(); } });
 document.addEventListener("submit", (e) => {
