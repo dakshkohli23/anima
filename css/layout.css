@@ -334,5 +334,3 @@ body.sov-open{overflow:hidden}
 .king-head-nav-a{white-space:nowrap;gap:6px}
 @media(max-width:1500px){.king-head-nav-a{font-size:13.5px;padding-inline:9px}.king-head-nav-a>i[class^="icon-"]{font-size:15px}}
 @media(max-width:1280px){.king-head-nav-a>i[class^="icon-"]:not(:only-child){display:none}.king-head-nav-a small i{display:inline!important}}
-/* card badges: keep the glass look everywhere (a stray .ep episode style once stretched the episode-count badge) */
-.card .poster .stat .ep{width:auto;flex:none;background:rgba(255,255,255,.9);color:#1C2A37;border-radius:8px;padding:0 7px;height:18px;font-weight:800;display:inline-flex}
