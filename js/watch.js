@@ -215,3 +215,14 @@ async function loadSeasons(lib) {
   box.hidden = false;
   box.innerHTML = `<div class="rh"><h2 class="serif"><i class="icon-layers" aria-hidden="true"></i> Seasons &amp; movies</h2><span>${own.length}</span></div><div class="slist">${own.map(({ r, c }) => `<a class="sl" href="watch?id=${encodeURIComponent(c.animeId)}">${safeUrl(c.imgUrl) ? `<img src="${esc(c.imgUrl)}" alt="" loading="lazy">` : "<span></span>"}<span class="st"><b>${esc(c.name)}</b><small>${esc((r.rel || "").replace("_", " ").toLowerCase())}${r.format ? " · " + esc(String(r.format).replace("_", " ")) : ""}</small></span><i class="icon-play"></i></a>`).join("")}</div>`;
 }
+
+/* keep the episodes panel exactly as tall as the player column (no dead space) */
+(function () {
+  const fit = () => {
+    const l = document.querySelector(".wt-left"), p = $("episodes"); if (!l || !p) return;
+    if (matchMedia("(min-width:1101px)").matches && !document.body.classList.contains("theater")) { p.style.height = l.offsetHeight + "px"; p.style.maxHeight = "none"; }
+    else { p.style.height = ""; p.style.maxHeight = ""; }
+  };
+  const start = () => { const l = document.querySelector(".wt-left"); if (!l) return setTimeout(start, 300); fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(l); addEventListener("resize", fit); document.addEventListener("click", (e) => { if (e.target.closest("#theater")) setTimeout(fit, 50); }); };
+  start();
+})();
