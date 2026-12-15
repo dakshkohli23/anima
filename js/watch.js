@@ -1,3 +1,4 @@
+import { mountRating, mountComments } from "./social.js";
 import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk, fail, bumpView, waShare, getWL, setWL } from "./common.js";
 
 const CHUNK = 100;
@@ -51,13 +52,14 @@ function layout(lib) {
       <div class="wt-top"><a class="crumb" href="anime?id=${encodeURIComponent(a.animeId)}"><i class="icon-chevron-left" aria-hidden="true"></i><span>${esc(a.name)}</span></a><span class="epcount" id="epcount"></span></div>
       <div class="wt-grid">
         <div class="wt-left">
-          <div id="w-media"><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div></div></div>
+          <div id="w-media"><div class="amb" id="amb"></div><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div></div></div>
           <div id="controls">
-            <div class="grp"><button class="ctrl tg" id="auto" aria-pressed="false" title="Auto-play next episode (timer based)"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl tg" id="light"><i class="icon-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl tg" id="theater" title="Wide player"><i class="icon-monitor-play" aria-hidden="true"></i> Theater</button></div>
+            <div class="grp"><button class="ctrl tg" id="auto" aria-pressed="false" title="Auto-play next episode (timer based)"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl tg" id="light"><i class="icon-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl tg" id="theater" title="Wide player (T)"><i class="icon-monitor-play" aria-hidden="true"></i> Theater</button><button class="ctrl tg" id="ambtn" title="Ambient glow (M)"><i class="icon-wand-sparkles" aria-hidden="true"></i> Ambient</button></div>
             <div class="grp"><button class="ctrl" id="dl"><i class="icon-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-share-2" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="icon-flag" aria-hidden="true"></i> Report</a>` : ""}</div>
             <div class="grp nav"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="icon-skip-back" aria-hidden="true"></i> Prev</button><button class="ctrl nx" id="next" aria-label="Next episode">Next <i class="icon-skip-forward" aria-hidden="true"></i></button></div>
           </div>
           <div class="player-servers"><div class="ps-status"><span>You're watching <b id="ep-name"></b></span><span class="vw"><i class="icon-eye" aria-hidden="true"></i> <b id="views">–</b> views</span></div>
+            <div class="kbd" aria-label="Keyboard shortcuts"><i class="icon-keyboard" aria-hidden="true"></i> <kbd>N</kbd> next <kbd>P</kbd> prev <kbd>T</kbd> theater <kbd>L</kbd> light <kbd>M</kbd> ambient</div>
             <div class="srvrow"><span class="lbl"><i class="icon-server" aria-hidden="true"></i> Server</span><div class="servers" id="servers"></div></div></div>
         </div>
         <aside class="wt-eps" id="episodes">
@@ -80,10 +82,14 @@ function layout(lib) {
       <section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Story</h2></div><p class="film-description clampable" id="wdesc">${esc(plain(a.description)) || "No synopsis yet."}</p></section>
       <section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="wdl">${dl.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div></section>
     </div>
+    <div class="wgrid3"><section class="wcard" id="cmts"></section><div class="wside"><section class="wcard" id="rate"></section><section class="wcard" id="seasons" hidden></section></div></div>
     ${picks.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-award" aria-hidden="true"></i> Editor's Choice</h2></div><div class="wrow">${picks.map(card).join("")}</div></section>` : ""}
     ${rel.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-sparkles" aria-hidden="true"></i> You may also like</h2></div><div class="wrow">${rel.map(card).join("")}</div></section>` : ""}
   </div>`;
   fillRange();
+  setAmbient(localStorage.getItem("AniPulseAmb") !== "0");
+  mountRating(ctx, a); loadCmts = mountComments(ctx, a); loadCmts(ep);
+  loadSeasons(lib);
 }
 
 function fillRange() {
@@ -118,7 +124,9 @@ function play(n, s) {
   const u = new URL(location.href); u.searchParams.set("ep", n); history.replaceState(null, "", u);
   countView();
   armAuto();
+  if (loadCmts && lastCmtEp !== n) { lastCmtEp = n; loadCmts(n); }
 }
+let loadCmts = null, lastCmtEp = 0;
 let counted = false;
 async function countView() {
   if (counted) return; counted = true;
@@ -168,3 +176,42 @@ document.addEventListener("submit", (e) => {
   const n = parseInt($("gn").value, 10), i = eps.findIndex((x) => x.number === n);
   if (i >= 0) { range = Math.floor(i / CHUNK); fillRange(); play(n); } $("gn").value = "";
 });
+
+/* ambient glow behind the player */
+function setAmbient(on) {
+  const el = $("amb"), b = $("ambtn"); if (!el) return;
+  const img = safeUrl(a.cover) || safeUrl(a.imgUrl) || "";
+  el.style.backgroundImage = on && img ? `url('${img}')` : "none"; el.classList.toggle("on", on && !!img);
+  if (b) b.classList.toggle("on", on);
+  localStorage.setItem("AniPulseAmb", on ? "1" : "0");
+}
+document.addEventListener("click", (e) => { if (e.target.closest("#ambtn")) setAmbient(!$("ambtn").classList.contains("on")); });
+
+/* keyboard shortcuts */
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) return;
+  const k = e.key.toLowerCase();
+  if (k === "n") step(1); else if (k === "p") step(-1);
+  else if (k === "t") $("theater") && $("theater").click();
+  else if (k === "l") $("light") && $("light").click();
+  else if (k === "m") $("ambtn") && $("ambtn").click();
+});
+
+/* seasons / movies from AniList relations (only titles that are in the library) */
+async function loadSeasons(lib) {
+  const box = $("seasons"); if (!box || !a.anilistId) return;
+  const key = "ap_ext_" + a.anilistId; let d = null;
+  try { d = JSON.parse(sessionStorage.getItem(key)); } catch {}
+  if (!d) {
+    try {
+      const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: "query($id:Int){Media(id:$id,type:ANIME){relations{edges{relationType(version:2) node{id type format status episodes seasonYear title{romaji english} coverImage{large}}}}}}", variables: { id: Number(a.anilistId) } }) });
+      const j = (await r.json())?.data?.Media?.relations?.edges || [];
+      d = { rels: j.filter((e) => e.node && e.node.type === "ANIME").map((e) => ({ rel: e.relationType, id: e.node.id, format: e.node.format, name: e.node.title.english || e.node.title.romaji })), cast: [] };
+    } catch { return; }
+  }
+  const by = new Map(lib.filter((c) => c.anilistId).map((c) => [Number(c.anilistId), c]));
+  const own = (d.rels || []).map((r) => ({ r, c: by.get(r.id) })).filter((x) => x.c);
+  if (!own.length) return;
+  box.hidden = false;
+  box.innerHTML = `<div class="rh"><h2 class="serif"><i class="icon-layers" aria-hidden="true"></i> Seasons &amp; movies</h2><span>${own.length}</span></div><div class="slist">${own.map(({ r, c }) => `<a class="sl" href="watch?id=${encodeURIComponent(c.animeId)}">${safeUrl(c.imgUrl) ? `<img src="${esc(c.imgUrl)}" alt="" loading="lazy">` : "<span></span>"}<span class="st"><b>${esc(c.name)}</b><small>${esc((r.rel || "").replace("_", " ").toLowerCase())}${r.format ? " · " + esc(String(r.format).replace("_", " ")) : ""}</small></span><i class="icon-play"></i></a>`).join("")}</div>`;
+}

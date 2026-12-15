@@ -63,6 +63,7 @@ export function renderLayout(ctx) {
         <li><a class="king-head-nav-a" href="home#editor"><i class="icon-sparkles" aria-hidden="true"></i> Spotlight</a></li>
         <li><a class="king-head-nav-a" href="editor-pick"><i class="icon-award" aria-hidden="true"></i> Editor's Pick</a></li>
         <li><a class="king-head-nav-a" href="watchlist"${cur("watchlist")}><i class="icon-heart" aria-hidden="true"></i> Watchlist</a></li>
+        <li><a class="king-head-nav-a" href="history"${cur("history")}><i class="icon-history" aria-hidden="true"></i> History</a></li>
       </ul></nav>
       <div class="sp"></div>
       <button class="hsearch" id="hsbtn" type="button" aria-label="Search anime" aria-haspopup="dialog"><i class="icon-search" aria-hidden="true"></i><span>Search</span><kbd>Ctrl K</kbd></button>
@@ -70,14 +71,14 @@ export function renderLayout(ctx) {
         <button class="avatar header-login" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${esc(name.trim().charAt(0).toUpperCase())}</button>
         <div class="pop" id="pop" role="menu">
           <div class="who"><b>${esc(name)}</b><span>${esc(user.email)}</span></div>
-          <a role="menuitem" href="watchlist"><i class="icon-heart" aria-hidden="true"></i> My watchlist</a><a role="menuitem" href="request"><i class="icon-send" aria-hidden="true"></i> Request an anime</a>
+          <a role="menuitem" href="watchlist"><i class="icon-heart" aria-hidden="true"></i> My watchlist</a><a role="menuitem" href="history"><i class="icon-history" aria-hidden="true"></i> Watch history</a><a role="menuitem" href="request"><i class="icon-send" aria-hidden="true"></i> Request an anime</a>
           ${isAdmin ? '<a role="menuitem" href="admin">Admin panel</a>' : ""}
           <button role="menuitem" id="signout">Sign out</button>
         </div>
       </div>
     </div>
     <nav class="king-leftmenu" id="mmenu" aria-label="Menu" hidden>
-      <a href="home">Home</a><a href="browse?az=*">A-Z List</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a href="watchlist">Watchlist</a><a href="request">Request</a>
+      <a href="home">Home</a><a href="browse?az=*">A-Z List</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a href="watchlist">Watchlist</a><a href="history">History</a><a href="request">Request</a>
       <div id="mm-types-w" hidden><h5>Types</h5><div class="chips" id="mm-types"></div></div>
       <div id="mm-genres-w" hidden><h5>Genres</h5><div class="chips" id="mm-genres"></div></div>
     </nav>

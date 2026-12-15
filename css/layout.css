@@ -331,3 +331,6 @@ body.sov-open{overflow:hidden}
 .king-head-nav-a>i[class^="icon-"]{font-size:16px;opacity:.9;flex:none}
 .king-head-nav-a small{display:inline-flex;margin-left:-2px}
 .king-head-nav-a small i{font-size:12px!important;margin:0!important}
+.king-head-nav-a{white-space:nowrap;gap:6px}
+@media(max-width:1500px){.king-head-nav-a{font-size:13.5px;padding-inline:9px}.king-head-nav-a>i[class^="icon-"]{font-size:15px}}
+@media(max-width:1280px){.king-head-nav-a>i[class^="icon-"]:not(:only-child){display:none}.king-head-nav-a small i{display:inline!important}}

@@ -64,6 +64,31 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Episode comments. Members read; a member creates under their own uid; only the author or an admin deletes. No edits.
+    match /comments/{id} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['animeId','ep','uid','name','text','spoiler','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.animeId is string && request.resource.data.animeId.size() <= 120
+        && request.resource.data.ep is number
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.spoiler is bool;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // One reaction per member per anime. Document id = <animeId>__<uid>; v is 1 (boring), 2 (great) or 3 (amazing).
+    match /ratings/{id} {
+      allow read: if isMember();
+      allow create, update: if isMember()
+        && request.resource.data.keys().hasOnly(['animeId','uid','v'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.animeId + '__' + request.auth.uid
+        && request.resource.data.v in [1, 2, 3];
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
     // Everything else is closed.
   }
 }
