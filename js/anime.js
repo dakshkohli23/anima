@@ -34,7 +34,10 @@ function render() {
   const cover = safeUrl(a.cover) || safeUrl(a.imgUrl);
   const eps = (Array.isArray(a.episodes) ? a.episodes : []).slice().sort((x, y) => x.number - y.number);
   const playable = eps.filter((e) => e.server1 || e.server2);
-  const first = playable[0];
+  const lastEp = (() => { try { return (JSON.parse(localStorage.getItem("AniPulseLast")) || {})[a.animeId]?.ep; } catch { return null; } })();
+  const seenSet = (() => { try { return new Set(JSON.parse(localStorage.getItem("AniPulseSeen")) || []); } catch { return new Set(); } })();
+  const resume = lastEp && playable.find((e) => e.number === lastEp);
+  const first = resume || playable[0];
   const inWL = getWL().includes(a.animeId);
   const FI = { Score: "star", Status: "activity", Episodes: "tv", Duration: "clock", Country: "globe", Premiered: "calendar-days", Aired: "calendar-range", Studios: "building-2" };
   const facts = [
@@ -43,7 +46,7 @@ function render() {
     ["Country", a.country || ""], ["Premiered", [a.season ? a.season[0] + a.season.slice(1).toLowerCase() : "", a.releaseDate].filter(Boolean).join(" ")],
     ["Aired", a.startDate ? fmtDate(a.startDate) + " to " + (a.endDate ? fmtDate(a.endDate) : "?") : ""], ["Studios", (a.studios || []).join(", ")],
   ].filter((r) => r[1]);
-  const factsHtml = facts.map(([k, v]) => `<div class="ft"><i class="icon-${FI[k] || "info"}" aria-hidden="true"></i><span>${esc(k)}</span><b>${v && v.html ? v.html : esc(v)}</b></div>`).join("");
+  const factsHtml = facts.map(([k, v]) => `<div class="dr"><span><i class="icon-${FI[k] || "info"}" aria-hidden="true"></i>${esc(k)}</span><b>${v && v.html ? v.html : esc(v)}</b></div>`).join("");
   const desc = String(a.description || "");
   const rel = all.filter((c) => c.animeId !== a.animeId).map((c) => ({ c, n: genresOf(c).filter((x) => g.includes(x)).length })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).slice(0, 12).map((x) => x.c);
 
@@ -73,13 +76,13 @@ function render() {
           <div class="a3-kick"><span class="k1">${esc(String(a.type || "Anime").toUpperCase())}</span>${isAdultTag(a) ? '<span class="k18">18+</span>' : ""}</div>
           <h1>${esc(a.name)}</h1>
           ${a.jname && a.jname !== a.name ? `<p class="syn2">${esc([a.jname, ...(a.synonyms || [])].join("  ·  "))}</p>` : ""}
-          <div class="a3-chips">${chipsHtml}${viewsHtml}${langHtml}</div>
-          ${descShort ? `<p class="a3-desc">${esc(descShort)}</p>` : ""}
+          <div class="a3-chips">${chipsHtml}</div>
+          <div class="a3-chips two">${langHtml}${viewsHtml}</div>
           
           ${g.length ? `<div class="genres">${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("<i>•</i>")}</div>` : ""}
           <div id="next"></div>
           <div class="btns">
-            ${first ? `<a class="btn p big" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="icon-play" aria-hidden="true"></i> Watch now</a>` : `<span class="btn p big off"><i class="icon-clock" aria-hidden="true"></i> Coming soon</span>`}
+            ${first ? `<a class="btn p big" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><i class="icon-play" aria-hidden="true"></i> ${resume ? "Continue Ep " + first.number : "Watch now"}</a>` : `<span class="btn p big off"><i class="icon-clock" aria-hidden="true"></i> Coming soon</span>`}
             <button class="btn s ${inWL ? "on" : ""}" id="wl">${inWL ? "<i class='icon-check' aria-hidden='true'></i> In List" : "<i class='icon-bookmark-plus' aria-hidden='true'></i> Add to List"}</button>
             <a class="btn s ic" id="share" title="Share" aria-label="Share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-share-2" aria-hidden="true"></i></a>
             ${trailer ? `<a class="btn s" id="trailer" target="_blank" rel="noopener noreferrer" href="${esc(trailer)}"><i class="icon-external-link" aria-hidden="true"></i> Trailer</a>` : ""}
@@ -89,15 +92,58 @@ function render() {
     </section>
     <div class="wrap a3-body">
       <div class="a3-main">
-        ${eps.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-clapperboard" aria-hidden="true"></i> Episodes</h2><span>${eps.length} episode${eps.length === 1 ? "" : "s"}</span></div>
-          <div class="eps${eps.some((e) => safeUrl(e.image)) ? " with-img" : ""}">${eps.map((e) => { const ok = e.server1 || e.server2; const im = safeUrl(e.image), inner = `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${ok ? '<i class="icon-play pl" aria-hidden="true"></i>' : ""}`;
-            return ok ? `<a class="epc${im ? " has-img" : ""}" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="epc soon${im ? " has-img" : ""}">${inner}</div>`; }).join("")}</div></section>` : ""}
-        ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Synopsis</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 380 ? '<button class="lnk" id="ov-t">+ More</button>' : ""}</section>` : ""}
-        <section class="a3-card a3-facts"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="facts">${factsHtml}</div></section>
-        ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-user-round" aria-hidden="true"></i> Characters</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
+        ${eps.length ? `<section class="a3-card" id="epsec">
+          <div class="rh"><h2 class="serif"><i class="icon-clapperboard" aria-hidden="true"></i> Episodes</h2><span>${playable.length} available${eps.length !== playable.length ? " · " + (eps.length - playable.length) + " soon" : ""}</span></div>
+          ${resume ? `<a class="resume" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><span class="rp"><i class="icon-play" aria-hidden="true"></i></span><span class="rt"><small>Continue watching</small><b>Episode ${esc(first.number)}${first.title ? " · " + esc(first.title) : ""}</b></span><i class="icon-chevron-right" aria-hidden="true"></i></a>` : ""}
+          <div class="eptools">
+            <div class="seg" id="epview" role="group" aria-label="Episode layout"><button type="button" data-v="grid" class="on" title="Numbers"><i class="icon-layout-grid"></i></button><button type="button" data-v="list" title="List"><i class="icon-list"></i></button>${eps.some((e) => safeUrl(e.image)) ? '<button type="button" data-v="thumb" title="Thumbnails"><i class="icon-images"></i></button>' : ""}</div>
+            <label class="jump"><i class="icon-search" aria-hidden="true"></i><input id="epq" type="search" inputmode="numeric" placeholder="Jump to episode…" autocomplete="off"></label>
+            <div class="rng" id="eprng"></div>
+          </div>
+          <div class="eplist grid" id="eplist"></div>
+        </section>` : ""}
+        ${desc ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-align-left" aria-hidden="true"></i> Story</h2></div><p class="overview clamp" id="ov">${esc(desc)}</p>${desc.length > 300 ? '<button class="lnk" id="ov-t">Read more <i class="icon-chevron-down" aria-hidden="true"></i></button>' : ""}</section>` : ""}
+        ${dl.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-users" aria-hidden="true"></i> Cast</h2><span>${dl.length}</span></div><div class="chars">${dl.map((c) => `<div class="ch" tabindex="0">${safeUrl(c.image) ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : "<img alt=''>"}<b>${esc(c.name)}</b><span>${esc(String(c.role || "").toLowerCase())}</span></div>`).join("")}</div></section>` : ""}
       </div>
+      <aside class="a3-side">
+        <section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-info" aria-hidden="true"></i> Details</h2></div><div class="dl">${factsHtml}</div></section>
+        ${g.length ? `<section class="a3-card"><div class="rh"><h2 class="serif"><i class="icon-tags" aria-hidden="true"></i> Genres</h2></div><div class="gchips">${g.map((x) => `<a href="browse?genre=${encodeURIComponent(x)}">${esc(x)}</a>`).join("")}</div></section>` : ""}
+      </aside>
     </div>
-    ${rel.length ? `<div class="wrap"><section class="rail"><div class="rh"><h2 class="serif"><i class="icon-layers" aria-hidden="true"></i> You may also like</h2></div><div class="grid-all">${rel.map(card).join("")}</div></section></div>` : ""}`;
+    ${rel.length ? `<div class="wrap"><section class="a3-card morelike"><div class="rh"><h2 class="serif"><i class="icon-sparkles" aria-hidden="true"></i> More like this</h2><span class="arrows"><button type="button" id="mlp" aria-label="Previous"><i class="icon-chevron-left"></i></button><button type="button" id="mln" aria-label="Next"><i class="icon-chevron-right"></i></button></span></div><div class="mlrow" id="mlrow">${rel.map(card).join("")}</div></section></div>` : ""}`;
+  wireUi(eps, a, seenSet, lastEp);
+}
+
+/* episodes: layout toggle, jump box, ranges, watched marks; story toggle; "more like this" arrows */
+function wireUi(eps, a, seenSet, lastEp) {
+  const list = $("eplist");
+  if (list) {
+    const CH = 50; let view = "grid", rng = 0, q = "";
+    const row = (e) => {
+      const ok = e.server1 || e.server2, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number), cur = lastEp === e.number;
+      const cls = "ep" + (ok ? "" : " soon") + (done ? " seen" : "") + (cur ? " cur" : "");
+      const inner = view === "grid" ? `<b>${esc(e.number)}</b>` : view === "thumb" ? `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : '<span class="eth"></span>'}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}</span>${done ? '<i class="icon-check" aria-hidden="true"></i>' : ""}` : `<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${done ? '<i class="icon-check" aria-hidden="true"></i>' : '<i class="icon-play pl" aria-hidden="true"></i>'}`;
+      return ok ? `<a class="${cls}" title="${esc(e.title || "Episode " + e.number)}" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
+    };
+    const draw = () => {
+      let rows = eps;
+      if (q) rows = eps.filter((e) => String(e.number).startsWith(q) || String(e.title || "").toLowerCase().includes(q.toLowerCase()));
+      else if (eps.length > CH) rows = eps.slice(rng * CH, rng * CH + CH);
+      list.className = "eplist " + view + (view === "thumb" ? "" : "");
+      list.innerHTML = rows.map(row).join("") || '<p class="none">No episode matches.</p>';
+      const r = $("eprng");
+      r.innerHTML = eps.length > CH && !q ? Array.from({ length: Math.ceil(eps.length / CH) }, (_, i) => `<button type="button" data-r="${i}" class="${i === rng ? "on" : ""}">${eps[i * CH].number}-${eps[Math.min(eps.length, i * CH + CH) - 1].number}</button>`).join("") : "";
+    };
+    if (lastEp) { const ix = eps.findIndex((e) => e.number === lastEp); if (ix >= 0) rng = Math.floor(ix / CH); }
+    draw();
+    $("epview").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; view = b.dataset.v; [...$("epview").children].forEach((x) => x.classList.toggle("on", x === b)); draw(); });
+    $("eprng").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; rng = Number(b.dataset.r); draw(); });
+    $("epq").addEventListener("input", (e) => { q = e.target.value.trim(); draw(); });
+  }
+  const t = $("ov-t");
+  if (t) t.addEventListener("click", () => { const o = $("ov"); const open = o.classList.toggle("clamp") === false; t.innerHTML = open ? 'Show less <i class="icon-chevron-up" aria-hidden="true"></i>' : 'Read more <i class="icon-chevron-down" aria-hidden="true"></i>'; });
+  const row = $("mlrow");
+  if (row) { const by = (d) => row.scrollBy({ left: d * row.clientWidth * 0.85, behavior: "smooth" }); $("mlp").onclick = () => by(-1); $("mln").onclick = () => by(1); }
 }
 
 /* live next-episode countdown from AniList (only for airing shows) */
@@ -127,8 +173,7 @@ document.addEventListener("click", (e) => {
     const l = getWL(), i = l.indexOf(anime.animeId);
     if (i >= 0) l.splice(i, 1); else l.push(anime.animeId);
     setWL(l);
-    const on = i < 0; $("wl").classList.toggle("on", on); $("wl").innerHTML = on ? "<i class='icon-check'></i> In Watch list" : "<i class='icon-bookmark-plus'></i> Watch list";
+    const on = i < 0; $("wl").classList.toggle("on", on); $("wl").innerHTML = on ? "<i class='icon-check'></i> In List" : "<i class='icon-bookmark-plus'></i> Add to List";
     return toast(on ? "Added to Watch list" : "Removed from Watch list");
   }
-  if (e.target.closest("#ov-t")) { const o = $("ov").classList.toggle("clamp"); $("ov-t").textContent = o ? "+ More" : "− Less"; return; }
 });

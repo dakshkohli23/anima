@@ -198,8 +198,8 @@
 .mm{display:flex;flex-wrap:wrap;gap:8px}
 .mm span{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)}
 .mm .sub{background:#BDF2D0;color:#124d2a;border-color:#BDF2D0}.mm .dub{background:#FFE7A3;color:#5a4300;border-color:#FFE7A3}
-.h3-tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px}
-.h3-tags a{font-weight:800;font-size:14px;color:#A7E1E3}.h3-tags a::before{content:"#"}.h3-tags a:hover{color:#fff;text-decoration:underline}
+.h3-tags{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:14px}
+.h3-tags a{font-weight:700;font-size:14px;color:rgba(255,255,255,.85)}.h3-tags a::before{content:none}.h3-tags a:hover{color:#fff;text-decoration:underline}
 .h3-info .desc{margin-top:14px;max-width:580px;font-size:15px;line-height:1.6;color:rgba(255,255,255,.86);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .h3-info .bottom{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .h3-info .btn{min-height:50px}

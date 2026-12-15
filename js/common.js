@@ -35,7 +35,7 @@ export function card(c) {
   const img = safeUrl(c.imgUrl), dur = c.duration ? String(c.duration).replace(/m$/i, "") + "m" : "";
   return `<a class="card" href="anime?id=${encodeURIComponent(c.animeId)}" title="${esc(c.name)}">
     <div class="poster">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${isAdult(c) ? '<span class="adult">18+</span>' : ""}
-      <button type="button" class="wlb${getWL().includes(c.animeId) ? " on" : ""}" data-wlc="${esc(c.animeId)}" title="Add to watchlist" aria-label="Add to watchlist"><i class="${getWL().includes(c.animeId) ? "icon-bookmark-check" : "icon-bookmark-plus"}" aria-hidden="true"></i></button><span class="cplay" aria-hidden="true"><i class="icon-play"></i></span><div class="stat">${badges(c)}</div></div>
+      <button type="button" class="wlb${getWL().includes(c.animeId) ? " on" : ""}" data-wlc="${esc(c.animeId)}" title="Add to watchlist" aria-label="Add to watchlist"><i class="${getWL().includes(c.animeId) ? "icon-check" : "icon-plus"}" aria-hidden="true"></i></button><span class="cplay" aria-hidden="true"><i class="icon-play"></i></span><div class="stat">${badges(c)}</div></div>
     <h3>${esc(c.name)}</h3>
     <div class="info"><span class="type ${esc(typeKey(c))}">${esc(c.type || "")}</span>${dur ? `<span class="dot">•</span><span class="dur">${esc(dur)}</span>` : ""}</div></a>`;
 }
@@ -138,5 +138,5 @@ document.addEventListener("click", (e) => {
   setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]);
   b.classList.toggle("on", !on);
   b.title = on ? "Add to watchlist" : "In your watchlist";
-  b.querySelector("i").className = on ? "icon-bookmark-plus" : "icon-bookmark-check";
+  b.querySelector("i").className = on ? "icon-plus" : "icon-check";
 }, true);
