@@ -49,3 +49,9 @@ body.lights-off #w-media{position:relative;z-index:30}
 @media(max-width:700px){.info-box{flex-direction:column}.info-img{width:130px}}
 
 .block-seasons{margin-top:34px}
+
+#w-player{position:relative}
+.autob{position:absolute;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(15,40,56,.88);backdrop-filter:blur(10px);color:#fff;font-weight:700;font-size:13.5px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.autob b{color:#A7E1E3}.autob button{border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;background:#64CACC;color:#0f2838}
+.autob button[data-a=stop]{background:rgba(255,255,255,.18);color:#fff}
+#auto.on{background:#64CACC;color:#0f2838}

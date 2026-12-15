@@ -70,14 +70,14 @@ export function renderLayout(ctx) {
         <button class="avatar header-login" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${esc(name.trim().charAt(0).toUpperCase())}</button>
         <div class="pop" id="pop" role="menu">
           <div class="who"><b>${esc(name)}</b><span>${esc(user.email)}</span></div>
-          <a role="menuitem" href="watchlist"><i class="icon-heart" aria-hidden="true"></i> My watchlist</a>
+          <a role="menuitem" href="watchlist"><i class="icon-heart" aria-hidden="true"></i> My watchlist</a><a role="menuitem" href="request"><i class="icon-send" aria-hidden="true"></i> Request an anime</a>
           ${isAdmin ? '<a role="menuitem" href="admin">Admin panel</a>' : ""}
           <button role="menuitem" id="signout">Sign out</button>
         </div>
       </div>
     </div>
     <nav class="king-leftmenu" id="mmenu" aria-label="Menu" hidden>
-      <a href="home">Home</a><a href="browse?az=*">A-Z List</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a href="watchlist">Watchlist</a>
+      <a href="home">Home</a><a href="browse?az=*">A-Z List</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a href="watchlist">Watchlist</a><a href="request">Request</a>
       <div id="mm-types-w" hidden><h5>Types</h5><div class="chips" id="mm-types"></div></div>
       <div id="mm-genres-w" hidden><h5>Genres</h5><div class="chips" id="mm-genres"></div></div>
     </nav>
@@ -121,7 +121,7 @@ export function renderLayout(ctx) {
       <div class="inline-links" id="ft-az-w" hidden><label>A-Z List</label><div id="ft-az" class="ft-list"></div></div>
       <div class="inline-links" id="ft-types-w" hidden><label>Types</label><div id="ft-types" class="ft-list"></div></div>
       <div class="inline-links" id="ft-genres-w" hidden><label>Genres</label><div id="ft-genres" class="ft-list"></div></div>
-      <div class="foot-links"><a href="home">Home</a><a href="watchlist">Watchlist</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="icon-message-circle" aria-hidden="true"></i> Share AniPulse</a></div>
+      <div class="foot-links"><a href="home">Home</a><a href="watchlist">Watchlist</a><a href="request">Request</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="icon-message-circle" aria-hidden="true"></i> Share AniPulse</a></div>
       <p class="disclaimer">AniPulse is a private, invite-only library. Titles are shown to approved members only.</p>
       <p class="copyright">© ${new Date().getFullYear()} AniPulse · members only</p>
     </div>

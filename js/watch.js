@@ -45,7 +45,7 @@ function layout(lib) {
     <div class="anime_name"><h2 class="title-h">${esc(a.name)}</h2></div>
     <div id="w-media"><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div>
       <div id="controls"><div class="left"><button class="ctrl" id="light"><i class="icon-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl" id="dl"><i class="icon-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-message-circle" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="icon-send" aria-hidden="true"></i> Report</a>` : ""}</div>
-      <div class="right"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="icon-chevron-left" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="icon-chevron-right" aria-hidden="true"></i></button></div></div></div></div>
+      <div class="right"><button class="ctrl" id="auto" aria-pressed="false" title="Auto-play next episode (timer based)"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl" id="prev" aria-label="Previous episode"><i class="icon-chevron-left" aria-hidden="true"></i></button><button class="ctrl" id="next" aria-label="Next episode"><i class="icon-chevron-right" aria-hidden="true"></i></button></div></div></div></div>
     <div class="player-servers"><div class="ps-status"><strong>You're watching <b id="ep-name"></b></strong><strong>Views <b><i class="icon-eye" aria-hidden="true"></i> <span id="views">–</span></b></strong></div>
       <div class="servers" id="servers"></div></div>
     <div id="episodes"><div class="ep-section"><div class="head"><div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range">‹</button>' : ""}<select id="range" aria-label="Episode range"></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range">›</button>' : ""}</div>
@@ -93,6 +93,7 @@ function play(n, s) {
   if (src) markSeen(a.animeId, n);
   const u = new URL(location.href); u.searchParams.set("ep", n); history.replaceState(null, "", u);
   countView();
+  armAuto();
 }
 let counted = false;
 async function countView() {
@@ -101,12 +102,32 @@ async function countView() {
   try { el.textContent = String(await bumpView(ctx, a.animeId)); }
   catch (e) { el.textContent = "–"; el.title = "Views error: " + (e.code || e.message); console.warn("views failed", e); }
 }
+/* Auto-next: the players are third-party iframes that do not report "ended", so this is timer based.
+   When on, a "Next episode in 15s" prompt appears shortly before the usual episode length is over. */
+let autoOn = localStorage.getItem("AniPulseAuto") === "1", autoT = null, autoC = null;
+function clearAuto() { clearTimeout(autoT); clearInterval(autoC); const b = $("autob"); if (b) b.remove(); }
+function armAuto() {
+  clearAuto();
+  const btn = $("auto"); if (btn) { btn.setAttribute("aria-pressed", String(autoOn)); btn.classList.toggle("on", autoOn); }
+  const i = eps.findIndex((x) => x.number === ep);
+  if (!autoOn || !eps[i + 1] || !(eps[i + 1].server1 || eps[i + 1].server2)) return;
+  const mins = Number(String(a.duration || "").replace(/\D/g, "")) || 24;
+  autoT = setTimeout(() => {
+    let left = 15;
+    const box = document.createElement("div"); box.id = "autob"; box.className = "autob";
+    const draw = () => { box.innerHTML = `<span><i class="icon-skip-forward" aria-hidden="true"></i> Next episode in <b>${left}s</b></span><button type="button" data-a="now">Play now</button><button type="button" data-a="stop">Cancel</button>`; };
+    draw(); $("w-player").appendChild(box);
+    autoC = setInterval(() => { left--; if (left <= 0) { clearAuto(); step(1); } else draw(); }, 1000);
+    box.addEventListener("click", (e) => { const t = e.target.closest("[data-a]"); if (!t) return; if (t.dataset.a === "now") { clearAuto(); step(1); } else clearAuto(); });
+  }, Math.max(30, mins * 60 - 75) * 1000);
+}
 const step = (d) => { const i = eps.findIndex((x) => x.number === ep) + d; if (eps[i]) { range = Math.floor(i / CHUNK); fillRange(); play(eps[i].number); } };
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ep]"); if (b) return play(Number(b.dataset.ep));
   const s = e.target.closest("[data-srv]"); if (s) return play(ep, Number(s.dataset.srv));
   if (e.target.closest("#prev")) return step(-1);
+  if (e.target.closest("#auto")) { autoOn = !autoOn; localStorage.setItem("AniPulseAuto", autoOn ? "1" : "0"); return armAuto(); }
   if (e.target.closest("#next")) return step(1);
   if (e.target.closest("#rprev")) { range = Math.max(0, range - 1); return fillRange(); }
   if (e.target.closest("#rnext")) { range = Math.min(Math.ceil(eps.length / CHUNK) - 1, range + 1); return fillRange(); }

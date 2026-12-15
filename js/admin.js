@@ -59,6 +59,24 @@ async function loadAll() {
   render();
 }
 
+/* ---------------- requests ---------------- */
+let reqRows = null, reqErr = "";
+async function loadReqs() {
+  reqRows = null; reqErr = "";
+  try { const snap = await F.getDocs(F.collection(db, "requests")); reqRows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); }
+  catch (e) { reqErr = e.code || e.message; reqRows = []; }
+  if (view === "requests") render();
+}
+function vRequests() {
+  const open = (reqRows || []).filter((r) => r.status === "open").length;
+  const body = reqRows === null ? '<tr><td colspan="5"><div class="spin" style="margin:18px auto"></div></td></tr>'
+    : reqRows.length ? reqRows.map((r) => `<tr><td><b>${esc(r.name)}</b>${r.note ? `<br><small>${esc(r.note)}</small>` : ""}</td><td>${esc(r.email || "")}</td><td>${r.createdAt?.seconds ? new Date(r.createdAt.seconds * 1000).toLocaleDateString() : ""}</td><td><b>${esc(r.status)}</b></td><td style="white-space:nowrap"><button class="btn o" data-act="reqset" data-id="${esc(r.id)}" data-i="done">Added</button> <button class="btn o" data-act="reqset" data-id="${esc(r.id)}" data-i="rejected">Reject</button> <button class="btn o" data-act="reqdel" data-id="${esc(r.id)}">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="5">No requests yet.</td></tr>';
+  return `<div class="top"><div><h1>Requests</h1><p class="sub">Anime requested by members. ${reqRows ? open + " pending of " + reqRows.length + "." : ""}</p></div><button class="btn o" data-act="reqrefresh"><i class="icon-refresh-cw" aria-hidden="true"></i> Refresh</button></div>
+    ${reqErr ? `<div class="banner" role="alert">Couldn't read requests: ${esc(reqErr)} (publish the latest firestore.rules)</div>` : ""}
+    <div class="box"><div class="tablewrap"><table class="eptab"><thead><tr><th>Anime</th><th>Member</th><th style="width:110px">Date</th><th style="width:100px">Status</th><th style="width:260px">Action</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+
 /* ---------------- views database ---------------- */
 let viewsRows = null, viewsErr = "", viewsSort = "views";
 async function loadViews() {
@@ -86,7 +104,7 @@ function render() {
   try { sessionStorage.removeItem("ap_lib_v3"); } catch {}   // members' cached library refreshes after admin changes
   document.querySelectorAll("aside .nav[data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
   const banner = loadErr ? `<div class="banner" role="alert">${esc(loadErr)}</div>` : "";
-  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers, settings: vSettings, hero: vHero, views: vViews }[view] || vDash)());
+  $("main").innerHTML = banner + (({ dash: vDash, add: vAdd, anime: vAnime, eps: vEps, picks: vPicks, members: vMembers, settings: vSettings, hero: vHero, views: vViews, requests: vRequests }[view] || vDash)());
 }
 
 function rows() {
@@ -459,6 +477,9 @@ async function act(a, id, b_i) {
   try {
     if (a === "viewsort") { viewsSort = viewsSort === "views" ? "name" : "views"; return render(); }
     if (a === "viewsrefresh") return loadViews().then(render);
+    if (a === "reqrefresh") return loadReqs().then(render);
+    if (a === "reqset") { await F.updateDoc(F.doc(db, "requests", id), { status: b_i }); const r = reqRows.find((x) => x.id === id); if (r) r.status = b_i; return render(); }
+    if (a === "reqdel") { if (!confirm("Delete this request?")) return; await F.deleteDoc(F.doc(db, "requests", id)); reqRows = reqRows.filter((x) => x.id !== id); return render(); }
     if (a === "add") return openForm();
     if (a === "edit") return openForm(id);
     if (a === "reload") return loadAll();
@@ -519,7 +540,7 @@ async function act(a, id, b_i) {
 
 document.addEventListener("click", (e) => {
   const n = e.target.closest("aside [data-view]");
-  if (n) { view = n.dataset.view; shown = 50; if (view === "views") loadViews(); return render(); }
+  if (n) { view = n.dataset.view; shown = 50; if (view === "views") loadViews(); if (view === "requests") loadReqs(); return render(); }
   const b = e.target.closest("[data-act]");
   if (b) act(b.dataset.act, b.dataset.id, b.dataset.i);
 });
