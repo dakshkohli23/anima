@@ -295,3 +295,16 @@ a.ep:hover{background:linear-gradient(135deg,#A7E1E3,#64CACC);transform:translat
 .a3-main>.a3-card,.a3-side>.a3-card{margin:0}
 .morelike{max-width:1240px;margin:22px auto 30px}
 .wrap:has(>.morelike){max-width:1240px;margin-inline:auto;padding-inline:0}
+
+/* ===== v7: fix overlap (wide cast row stretched the column) + wider layout ===== */
+.a3-body{grid-template-columns:minmax(0,1fr) 360px;gap:22px;max-width:1400px;width:100%}
+.a3-grid{max-width:1400px}
+.a3-main,.a3-side{grid-template-columns:minmax(0,1fr);overflow:visible}
+.a3-card{min-width:0;max-width:100%;box-sizing:border-box}
+.chars{max-width:100%}
+.a3-side{position:relative!important;top:auto!important;transform:none!important}
+.morelike,.wrap:has(>.morelike){max-width:1400px}
+.wrap:has(>.morelike){padding-inline:clamp(10px,2vw,24px)}
+.a3-body{padding-inline:clamp(10px,2vw,24px)}
+.eplist.grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
+@media(max-width:1100px){.a3-body{grid-template-columns:minmax(0,1fr)}}
