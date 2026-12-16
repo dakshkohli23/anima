@@ -6,7 +6,7 @@ const qs = new URLSearchParams(location.search);
 let ctx, a, eps = [], cfg = {}, ep = 1, server = 3, range = 0, zOn = false;
 const ORDER = [3, 1, 2, "z:sub", "z:dub", "z:hsub"];
 const isZ = (s) => typeof s === "string" && s.startsWith("z:");
-const srvName = (s) => s === 3 ? "Direct HD" : isZ(s) ? "ZokoAnime " + ({ sub: "Sub", dub: "Dub", hsub: "Hard-sub" })[s.slice(2)] : "Server " + s;
+const srvName = (s) => s === 3 ? "Direct HD" : isZ(s) ? "ZokoAnime" : "Server " + s;
 const SEEN = "AniPulseSeen";
 const seen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN)) || []); } catch { return new Set(); } };
 const LAST = "AniPulseLast";
@@ -64,7 +64,7 @@ function layout(lib) {
           </div>
           <div class="player-servers"><div class="ps-status"><span>You're watching <b id="ep-name"></b></span><span class="vw"><i class="icon-eye" aria-hidden="true"></i> <b id="views">–</b> views</span></div>
             <div class="kbd" aria-label="Keyboard shortcuts"><i class="icon-keyboard" aria-hidden="true"></i> <kbd>N</kbd> next <kbd>P</kbd> prev <kbd>T</kbd> theater <kbd>L</kbd> light <kbd>M</kbd> ambient</div>
-            <div class="srvrow"><span class="lbl"><i class="icon-server" aria-hidden="true"></i> Server</span><div class="servers" id="servers"></div></div></div>
+            <div class="servers" id="servers"></div></div>
         </div>
         <aside class="wt-eps" id="episodes">
           <div class="eh"><h2><i class="icon-clapperboard" aria-hidden="true"></i> Episodes <small>${eps.length}</small></h2>
@@ -166,7 +166,8 @@ async function playDirect(e, url) {
 
 /* ZokoAnime embed: /stream/anilist/{id}/{episode}/{track}. Talks to the page via postMessage (ended, fullscreen). */
 const zAny = () => !!base(cfg.zokoBase) && /^\d+$/.test(String(a.anilistId || ""));
-const zBad = new Set(); let zTok = 0, zGot = false;
+const zBad = new Set((() => { try { return JSON.parse(sessionStorage.getItem("ap_zbad")) || []; } catch { return []; } })()); let zTok = 0, zGot = false;
+const zBadSave = () => { try { sessionStorage.setItem("ap_zbad", JSON.stringify([...zBad].slice(-200))); } catch {} };
 const hasSrv = (e, s2) => isZ(s2) ? !!zUrl(e, s2) : s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
 /* If ZokoAnime answers with an error (JSON/plain text instead of the player page), show it here and move to the next server. */
 async function zProbe(url, tok, n, s) {
@@ -182,7 +183,7 @@ async function zProbe(url, tok, n, s) {
 }
 function zFail(n, s, txt) {
   const e = eps.find((x) => x.number === n), used = zPick(e, s), usedUrl = zUrl(e, s);
-  if (used) zBad.add(n + ":" + s + ":" + used);
+  if (used) { zBad.add(n + ":" + s + ":" + used); zBadSave(); }
   if (zPick(e, s)) return play(n, s);           // same server, other id type (MAL / AniList)
   const alt = ORDER.find((x) => x !== s && hasSrv(e, x));
   if (alt) return play(n, alt);
@@ -191,7 +192,7 @@ function zFail(n, s, txt) {
   box.textContent = "ZokoAnime: " + m + "  [" + usedUrl + "]";
 }
 let zMal = 0;
-const zPick = (e, s) => { const id = String(a.anilistId || ""); const src = [/^\d+$/.test(id) ? "anilist" : "", zMal ? "mal" : ""].filter(Boolean); return src.find((x) => !zBad.has(e.number + ":" + s + ":" + x)) || ""; };
+const zPick = (e, s) => { const id = String(a.anilistId || ""); const src = [zMal ? "mal" : "", /^\d+$/.test(id) ? "anilist" : ""].filter(Boolean); return src.find((x) => !zBad.has(e.number + ":" + s + ":" + x)) || ""; };
 function zUrl(e, s) {
   const b = base(cfg.zokoBase), src = b ? zPick(e, s) : ""; if (!src) return "";
   const id = src === "mal" ? zMal : a.anilistId;
@@ -213,6 +214,7 @@ const zSend = (msg) => { const f = $("video1"), o = zOrigin(); if (f && f.conten
 const zTell = () => zSend({ type: "fullscreen", active: document.fullscreenElement === $("player") });
 window.addEventListener("message", (ev) => {
   const o = zOrigin(); if (!o || ev.origin !== o || !zOn) return;
+  const fw = $("video1"); if (!fw || ev.source !== fw.contentWindow) return;
   const m = ev.data; if (!m || m.channel !== "zokoanime") return;
   zGot = true;
   if (m.type === "ready") zTell();
@@ -221,17 +223,28 @@ window.addEventListener("message", (ev) => {
   if (m.type === "ended") { const i = eps.findIndex((x) => x.number === ep); if (autoOn && eps[i + 1]) step(1); }
 });
 document.addEventListener("fullscreenchange", () => { if (zOn) zTell(); });
-
-function play(n, s) {
-  ep = n; if (s) server = s;
-  const e = eps.find((x) => x.number === n); if (!e) return;
-  const has = (s2) => hasSrv(e, s2);
-  if (!has(server)) server = ORDER.find(has) || server;
+/* Click-to-play poster: the page opens with a poster + play button; the player loads (and autoplays) on click. */
+let gate = true;
+function showPoster(e, n) {
+  stopDirect(); zOn = isZ(server);
+  const fr = $("video1"); fr.hidden = true; fr.removeAttribute("src"); $("pmsg").hidden = true;
+  let p = $("pposter");
+  if (!p) { p = document.createElement("button"); p.id = "pposter"; p.type = "button"; p.className = "pposter"; p.setAttribute("aria-label", "Play"); $("player").appendChild(p); }
+  const im = safeUrl(e.image) || safeUrl(a.cover) || safeUrl(a.imgUrl) || "";
+  p.style.backgroundImage = im ? `url('${im.replace(/'/g, "%27")}')` : "";
+  p.innerHTML = `<span class="pp-btn"><i class="icon-play" aria-hidden="true"></i></span><span class="pp-t">Ep ${esc(n)}${e.title ? " · " + esc(e.title) : ""}</span>`;
+  p.hidden = false;
+}
+const hidePoster = () => { const p = $("pposter"); if (p) p.hidden = true; };
+function loadSource(e, n) {
   const msgBox = $("pmsg"), fr = $("video1");
   let src = "";
   zOn = isZ(server);
   if (zOn) {
-    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; fr.referrerPolicy = "strict-origin-when-cross-origin"; fr.style.background = "#fff"; fr.style.colorScheme = "light"; if (fr.getAttribute("src") !== src) fr.src = src; { const t = ++zTok, sv = server; zGot = false; zProbe(src, t, n, sv); setTimeout(() => { if (t === zTok && !zGot && zOn && ep === n && server === sv) zFail(n, sv, "the player did not start (this episode or track may not be available)"); }, 9000); }
+    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; fr.referrerPolicy = "strict-origin-when-cross-origin"; fr.style.background = "#fff"; fr.style.colorScheme = "light"; if (fr.getAttribute("src") !== src) fr.src = src; { const t = ++zTok, sv = server; zGot = false; zProbe(src, t, n, sv);
+      const chk = () => { if (t === zTok && !zGot && zOn && ep === n && server === sv) zFail(n, sv, "the player did not start (this episode or track may not be available)"); };
+      fr.onload = () => setTimeout(chk, 4000);   // page loaded but the player never said "ready"
+      setTimeout(chk, 9000); }
   } else if (server === 3) {
     fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = true;
     src = directUrl(e); playDirect(e, src);
@@ -240,9 +253,55 @@ function play(n, s) {
     if (src) { msgBox.hidden = true; fr.hidden = false; if (fr.getAttribute("src") !== src) fr.src = src; }
     else { fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = false; msgBox.textContent = !base(server === 2 ? cfg.server2Api : cfg.server1Api) && (e.server1 || e.server2) ? "Player servers are not configured yet (Admin panel → Settings)." : "This episode isn't available yet."; }
   }
+  return src;
+}
+function renderServers() {
+  const e = eps.find((x) => x.number === ep); if (!e) return;
+  const btn = (s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">${srvName(s2)}</button>`;
+  const zOk = (s2) => hasSrv(e, s2) && (s2 === "z:sub" || s2 === server || zAvail.get(e.number + ":" + s2.slice(2)) === true);
+  const groups = [["Servers", "server", [3, 1, 2].filter((s2) => hasSrv(e, s2))], ["Sub", "captions", ["z:sub"].filter(zOk)], ["Dub", "mic", ["z:dub"].filter(zOk)], ["Hard-sub", "captions", ["z:hsub"].filter(zOk)]];
+  $("servers").innerHTML = groups.filter((g) => g[2].length).map((g) => `<div class="srvg"><span class="lbl"><i class="icon-${g[1]}" aria-hidden="true"></i> ${g[0]}</span><div class="srvbtns">${g[2].map(btn).join("")}</div></div>`).join("");
+}
+/* Dub / Hard-sub buttons only appear once a hidden background check shows the track really has a video. */
+const zAvail = new Map();
+function zProbeOne(e, tr, srcName) {
+  return new Promise((ok) => {
+    const b = base(cfg.zokoBase), id = srcName === "mal" ? zMal : a.anilistId, o = zOrigin();
+    if (!b || !id || !o) return ok(false);
+    const f = document.createElement("iframe");
+    f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.allow = ""; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:180px;border:0;opacity:0;pointer-events:none";
+    let done = false, iv = 0;
+    const fin = (v) => { if (done) return; done = true; clearInterval(iv); clearTimeout(tm); removeEventListener("message", on); f.remove(); ok(v); };
+    const on = (ev) => { if (ev.source !== f.contentWindow) return; const m = ev.data; if (!m || m.channel !== "zokoanime") return; if (m.type === "error") return fin(false); if (Number(m.duration) > 0) return fin(true); };
+    const tm = setTimeout(() => fin(false), 10000);
+    addEventListener("message", on);
+    f.src = `${b}stream/${srcName}/${id}/${encodeURIComponent(e.number)}/${tr}?autoplay=0&muted=1`;
+    f.onload = () => { iv = setInterval(() => { try { f.contentWindow.postMessage({ channel: "zokoanime", type: "state" }, o); } catch {} }, 1200); };
+    document.body.appendChild(f);
+  });
+}
+async function zProbeTracks(e) {
+  if (!zAny()) return;
+  for (const tr of ["dub", "hsub"]) {
+    const key = e.number + ":" + tr; if (zAvail.has(key)) continue; zAvail.set(key, false);
+    let good = false;
+    for (const sn of [zMal ? "mal" : "", "anilist"].filter(Boolean)) { if (await zProbeOne(e, tr, sn)) { good = true; break; } }
+    zAvail.set(key, good); if (good && ep === e.number) renderServers();
+  }
+}
+
+function play(n, s) {
+  ep = n; if (s) server = s;
+  const e = eps.find((x) => x.number === n); if (!e) return;
+  const has = (s2) => hasSrv(e, s2);
+  if (!has(server)) server = ORDER.find(has) || server;
+  let src = "";
+  if (gate) showPoster(e, n); else { hidePoster(); src = loadSource(e, n); }
+  zProbeTracks(e);
   { const ec = $("epcount"); if (ec) ec.textContent = "Ep " + n + " / " + eps[eps.length - 1].number; }
   $("ep-name").textContent = `Ep ${n}${e.title ? " - " + e.title : ""}`;
-  $("servers").innerHTML = ORDER.filter(has).map((s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">${srvName(s2)}</button>`).join("");
+  renderServers();
   const i = eps.indexOf(e); $("prev").hidden = i === 0; $("next").hidden = i === eps.length - 1;
   document.querySelectorAll("#eplist .ep").forEach((b) => b.classList.toggle("active", Number(b.dataset.ep) === n));
   if (src) markSeen(a.animeId, n);
@@ -279,9 +338,11 @@ function armAuto() {
     box.addEventListener("click", (e) => { const t = e.target.closest("[data-a]"); if (!t) return; if (t.dataset.a === "now") { clearAuto(); step(1); } else clearAuto(); });
   }, Math.max(30, mins * 60 - 75) * 1000);
 }
-const step = (d) => { const i = eps.findIndex((x) => x.number === ep) + d; if (eps[i]) { range = Math.floor(i / CHUNK); fillRange(); play(eps[i].number); } };
+const step = (d) => { gate = false; const i = eps.findIndex((x) => x.number === ep) + d; if (eps[i]) { range = Math.floor(i / CHUNK); fillRange(); play(eps[i].number); } };
 
 document.addEventListener("click", (e) => {
+  if (e.target.closest("#pposter")) { gate = false; return play(ep); }
+  if (e.target.closest("[data-ep],[data-srv],#next,#prev")) gate = false;
   const b = e.target.closest("[data-ep]"); if (b) return play(Number(b.dataset.ep));
   const s = e.target.closest("[data-srv]"); if (s) return play(ep, /^\d+$/.test(s.dataset.srv) ? Number(s.dataset.srv) : s.dataset.srv);
   if (e.target.closest("#prev")) return step(-1);

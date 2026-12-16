@@ -36,7 +36,11 @@ body.lights-off #w-media,body.lights-off #controls{position:relative;z-index:30}
 .ps-status .vw i{font-size:14px;vertical-align:-2px}
 .srvrow{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
 .srvrow .lbl{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.7)}
-.servers{display:flex;gap:8px;flex-wrap:wrap}
+.servers{display:grid;gap:0;margin-top:8px}
+.srvg{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:9px 0;border-top:1px dashed rgba(255,255,255,.16)}
+.srvg:first-child{border-top:0}
+.srvg .lbl{display:inline-flex;align-items:center;gap:7px;min-width:104px;font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.srvbtns{display:flex;gap:8px;flex-wrap:wrap}
 .srv{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:8px 16px;font-weight:800;font-size:13px;cursor:pointer}
 .srv:hover{background:rgba(255,255,255,.2)}
 .srv.active{background:#64CACC;border-color:#64CACC;color:#0f2838}
@@ -182,3 +186,12 @@ body.theater .wt-eps{max-height:420px}
 #dwrap .plyr--video .plyr__control--overlaid:hover{background:#fff}
 .dload{position:absolute;inset:0;display:grid;place-items:center;color:#cfe;font-weight:800;font-size:14px}
 .autob{z-index:5}
+
+/* Click-to-play poster */
+.pposter{position:absolute;inset:0;z-index:6;border:0;padding:0;cursor:pointer;background:#0b1a24 center/cover no-repeat;display:grid;place-items:center;color:#fff;font:inherit}
+.pposter[hidden]{display:none}
+.pposter::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,30,.25),rgba(8,20,30,.65))}
+.pposter .pp-btn{position:relative;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#A7E1E3,#64CACC);color:#0f2838;font-size:34px;box-shadow:0 14px 40px rgba(100,202,204,.5);transition:transform .2s}
+.pposter .pp-btn i{margin-left:5px}
+.pposter:hover .pp-btn,.pposter:focus-visible .pp-btn{transform:scale(1.1)}
+.pposter .pp-t{position:absolute;left:18px;bottom:16px;right:18px;text-align:left;font-weight:800;font-size:15px;text-shadow:0 2px 10px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
