@@ -172,3 +172,13 @@ body.theater .wt-eps{max-height:420px}
 .wt-eps{overflow:hidden}
 .episodes{min-height:0}
 .wt-body .wcard{margin:0!important}.wgrid2,.wgrid3{align-items:start}
+
+/* Direct player (Plyr) */
+#dwrap{position:absolute;inset:0;background:#000}
+#dwrap[hidden]{display:none}
+#dwrap .plyr,#dwrap video{width:100%;height:100%}
+#dwrap .plyr{--plyr-color-main:#64CACC;--plyr-video-control-color:#fff;--plyr-menu-background:rgba(15,40,56,.94);--plyr-menu-color:#fff;--plyr-font-family:Nunito,system-ui,sans-serif;--plyr-control-radius:10px;--plyr-range-fill-background:#64CACC;border-radius:inherit}
+#dwrap .plyr--video .plyr__control--overlaid{background:linear-gradient(135deg,#A7E1E3,#64CACC);color:#0f2838;box-shadow:0 10px 30px rgba(100,202,204,.45)}
+#dwrap .plyr--video .plyr__control--overlaid:hover{background:#fff}
+.dload{position:absolute;inset:0;display:grid;place-items:center;color:#cfe;font-weight:800;font-size:14px}
+.autob{z-index:5}

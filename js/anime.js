@@ -33,7 +33,7 @@ function render() {
   const a = anime, g = genresOf(a);
   const cover = safeUrl(a.cover) || safeUrl(a.imgUrl);
   const eps = (Array.isArray(a.episodes) ? a.episodes : []).slice().sort((x, y) => x.number - y.number);
-  const playable = eps.filter((e) => e.server1 || e.server2);
+  const playable = eps.filter((e) => e.server1 || e.server2 || e.video);
   const lastEp = (() => { try { return (JSON.parse(localStorage.getItem("AniPulseLast")) || {})[a.animeId]?.ep; } catch { return null; } })();
   const seenSet = (() => { try { return new Set(JSON.parse(localStorage.getItem("AniPulseSeen")) || []); } catch { return new Set(); } })();
   const resume = lastEp && playable.find((e) => e.number === lastEp);
@@ -123,7 +123,7 @@ function wireUi(eps, a, seenSet, lastEp) {
   if (list) {
     const CH = 50; let view = "grid", rng = 0, q = "";
     const row = (e) => {
-      const ok = e.server1 || e.server2, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number), cur = lastEp === e.number;
+      const ok = e.server1 || e.server2 || e.video, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number), cur = lastEp === e.number;
       const cls = "ep" + (ok ? "" : " soon") + (done ? " seen" : "") + (cur ? " cur" : "");
       const inner = view === "grid" ? `<b>${esc(e.number)}</b>` : view === "thumb" ? `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : '<span class="eth"></span>'}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}</span>${done ? '<i class="icon-check" aria-hidden="true"></i>' : ""}` : `<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${done ? '<i class="icon-check" aria-hidden="true"></i>' : '<i class="icon-play pl" aria-hidden="true"></i>'}`;
       return ok ? `<a class="${cls}" title="${esc(e.title || "Episode " + e.number)}" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;

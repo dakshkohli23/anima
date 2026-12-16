@@ -3,7 +3,7 @@ import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk,
 
 const CHUNK = 100;
 const qs = new URLSearchParams(location.search);
-let ctx, a, eps = [], cfg = {}, ep = 1, server = 1, range = 0;
+let ctx, a, eps = [], cfg = {}, ep = 1, server = 3, range = 0;
 const SEEN = "AniPulseSeen";
 const seen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN)) || []); } catch { return new Set(); } };
 const LAST = "AniPulseLast";
@@ -26,7 +26,7 @@ const markSeen = (id, n) => { markLast(id, n); const s = seen(); s.add(id + ":" 
   if (a.hidden && !ctx.isAdmin) return msg("Anime not found.", "It may have been removed.");
   eps = (Array.isArray(a.episodes) ? a.episodes : []).slice().sort((x, y) => x.number - y.number);
   if (!eps.length) return msg("No episodes yet.", "Episodes for this title haven't been added.");
-  ep = Number(qs.get("ep")) || (eps.find((e) => e.server1 || e.server2) || eps[0]).number;
+  ep = Number(qs.get("ep")) || (eps.find((e) => e.server1 || e.server2 || e.video) || eps[0]).number;
   if (!eps.some((e) => e.number === ep)) ep = eps[0].number;
   range = Math.floor(eps.findIndex((e) => e.number === ep) / CHUNK);
   document.title = `Watch ${a.name} · AniPulse`;
@@ -52,7 +52,7 @@ function layout(lib) {
       <div class="wt-top"><a class="crumb" href="anime?id=${encodeURIComponent(a.animeId)}"><i class="icon-chevron-left" aria-hidden="true"></i><span>${esc(a.name)}</span></a><span class="epcount" id="epcount"></span></div>
       <div class="wt-grid">
         <div class="wt-left">
-          <div id="w-media"><div class="amb" id="amb"></div><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="pmsg" class="pmsg" hidden></div></div></div></div>
+          <div id="w-media"><div class="amb" id="amb"></div><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="dwrap" hidden></div><div id="pmsg" class="pmsg" hidden></div></div></div></div>
           <div id="controls">
             <div class="grp"><button class="ctrl tg" id="auto" aria-pressed="false" title="Auto-play next episode (timer based)"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl tg" id="light"><i class="icon-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl tg" id="theater" title="Wide player (T)"><i class="icon-monitor-play" aria-hidden="true"></i> Theater</button><button class="ctrl tg" id="ambtn" title="Ambient glow (M)"><i class="icon-wand-sparkles" aria-hidden="true"></i> Ambient</button></div>
             <div class="grp"><button class="ctrl" id="dl"><i class="icon-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-share-2" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="icon-flag" aria-hidden="true"></i> Report</a>` : ""}</div>
@@ -98,7 +98,7 @@ function fillRange() {
   $("range").value = String(range);
   const seenSet = seen();
   $("eplist").innerHTML = eps.slice(range * CHUNK, (range + 1) * CHUNK).map((e) => {
-    const ok = e.server1 || e.server2, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number);
+    const ok = e.server1 || e.server2 || e.video, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number);
     return `<li><button class="ep${e.number === ep ? " active" : ""}${done ? " visited" : ""}${ok ? "" : " soon"}" data-ep="${e.number}" title="${esc(e.title || "Episode " + e.number)}${ok ? "" : " (coming soon)"}">${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${e.number}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : " <small>soon</small>"}</span>${done ? '<i class="icon-check ck" aria-hidden="true"></i>' : '<i class="icon-play pl" aria-hidden="true"></i>'}</button></li>`;
   }).join("");
   const act = $("eplist").querySelector(".ep.active"); if (act && $("eplist").scrollTo) { const box = $("eplist"); box.scrollTop = Math.max(0, act.offsetTop - box.clientHeight / 2 + act.clientHeight / 2 - box.offsetTop); }
@@ -107,17 +107,77 @@ function fillRange() {
 const base = (u) => { u = String(u || "").trim(); return /^https:\/\//i.test(u) ? u.replace(/\/*$/, "/") : ""; };
 function srcFor(e, s) { const id = s === 2 ? e.server2 : e.server1, b = base(s === 2 ? cfg.server2Api : cfg.server1Api); return id && b ? `${b}e/${encodeURIComponent(id)}.html` : ""; }
 
+/* Direct player: Plyr + hls.js (free, MIT) for .m3u8 / .mp4 / .webm links. Loaded only when needed. */
+const POS = "AniPulsePos";
+const posGet = (k) => { try { return Number((JSON.parse(localStorage.getItem(POS)) || {})[k]) || 0; } catch { return 0; } };
+const posSet = (k, t) => { try { const m = JSON.parse(localStorage.getItem(POS)) || {}; if (t < 20) delete m[k]; else m[k] = Math.floor(t); const ks = Object.keys(m); if (ks.length > 120) delete m[ks[0]]; localStorage.setItem(POS, JSON.stringify(m)); } catch {} };
+const directUrl = (e) => { const u = safeUrl(e && e.video); return u && /^https:\/\//i.test(u) ? u : ""; };
+const loadJs = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load " + src)); document.head.appendChild(s); });
+let dplyr = null, dhls = null, dtok = 0, libsP = null, dkey = "";
+function libs() {
+  if (!libsP) {
+    if (!document.getElementById("plyr-css")) { const l = document.createElement("link"); l.id = "plyr-css"; l.rel = "stylesheet"; l.href = "css/vendor/plyr/plyr.css"; document.head.appendChild(l); }
+    libsP = Promise.all([window.Plyr ? 0 : loadJs("js/vendor/plyr.min.js"), window.Hls ? 0 : loadJs("js/vendor/hls.min.js")]);
+  }
+  return libsP;
+}
+function stopDirect() {
+  dtok++;
+  try { if (dplyr) { const v = dplyr.media; if (v && v.currentTime) posSet(dkey, v.ended ? 0 : v.currentTime); dplyr.destroy(); } } catch {}
+  try { if (dhls) dhls.destroy(); } catch {}
+  dplyr = null; dhls = null;
+  const w = $("dwrap"); if (w) { w.innerHTML = ""; w.hidden = true; }
+}
+async function playDirect(e, url) {
+  stopDirect(); const tok = dtok, myEp = e.number, key = a.animeId + "__" + myEp; dkey = key;
+  const wrap = $("dwrap"), msgBox = $("pmsg"); wrap.hidden = false; wrap.innerHTML = '<div class="dload">Loading player…</div>';
+  try { await libs(); } catch { if (tok === dtok) { wrap.hidden = true; msgBox.hidden = false; msgBox.textContent = "Could not load the video player. Try another server."; } return; }
+  if (tok !== dtok) return;
+  wrap.innerHTML = '<video id="dv" playsinline controls preload="metadata"></video>';
+  const v = $("dv"), isHls = /\.m3u8(\?|$)/i.test(url);
+  const opts = { iconUrl: "css/vendor/plyr/plyr.svg", blankVideo: "", ratio: "16:9", keyboard: { focused: true, global: false }, tooltips: { controls: true, seek: true }, seekTime: 10, speed: { selected: 1, options: [0.5, 0.75, 1, 1.25, 1.5, 2] }, controls: ["play-large", "rewind", "play", "fast-forward", "progress", "current-time", "duration", "mute", "volume", "captions", "settings", "pip", "airplay", "fullscreen"], settings: ["captions", "quality", "speed"] };
+  const finish = () => {
+    if (tok !== dtok) return;
+    dplyr = new window.Plyr(v, opts);
+    const t0 = posGet(key);
+    dplyr.once("loadedmetadata", () => { if (t0 > 20 && v.duration && t0 < v.duration - 45) v.currentTime = t0; });
+    let lastSave = 0;
+    dplyr.on("timeupdate", () => { const n = Date.now(); if (n - lastSave > 5000) { lastSave = n; posSet(key, v.currentTime); } });
+    dplyr.on("ended", () => { posSet(key, 0); const i = eps.findIndex((x) => x.number === myEp); if (autoOn && eps[i + 1] && (eps[i + 1].server1 || eps[i + 1].server2 || eps[i + 1].video)) step(1); });
+    dplyr.on("error", () => { if (tok !== dtok) return; msgBox.hidden = false; msgBox.textContent = "This video could not be played. Try another server."; });
+    dplyr.on("playing", () => { msgBox.hidden = true; });
+    dplyr.play().catch(() => {});
+  };
+  if (isHls && window.Hls && window.Hls.isSupported()) {
+    const h = dhls = new window.Hls({ maxBufferLength: 40, enableWorker: true });
+    h.loadSource(url); h.attachMedia(v);
+    h.on(window.Hls.Events.MANIFEST_PARSED, () => {
+      const hs = [...new Set(h.levels.map((l) => l.height).filter(Boolean))].sort((x, y) => y - x);
+      if (hs.length > 1) { opts.quality = { default: 0, options: [0, ...hs], forced: true, onChange: (q) => { h.currentLevel = q ? h.levels.findIndex((l) => l.height === q) : -1; } }; opts.i18n = { qualityLabel: { 0: "Auto" } }; }
+      finish();
+    });
+    h.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal && tok === dtok) { msgBox.hidden = false; msgBox.textContent = "This video could not be played. Try another server."; } });
+  } else { v.src = url; finish(); }
+}
+
 function play(n, s) {
   ep = n; if (s) server = s;
   const e = eps.find((x) => x.number === n); if (!e) return;
-  if (!(server === 1 ? e.server1 : e.server2) && (server === 1 ? e.server2 : e.server1)) server = server === 1 ? 2 : 1;
-  const src = srcFor(e, server);
+  const has = (s2) => s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
+  if (!has(server)) server = [3, 1, 2].find(has) || server;
   const msgBox = $("pmsg"), fr = $("video1");
-  if (src) { msgBox.hidden = true; fr.hidden = false; if (fr.getAttribute("src") !== src) fr.src = src; }
-  else { fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = false; msgBox.textContent = !base(server === 2 ? cfg.server2Api : cfg.server1Api) && (e.server1 || e.server2) ? "Player servers are not configured yet (Admin panel → Settings)." : "This episode isn't available yet."; }
+  let src = "";
+  if (server === 3) {
+    fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = true;
+    src = directUrl(e); playDirect(e, src);
+  } else {
+    stopDirect(); src = srcFor(e, server);
+    if (src) { msgBox.hidden = true; fr.hidden = false; if (fr.getAttribute("src") !== src) fr.src = src; }
+    else { fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = false; msgBox.textContent = !base(server === 2 ? cfg.server2Api : cfg.server1Api) && (e.server1 || e.server2) ? "Player servers are not configured yet (Admin panel → Settings)." : "This episode isn't available yet."; }
+  }
   { const ec = $("epcount"); if (ec) ec.textContent = "Ep " + n + " / " + eps[eps.length - 1].number; }
   $("ep-name").textContent = `Ep ${n}${e.title ? " - " + e.title : ""}`;
-  $("servers").innerHTML = [1, 2].filter((s2) => e["server" + s2]).map((s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">Server ${s2}</button>`).join("");
+  $("servers").innerHTML = [3, 1, 2].filter(has).map((s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">${s2 === 3 ? "Direct HD" : "Server " + s2}</button>`).join("");
   const i = eps.indexOf(e); $("prev").hidden = i === 0; $("next").hidden = i === eps.length - 1;
   document.querySelectorAll("#eplist .ep").forEach((b) => b.classList.toggle("active", Number(b.dataset.ep) === n));
   if (src) markSeen(a.animeId, n);
@@ -142,7 +202,8 @@ function armAuto() {
   clearAuto();
   const btn = $("auto"); if (btn) { btn.setAttribute("aria-pressed", String(autoOn)); btn.classList.toggle("on", autoOn); }
   const i = eps.findIndex((x) => x.number === ep);
-  if (!autoOn || !eps[i + 1] || !(eps[i + 1].server1 || eps[i + 1].server2)) return;
+  if (dplyr) return;
+  if (!autoOn || !eps[i + 1] || !(eps[i + 1].server1 || eps[i + 1].server2 || eps[i + 1].video)) return;
   const mins = Number(String(a.duration || "").replace(/\D/g, "")) || 24;
   autoT = setTimeout(() => {
     let left = 15;
@@ -167,7 +228,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#theater")) { const on = document.body.classList.toggle("theater"); $("theater").classList.toggle("on", on); return; }
   if (e.target.closest("#epview")) { const b2 = e.target.closest("#epview button"); if (b2) { $("eplist").className = "episodes " + b2.dataset.v; [...$("epview").children].forEach((x) => x.classList.toggle("on", x === b2)); } return; }
   if (e.target.closest("#wl")) { const id = a.animeId, on = getWL().includes(id); setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]); $("wl").innerHTML = on ? '<i class="icon-plus"></i> Add to List' : '<i class="icon-check"></i> In List'; return; }
-  if (e.target.closest("#dl")) { const src = $("video1").getAttribute("src"); if (src) window.open(src.replace("/e/", "/d/"), "_blank", "noopener"); return; }
+  if (e.target.closest("#dl")) { if (dplyr) { const du = directUrl(eps.find((x) => x.number === ep)); if (du && !/\.m3u8(\?|$)/i.test(du)) window.open(du, "_blank", "noopener"); return; } const src = $("video1").getAttribute("src"); if (src) window.open(src.replace("/e/", "/d/"), "_blank", "noopener"); return; }
   if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").classList.remove("on"); $("light").innerHTML = '<i class="icon-lightbulb"></i> Light'; }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "range") { range = Number(e.target.value); fillRange(); } });
