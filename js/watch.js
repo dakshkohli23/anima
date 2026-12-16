@@ -4,7 +4,7 @@ import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk,
 const CHUNK = 100;
 const qs = new URLSearchParams(location.search);
 let ctx, a, eps = [], cfg = {}, ep = 1, server = 3, range = 0, zOn = false;
-const ORDER = [3, 1, 2, "z:sub", "z:dub", "z:hsub"];
+const ORDER = [3, 1, 2, "z:sub", "z:dub"];
 const isZ = (s) => typeof s === "string" && s.startsWith("z:");
 const srvName = (s) => s === 3 ? "Direct HD" : isZ(s) ? "ZokoAnime" : "Server " + s;
 const SEEN = "AniPulseSeen";
@@ -259,10 +259,10 @@ function renderServers() {
   const e = eps.find((x) => x.number === ep); if (!e) return;
   const btn = (s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">${srvName(s2)}</button>`;
   const zOk = (s2) => hasSrv(e, s2) && (s2 === "z:sub" || s2 === server || zAvail.get(e.number + ":" + s2.slice(2)) === true);
-  const groups = [["Servers", "server", [3, 1, 2].filter((s2) => hasSrv(e, s2))], ["Sub", "captions", ["z:sub"].filter(zOk)], ["Dub", "mic", ["z:dub"].filter(zOk)], ["Hard-sub", "captions", ["z:hsub"].filter(zOk)]];
+  const groups = [["Servers", "server", [3, 1, 2].filter((s2) => hasSrv(e, s2))], ["Sub", "captions", ["z:sub"].filter(zOk)], ["Dub", "mic", ["z:dub"].filter(zOk)]];
   $("servers").innerHTML = groups.filter((g) => g[2].length).map((g) => `<div class="srvg"><span class="lbl"><i class="icon-${g[1]}" aria-hidden="true"></i> ${g[0]}</span><div class="srvbtns">${g[2].map(btn).join("")}</div></div>`).join("");
 }
-/* Dub / Hard-sub buttons only appear once a hidden background check shows the track really has a video. */
+/* Dub button only appear once a hidden background check shows the track really has a video. */
 const zAvail = new Map();
 function zProbeOne(e, tr, srcName) {
   return new Promise((ok) => {
@@ -295,9 +295,9 @@ function zProbeAny(e, tr) {
 function zProbeTracks(e) {
   if (!zAny()) return;
   const dubN = Number(a.dub);
-  for (const tr of ["dub", "hsub"]) {
+  for (const tr of ["dub"]) {
     const key = e.number + ":" + tr; if (zAvail.has(key)) continue;
-    if (tr === "dub" && dubN > 0) { zAvail.set(key, e.number <= dubN); continue; }
+    if (tr === "dub" && dubN > 0 && e.number <= dubN) { zAvail.set(key, true); continue; }
     const ck = a.anilistId + ":" + key, c = zCacheGet(ck);
     if (c !== undefined) { zAvail.set(key, c); continue; }
     zAvail.set(key, false);

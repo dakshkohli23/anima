@@ -409,7 +409,7 @@ async function alAdd(id) {
 
 /* ---------------- episode counts (cards) ---------------- */
 /* Sub = episodes released on AniList. Dub = highest episode with a working dub on ZokoAnime (found by hidden player checks). */
-async function updateCounts(withDub) {
+async function updateCounts(withDub, quiet, onlyEmptyDub) {
   const list = [...custom.values()].filter((m) => m.anilistId);
   if (!list.length) return { changed: 0, dubbed: 0, total: 0 };
   const info = new Map();
@@ -450,7 +450,7 @@ async function updateCounts(withDub) {
       if (malWorks) return false;
       return await probe("anilist", m.anilistId, n);
     };
-    const jobs = list.filter((m) => Number(m.sub) > 0);
+    const jobs = list.filter((m) => Number(m.sub) > 0 && (!onlyEmptyDub || !m.dub));
     let k = 0, doneN = 0;
     const worker = async () => {
       while (k < jobs.length) {
@@ -461,7 +461,7 @@ async function updateCounts(withDub) {
           else if (await has(m, 1)) { let lo = 1, hi = n; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (await has(m, mid)) lo = mid; else hi = mid; } best = lo; }
           if (best > 0 && String(best) !== String(m.dub || "")) { await F.updateDoc(F.doc(db, "anime", m.animeId), { dub: String(best), updatedAt: Date.now() }); m.dub = String(best); dubbed++; }
         } catch (e) { console.warn("dub check", m.animeId, e); }
-        toast(`Checking dubs… ${++doneN}/${jobs.length}`);
+        ++doneN; if (!quiet) toast(`Checking dubs… ${doneN}/${jobs.length}`);
       }
     };
     await Promise.all([worker(), worker(), worker()]);
@@ -473,8 +473,8 @@ async function autoCounts() {
     const last = Number(localStorage.getItem("AniPulseCnt")) || 0;
     if (Date.now() - last < 6 * 3600 * 1000) return;
     localStorage.setItem("AniPulseCnt", String(Date.now()));
-    const r = await updateCounts(false);
-    if (r.changed) { toast("Updated sub counts on " + r.changed + " titles"); render(); }
+    const r = await updateCounts(true, true, true);
+    if (r.changed || r.dubbed) { toast("Updated sub/dub counts on " + (r.changed + r.dubbed) + " titles"); render(); }
   } catch (e) { console.warn("auto counts", e); }
 }
 
