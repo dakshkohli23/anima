@@ -33,6 +33,7 @@ const markSeen = (id, n) => { markLast(id, n); const s = seen(); s.add(id + ":" 
   if (!eps.some((e) => e.number === ep)) ep = eps[0].number;
   range = Math.floor(eps.findIndex((e) => e.number === ep) / CHUNK);
   document.title = `Watch ${a.name} · AniPulse`;
+  await zResolve();
   layout(lib);
   play(ep);
 })();
@@ -166,7 +167,7 @@ async function playDirect(e, url) {
 /* ZokoAnime embed: /stream/anilist/{id}/{episode}/{track}. Talks to the page via postMessage (ended, fullscreen). */
 const zAny = () => !!base(cfg.zokoBase) && /^\d+$/.test(String(a.anilistId || ""));
 const zBad = new Set(); let zTok = 0, zGot = false;
-const hasSrv = (e, s2) => isZ(s2) ? !!zUrl(e, s2) && !zBad.has(e.number + ":" + s2) : s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
+const hasSrv = (e, s2) => isZ(s2) ? !!zUrl(e, s2) : s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
 /* If ZokoAnime answers with an error (JSON/plain text instead of the player page), show it here and move to the next server. */
 async function zProbe(url, tok, n, s) {
   let txt = "";
@@ -180,17 +181,32 @@ async function zProbe(url, tok, n, s) {
   zFail(n, s, txt);
 }
 function zFail(n, s, txt) {
-  zBad.add(n + ":" + s);
-  const e = eps.find((x) => x.number === n), alt = ORDER.find((x) => x !== s && hasSrv(e, x));
+  const e = eps.find((x) => x.number === n), used = zPick(e, s), usedUrl = zUrl(e, s);
+  if (used) zBad.add(n + ":" + s + ":" + used);
+  if (zPick(e, s)) return play(n, s);           // same server, other id type (MAL / AniList)
+  const alt = ORDER.find((x) => x !== s && hasSrv(e, x));
   if (alt) return play(n, alt);
   const fr = $("video1"), box = $("pmsg"); fr.hidden = true; fr.removeAttribute("src"); box.hidden = false;
   let m = txt; try { const j = JSON.parse(txt); m = j.message || j.error || txt; } catch {}
-  box.textContent = "ZokoAnime: " + m + "  [" + zUrl(e, s) + "]";
+  box.textContent = "ZokoAnime: " + m + "  [" + usedUrl + "]";
 }
+let zMal = 0;
+const zPick = (e, s) => { const id = String(a.anilistId || ""); const src = [/^\d+$/.test(id) ? "anilist" : "", zMal ? "mal" : ""].filter(Boolean); return src.find((x) => !zBad.has(e.number + ":" + s + ":" + x)) || ""; };
 function zUrl(e, s) {
-  const b = base(cfg.zokoBase), id = String(a.anilistId || "");
-  if (!b || !/^\d+$/.test(id)) return "";
-  return `${b}stream/anilist/${id}/${encodeURIComponent(e.number)}/${s.slice(2)}?color=64cacc&asi=1&autonext=${autoOn ? 1 : 0}`;
+  const b = base(cfg.zokoBase), src = b ? zPick(e, s) : ""; if (!src) return "";
+  const id = src === "mal" ? zMal : a.anilistId;
+  return `${b}stream/${src}/${id}/${encodeURIComponent(e.number)}/${s.slice(2)}?color=64cacc&asi=1&autonext=${autoOn ? 1 : 0}`;
+}
+/* AniList -> MAL id (cached), so the embed can use the exact example format from the ZokoAnime docs. */
+async function zResolve() {
+  if (!zAny()) return;
+  const k = "ap_mal_" + a.anilistId;
+  try { const c = sessionStorage.getItem(k); if (c !== null) { zMal = Number(c) || 0; return; } } catch {}
+  try {
+    const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: "query($id:Int){Media(id:$id,type:ANIME){idMal}}", variables: { id: Number(a.anilistId) } }) });
+    const j = await r.json(); zMal = Number(j && j.data && j.data.Media && j.data.Media.idMal) || 0;
+    try { sessionStorage.setItem(k, String(zMal)); } catch {}
+  } catch {}
 }
 const zOrigin = () => { try { return new URL(base(cfg.zokoBase)).origin; } catch { return ""; } };
 const zSend = (msg) => { const f = $("video1"), o = zOrigin(); if (f && f.contentWindow && o) f.contentWindow.postMessage({ channel: "zokoanime", ...msg }, o); };
@@ -215,12 +231,12 @@ function play(n, s) {
   let src = "";
   zOn = isZ(server);
   if (zOn) {
-    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; fr.referrerPolicy = "strict-origin-when-cross-origin"; if (fr.getAttribute("src") !== src) fr.src = src; { const t = ++zTok, sv = server; zGot = false; zProbe(src, t, n, sv); setTimeout(() => { if (t === zTok && !zGot && zOn && ep === n && server === sv) zFail(n, sv, "the player did not start (this episode or track may not be available)"); }, 9000); }
+    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; fr.referrerPolicy = "strict-origin-when-cross-origin"; fr.style.background = "#fff"; fr.style.colorScheme = "light"; if (fr.getAttribute("src") !== src) fr.src = src; { const t = ++zTok, sv = server; zGot = false; zProbe(src, t, n, sv); setTimeout(() => { if (t === zTok && !zGot && zOn && ep === n && server === sv) zFail(n, sv, "the player did not start (this episode or track may not be available)"); }, 9000); }
   } else if (server === 3) {
     fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = true;
     src = directUrl(e); playDirect(e, src);
   } else {
-    stopDirect(); fr.referrerPolicy = "no-referrer"; src = srcFor(e, server);
+    stopDirect(); fr.referrerPolicy = "no-referrer"; fr.style.background = ""; fr.style.colorScheme = ""; src = srcFor(e, server);
     if (src) { msgBox.hidden = true; fr.hidden = false; if (fr.getAttribute("src") !== src) fr.src = src; }
     else { fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = false; msgBox.textContent = !base(server === 2 ? cfg.server2Api : cfg.server1Api) && (e.server1 || e.server2) ? "Player servers are not configured yet (Admin panel → Settings)." : "This episode isn't available yet."; }
   }
