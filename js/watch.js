@@ -29,7 +29,7 @@ const markSeen = (id, n) => { markLast(id, n); const s = seen(); s.add(id + ":" 
   if (a.hidden && !ctx.isAdmin) return msg("Anime not found.", "It may have been removed.");
   eps = (Array.isArray(a.episodes) ? a.episodes : []).slice().sort((x, y) => x.number - y.number);
   if (!eps.length) return msg("No episodes yet.", "Episodes for this title haven't been added.");
-  ep = Number(qs.get("ep")) || (eps.find((e) => e.server1 || e.server2 || e.video) || eps[0]).number;
+  ep = Number(qs.get("ep")) || (eps.find((e) => e.server1 || e.server2 || e.video || zAny()) || eps[0]).number;
   if (!eps.some((e) => e.number === ep)) ep = eps[0].number;
   range = Math.floor(eps.findIndex((e) => e.number === ep) / CHUNK);
   document.title = `Watch ${a.name} · AniPulse`;
@@ -101,7 +101,7 @@ function fillRange() {
   $("range").value = String(range);
   const seenSet = seen();
   $("eplist").innerHTML = eps.slice(range * CHUNK, (range + 1) * CHUNK).map((e) => {
-    const ok = e.server1 || e.server2 || e.video, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number);
+    const ok = e.server1 || e.server2 || e.video || zAny(), im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number);
     return `<li><button class="ep${e.number === ep ? " active" : ""}${done ? " visited" : ""}${ok ? "" : " soon"}" data-ep="${e.number}" title="${esc(e.title || "Episode " + e.number)}${ok ? "" : " (coming soon)"}">${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${e.number}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : " <small>soon</small>"}</span>${done ? '<i class="icon-check ck" aria-hidden="true"></i>' : '<i class="icon-play pl" aria-hidden="true"></i>'}</button></li>`;
   }).join("");
   const act = $("eplist").querySelector(".ep.active"); if (act && $("eplist").scrollTo) { const box = $("eplist"); box.scrollTop = Math.max(0, act.offsetTop - box.clientHeight / 2 + act.clientHeight / 2 - box.offsetTop); }
@@ -146,7 +146,7 @@ async function playDirect(e, url) {
     dplyr.once("loadedmetadata", () => { if (t0 > 20 && v.duration && t0 < v.duration - 45) v.currentTime = t0; });
     let lastSave = 0;
     dplyr.on("timeupdate", () => { const n = Date.now(); if (n - lastSave > 5000) { lastSave = n; posSet(key, v.currentTime); } });
-    dplyr.on("ended", () => { posSet(key, 0); const i = eps.findIndex((x) => x.number === myEp); if (autoOn && eps[i + 1] && (eps[i + 1].server1 || eps[i + 1].server2 || eps[i + 1].video)) step(1); });
+    dplyr.on("ended", () => { posSet(key, 0); const i = eps.findIndex((x) => x.number === myEp); if (autoOn && eps[i + 1] && (eps[i + 1].server1 || eps[i + 1].server2 || eps[i + 1].video || zAny())) step(1); });
     dplyr.on("error", () => { if (tok !== dtok) return; msgBox.hidden = false; msgBox.textContent = "This video could not be played. Try another server."; });
     dplyr.on("playing", () => { msgBox.hidden = true; });
     dplyr.play().catch(() => {});
@@ -164,7 +164,8 @@ async function playDirect(e, url) {
 }
 
 /* ZokoAnime embed: /stream/anilist/{id}/{episode}/{track}. Talks to the page via postMessage (ended, fullscreen). */
-const zBad = new Set(); let zTok = 0;
+const zAny = () => !!base(cfg.zokoBase) && /^\d+$/.test(String(a.anilistId || ""));
+const zBad = new Set(); let zTok = 0, zGot = false;
 const hasSrv = (e, s2) => isZ(s2) ? !!zUrl(e, s2) && !zBad.has(e.number + ":" + s2) : s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
 /* If ZokoAnime answers with an error (JSON/plain text instead of the player page), show it here and move to the next server. */
 async function zProbe(url, tok, n, s) {
@@ -176,12 +177,15 @@ async function zProbe(url, tok, n, s) {
     txt = (await r.text()).slice(0, 220);
   } catch { return; }
   if (tok !== zTok || ep !== n || server !== s) return;
+  zFail(n, s, txt);
+}
+function zFail(n, s, txt) {
   zBad.add(n + ":" + s);
   const e = eps.find((x) => x.number === n), alt = ORDER.find((x) => x !== s && hasSrv(e, x));
   if (alt) return play(n, alt);
   const fr = $("video1"), box = $("pmsg"); fr.hidden = true; fr.removeAttribute("src"); box.hidden = false;
   let m = txt; try { const j = JSON.parse(txt); m = j.message || j.error || txt; } catch {}
-  box.textContent = "ZokoAnime: " + m;
+  box.textContent = "ZokoAnime: " + m + "  [" + zUrl(e, s) + "]";
 }
 function zUrl(e, s) {
   const b = base(cfg.zokoBase), id = String(a.anilistId || "");
@@ -194,6 +198,7 @@ const zTell = () => zSend({ type: "fullscreen", active: document.fullscreenEleme
 window.addEventListener("message", (ev) => {
   const o = zOrigin(); if (!o || ev.origin !== o || !zOn) return;
   const m = ev.data; if (!m || m.channel !== "zokoanime") return;
+  zGot = true;
   if (m.type === "ready") zTell();
   if (m.type === "fullscreen" && m.request === "enter") { const p = $("player"); if (p && p.requestFullscreen) p.requestFullscreen().then(zTell, zTell); }
   if (m.type === "fullscreen" && m.request === "exit" && document.fullscreenElement) document.exitFullscreen().then(zTell, zTell);
@@ -210,7 +215,7 @@ function play(n, s) {
   let src = "";
   zOn = isZ(server);
   if (zOn) {
-    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; fr.referrerPolicy = "strict-origin-when-cross-origin"; if (fr.getAttribute("src") !== src) fr.src = src; zProbe(src, ++zTok, n, server);
+    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; fr.referrerPolicy = "strict-origin-when-cross-origin"; if (fr.getAttribute("src") !== src) fr.src = src; { const t = ++zTok, sv = server; zGot = false; zProbe(src, t, n, sv); setTimeout(() => { if (t === zTok && !zGot && zOn && ep === n && server === sv) zFail(n, sv, "the player did not start (this episode or track may not be available)"); }, 9000); }
   } else if (server === 3) {
     fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = true;
     src = directUrl(e); playDirect(e, src);
@@ -247,7 +252,7 @@ function armAuto() {
   const btn = $("auto"); if (btn) { btn.setAttribute("aria-pressed", String(autoOn)); btn.classList.toggle("on", autoOn); }
   const i = eps.findIndex((x) => x.number === ep);
   if (dplyr || zOn) return;
-  if (!autoOn || !eps[i + 1] || !(eps[i + 1].server1 || eps[i + 1].server2 || eps[i + 1].video)) return;
+  if (!autoOn || !eps[i + 1] || !(eps[i + 1].server1 || eps[i + 1].server2 || eps[i + 1].video || zAny())) return;
   const mins = Number(String(a.duration || "").replace(/\D/g, "")) || 24;
   autoT = setTimeout(() => {
     let left = 15;
