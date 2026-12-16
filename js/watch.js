@@ -3,7 +3,10 @@ import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk,
 
 const CHUNK = 100;
 const qs = new URLSearchParams(location.search);
-let ctx, a, eps = [], cfg = {}, ep = 1, server = 3, range = 0;
+let ctx, a, eps = [], cfg = {}, ep = 1, server = 3, range = 0, zOn = false;
+const ORDER = [3, 1, 2, "z:sub", "z:dub", "z:hsub"];
+const isZ = (s) => typeof s === "string" && s.startsWith("z:");
+const srvName = (s) => s === 3 ? "Direct HD" : isZ(s) ? "ZokoAnime " + ({ sub: "Sub", dub: "Dub", hsub: "Hard-sub" })[s.slice(2)] : "Server " + s;
 const SEEN = "AniPulseSeen";
 const seen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN)) || []); } catch { return new Set(); } };
 const LAST = "AniPulseLast";
@@ -160,14 +163,36 @@ async function playDirect(e, url) {
   } else { v.src = url; finish(); }
 }
 
+/* ZokoAnime embed: /stream/anilist/{id}/{episode}/{track}. Talks to the page via postMessage (ended, fullscreen). */
+function zUrl(e, s) {
+  const b = base(cfg.zokoBase), id = String(a.anilistId || "");
+  if (!b || !/^\d+$/.test(id)) return "";
+  return `${b}stream/anilist/${id}/${encodeURIComponent(e.number)}/${s.slice(2)}?color=64cacc&asi=1&autonext=${autoOn ? 1 : 0}`;
+}
+const zOrigin = () => { try { return new URL(base(cfg.zokoBase)).origin; } catch { return ""; } };
+const zSend = (msg) => { const f = $("video1"), o = zOrigin(); if (f && f.contentWindow && o) f.contentWindow.postMessage({ channel: "zokoanime", ...msg }, o); };
+const zTell = () => zSend({ type: "fullscreen", active: document.fullscreenElement === $("player") });
+window.addEventListener("message", (ev) => {
+  const o = zOrigin(); if (!o || ev.origin !== o || !zOn) return;
+  const m = ev.data; if (!m || m.channel !== "zokoanime") return;
+  if (m.type === "ready") zTell();
+  if (m.type === "fullscreen" && m.request === "enter") { const p = $("player"); if (p && p.requestFullscreen) p.requestFullscreen().then(zTell, zTell); }
+  if (m.type === "fullscreen" && m.request === "exit" && document.fullscreenElement) document.exitFullscreen().then(zTell, zTell);
+  if (m.type === "ended") { const i = eps.findIndex((x) => x.number === ep); if (autoOn && eps[i + 1]) step(1); }
+});
+document.addEventListener("fullscreenchange", () => { if (zOn) zTell(); });
+
 function play(n, s) {
   ep = n; if (s) server = s;
   const e = eps.find((x) => x.number === n); if (!e) return;
-  const has = (s2) => s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
-  if (!has(server)) server = [3, 1, 2].find(has) || server;
+  const has = (s2) => isZ(s2) ? !!zUrl(e, s2) : s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
+  if (!has(server)) server = ORDER.find(has) || server;
   const msgBox = $("pmsg"), fr = $("video1");
   let src = "";
-  if (server === 3) {
+  zOn = isZ(server);
+  if (zOn) {
+    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; if (fr.getAttribute("src") !== src) fr.src = src;
+  } else if (server === 3) {
     fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = true;
     src = directUrl(e); playDirect(e, src);
   } else {
@@ -177,7 +202,7 @@ function play(n, s) {
   }
   { const ec = $("epcount"); if (ec) ec.textContent = "Ep " + n + " / " + eps[eps.length - 1].number; }
   $("ep-name").textContent = `Ep ${n}${e.title ? " - " + e.title : ""}`;
-  $("servers").innerHTML = [3, 1, 2].filter(has).map((s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">${s2 === 3 ? "Direct HD" : "Server " + s2}</button>`).join("");
+  $("servers").innerHTML = ORDER.filter(has).map((s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">${srvName(s2)}</button>`).join("");
   const i = eps.indexOf(e); $("prev").hidden = i === 0; $("next").hidden = i === eps.length - 1;
   document.querySelectorAll("#eplist .ep").forEach((b) => b.classList.toggle("active", Number(b.dataset.ep) === n));
   if (src) markSeen(a.animeId, n);
@@ -202,7 +227,7 @@ function armAuto() {
   clearAuto();
   const btn = $("auto"); if (btn) { btn.setAttribute("aria-pressed", String(autoOn)); btn.classList.toggle("on", autoOn); }
   const i = eps.findIndex((x) => x.number === ep);
-  if (dplyr) return;
+  if (dplyr || zOn) return;
   if (!autoOn || !eps[i + 1] || !(eps[i + 1].server1 || eps[i + 1].server2 || eps[i + 1].video)) return;
   const mins = Number(String(a.duration || "").replace(/\D/g, "")) || 24;
   autoT = setTimeout(() => {
@@ -218,7 +243,7 @@ const step = (d) => { const i = eps.findIndex((x) => x.number === ep) + d; if (e
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ep]"); if (b) return play(Number(b.dataset.ep));
-  const s = e.target.closest("[data-srv]"); if (s) return play(ep, Number(s.dataset.srv));
+  const s = e.target.closest("[data-srv]"); if (s) return play(ep, /^\d+$/.test(s.dataset.srv) ? Number(s.dataset.srv) : s.dataset.srv);
   if (e.target.closest("#prev")) return step(-1);
   if (e.target.closest("#auto")) { autoOn = !autoOn; localStorage.setItem("AniPulseAuto", autoOn ? "1" : "0"); return armAuto(); }
   if (e.target.closest("#next")) return step(1);
@@ -228,7 +253,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#theater")) { const on = document.body.classList.toggle("theater"); $("theater").classList.toggle("on", on); return; }
   if (e.target.closest("#epview")) { const b2 = e.target.closest("#epview button"); if (b2) { $("eplist").className = "episodes " + b2.dataset.v; [...$("epview").children].forEach((x) => x.classList.toggle("on", x === b2)); } return; }
   if (e.target.closest("#wl")) { const id = a.animeId, on = getWL().includes(id); setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]); $("wl").innerHTML = on ? '<i class="icon-plus"></i> Add to List' : '<i class="icon-check"></i> In List'; return; }
-  if (e.target.closest("#dl")) { if (dplyr) { const du = directUrl(eps.find((x) => x.number === ep)); if (du && !/\.m3u8(\?|$)/i.test(du)) window.open(du, "_blank", "noopener"); return; } const src = $("video1").getAttribute("src"); if (src) window.open(src.replace("/e/", "/d/"), "_blank", "noopener"); return; }
+  if (e.target.closest("#dl")) { if (zOn) return; if (dplyr) { const du = directUrl(eps.find((x) => x.number === ep)); if (du && !/\.m3u8(\?|$)/i.test(du)) window.open(du, "_blank", "noopener"); return; } const src = $("video1").getAttribute("src"); if (src) window.open(src.replace("/e/", "/d/"), "_blank", "noopener"); return; }
   if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").classList.remove("on"); $("light").innerHTML = '<i class="icon-lightbulb"></i> Light'; }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "range") { range = Number(e.target.value); fillRange(); } });

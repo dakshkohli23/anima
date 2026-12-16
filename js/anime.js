@@ -18,6 +18,7 @@ async function load(isAdmin) {
     const snap = await ctx.F.getDoc(ctx.F.doc(ctx.db, "anime", id));
     anime = snap.exists() ? { animeId: snap.id, ...snap.data() } : null;
     all = await loadLibrary(ctx);
+    try { const c = await ctx.F.getDoc(ctx.F.doc(ctx.db, "config", "site")); zokoOn = c.exists() && /^https:\/\//i.test(String(c.data().zokoBase || "")) && /^\d+$/.test(String(anime && anime.anilistId || "")); } catch { zokoOn = false; }
   } catch (e) { return msg("Couldn't load this title.", "Try again in a moment. (" + (e.code || "error") + ")"); }
   if (!anime || (anime.hidden && !isAdmin)) return msg("Anime not found.", "It may have been removed.");
   document.title = anime.name + " · AniPulse";
@@ -28,12 +29,13 @@ async function load(isAdmin) {
   catch (e) { el.textContent = "–"; vp.classList.add("bad"); vp.title = "Views error: " + (e.code || e.message); vp.querySelector("small").textContent = e.code || "error"; console.warn("views failed", e); }
 }
 
+let zokoOn = false;
 const isAdultTag = (a) => /adult|hentai|18/i.test(String(a.rating || a.isAdult || "")) || a.isAdult === true;
 function render() {
   const a = anime, g = genresOf(a);
   const cover = safeUrl(a.cover) || safeUrl(a.imgUrl);
   const eps = (Array.isArray(a.episodes) ? a.episodes : []).slice().sort((x, y) => x.number - y.number);
-  const playable = eps.filter((e) => e.server1 || e.server2 || e.video);
+  const playable = eps.filter((e) => e.server1 || e.server2 || e.video || zokoOn);
   const lastEp = (() => { try { return (JSON.parse(localStorage.getItem("AniPulseLast")) || {})[a.animeId]?.ep; } catch { return null; } })();
   const seenSet = (() => { try { return new Set(JSON.parse(localStorage.getItem("AniPulseSeen")) || []); } catch { return new Set(); } })();
   const resume = lastEp && playable.find((e) => e.number === lastEp);
@@ -123,7 +125,7 @@ function wireUi(eps, a, seenSet, lastEp) {
   if (list) {
     const CH = 50; let view = "grid", rng = 0, q = "";
     const row = (e) => {
-      const ok = e.server1 || e.server2 || e.video, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number), cur = lastEp === e.number;
+      const ok = e.server1 || e.server2 || e.video || zokoOn, im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number), cur = lastEp === e.number;
       const cls = "ep" + (ok ? "" : " soon") + (done ? " seen" : "") + (cur ? " cur" : "");
       const inner = view === "grid" ? `<b>${esc(e.number)}</b>` : view === "thumb" ? `${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : '<span class="eth"></span>'}<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}</span>${done ? '<i class="icon-check" aria-hidden="true"></i>' : ""}` : `<span class="n">${esc(e.number)}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : "<small>Coming soon</small>"}</span>${done ? '<i class="icon-check" aria-hidden="true"></i>' : '<i class="icon-play pl" aria-hidden="true"></i>'}`;
       return ok ? `<a class="${cls}" title="${esc(e.title || "Episode " + e.number)}" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${e.number}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;

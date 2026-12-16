@@ -176,6 +176,7 @@ function vSettings() {
         <div><label for="s-1">Server 1 base URL</label><input id="s-1" value="${esc(settings.server1Api || "")}" placeholder="https://example.com/" maxlength="200" autocomplete="off"></div>
         <div><label for="s-t">Telegram / Report link (optional)</label><input id="s-t" value="${esc(settings.telegramUrl || "")}" placeholder="https://t.me/yourchannel" maxlength="200" autocomplete="off"></div>
         <div><label for="s-2">Server 2 base URL</label><input id="s-2" value="${esc(settings.server2Api || "")}" placeholder="https://example.org/" maxlength="200" autocomplete="off"></div>
+        <div><label for="s-z">ZokoAnime base URL (optional)</label><input id="s-z" value="${esc(settings.zokoBase || "")}" placeholder="https://..." maxlength="200" autocomplete="off"></div>
         <button class="btn" id="s-save" type="submit">Save</button>
       </form><p class="err" id="s-err" hidden></p></div>`;
 }
@@ -568,10 +569,10 @@ document.addEventListener("submit", async (e) => {
   if (e.target.id === "sform") {
     e.preventDefault();
     const u = (id) => { const v = $(id).value.trim(); return v ? v.replace(/\/*$/, "/") : ""; };
-    const v1 = u("s-1"), v2 = u("s-2"), err = $("s-err"); err.hidden = true;
-    if ((v1 && !/^https:\/\/[^\s]+$/i.test(v1)) || (v2 && !/^https:\/\/[^\s]+$/i.test(v2))) { err.textContent = "URLs must start with https://"; err.hidden = false; return; }
+    const v1 = u("s-1"), v2 = u("s-2"), vz = u("s-z"), err = $("s-err"); err.hidden = true;
+    if ((v1 && !/^https:\/\/[^\s]+$/i.test(v1)) || (v2 && !/^https:\/\/[^\s]+$/i.test(v2)) || (vz && !/^https:\/\/[^\s]+$/i.test(vz))) { err.textContent = "URLs must start with https://"; err.hidden = false; return; }
     const tg = $("s-t").value.trim(); if (tg && !/^https:\/\/[^\s]+$/i.test(tg)) { err.textContent = "Telegram link must start with https://"; err.hidden = false; return; }
-    try { settings = { ...settings, server1Api: v1, server2Api: v2, telegramUrl: tg, updatedAt: Date.now() }; await F.setDoc(F.doc(db, "config", "site"), settings); toast("Settings saved"); render(); }
+    try { settings = { ...settings, server1Api: v1, server2Api: v2, zokoBase: vz, telegramUrl: tg, updatedAt: Date.now() }; await F.setDoc(F.doc(db, "config", "site"), settings); toast("Settings saved"); render(); }
     catch (x) { err.textContent = "Couldn't save: " + (x.code || x.message); err.hidden = false; }
     return;
   }
