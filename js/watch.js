@@ -164,6 +164,25 @@ async function playDirect(e, url) {
 }
 
 /* ZokoAnime embed: /stream/anilist/{id}/{episode}/{track}. Talks to the page via postMessage (ended, fullscreen). */
+const zBad = new Set(); let zTok = 0;
+const hasSrv = (e, s2) => isZ(s2) ? !!zUrl(e, s2) && !zBad.has(e.number + ":" + s2) : s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
+/* If ZokoAnime answers with an error (JSON/plain text instead of the player page), show it here and move to the next server. */
+async function zProbe(url, tok, n, s) {
+  let txt = "";
+  try {
+    const r = await fetch(url, { credentials: "omit" });
+    const ct = r.headers.get("content-type") || "";
+    if (!/json|text\/plain/i.test(ct)) return;
+    txt = (await r.text()).slice(0, 220);
+  } catch { return; }
+  if (tok !== zTok || ep !== n || server !== s) return;
+  zBad.add(n + ":" + s);
+  const e = eps.find((x) => x.number === n), alt = ORDER.find((x) => x !== s && hasSrv(e, x));
+  if (alt) return play(n, alt);
+  const fr = $("video1"), box = $("pmsg"); fr.hidden = true; fr.removeAttribute("src"); box.hidden = false;
+  let m = txt; try { const j = JSON.parse(txt); m = j.message || j.error || txt; } catch {}
+  box.textContent = "ZokoAnime: " + m;
+}
 function zUrl(e, s) {
   const b = base(cfg.zokoBase), id = String(a.anilistId || "");
   if (!b || !/^\d+$/.test(id)) return "";
@@ -185,18 +204,18 @@ document.addEventListener("fullscreenchange", () => { if (zOn) zTell(); });
 function play(n, s) {
   ep = n; if (s) server = s;
   const e = eps.find((x) => x.number === n); if (!e) return;
-  const has = (s2) => isZ(s2) ? !!zUrl(e, s2) : s2 === 3 ? !!directUrl(e) : !!(s2 === 2 ? e.server2 : e.server1);
+  const has = (s2) => hasSrv(e, s2);
   if (!has(server)) server = ORDER.find(has) || server;
   const msgBox = $("pmsg"), fr = $("video1");
   let src = "";
   zOn = isZ(server);
   if (zOn) {
-    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; if (fr.getAttribute("src") !== src) fr.src = src;
+    stopDirect(); src = zUrl(e, server); msgBox.hidden = true; fr.hidden = false; fr.referrerPolicy = "strict-origin-when-cross-origin"; if (fr.getAttribute("src") !== src) fr.src = src; zProbe(src, ++zTok, n, server);
   } else if (server === 3) {
     fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = true;
     src = directUrl(e); playDirect(e, src);
   } else {
-    stopDirect(); src = srcFor(e, server);
+    stopDirect(); fr.referrerPolicy = "no-referrer"; src = srcFor(e, server);
     if (src) { msgBox.hidden = true; fr.hidden = false; if (fr.getAttribute("src") !== src) fr.src = src; }
     else { fr.hidden = true; fr.removeAttribute("src"); msgBox.hidden = false; msgBox.textContent = !base(server === 2 ? cfg.server2Api : cfg.server1Api) && (e.server1 || e.server2) ? "Player servers are not configured yet (Admin panel → Settings)." : "This episode isn't available yet."; }
   }
