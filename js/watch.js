@@ -277,17 +277,31 @@ function zProbeOne(e, tr, srcName) {
     const tm = setTimeout(() => fin(false), 10000);
     addEventListener("message", on);
     f.src = `${b}stream/${srcName}/${id}/${encodeURIComponent(e.number)}/${tr}?autoplay=0&muted=1`;
-    f.onload = () => { iv = setInterval(() => { try { f.contentWindow.postMessage({ channel: "zokoanime", type: "state" }, o); } catch {} }, 1200); };
+    f.onload = () => { iv = setInterval(() => { try { f.contentWindow.postMessage({ channel: "zokoanime", type: "state" }, o); } catch {} }, 500); };
     document.body.appendChild(f);
   });
 }
-async function zProbeTracks(e) {
+const zCacheGet = (k) => { try { const v = (JSON.parse(localStorage.getItem("ap_zav")) || {})[k]; return v && Date.now() - v[1] < 12 * 3600 * 1000 ? v[0] : undefined; } catch { return undefined; } };
+const zCacheSet = (k, v) => { try { const m = JSON.parse(localStorage.getItem("ap_zav")) || {}; m[k] = [v, Date.now()]; const ks = Object.keys(m); if (ks.length > 400) delete m[ks[0]]; localStorage.setItem("ap_zav", JSON.stringify(m)); } catch {} };
+let zMalWorks = false;
+function zProbeAny(e, tr) {
+  const names = zMalWorks ? ["mal"] : [zMal ? "mal" : "", "anilist"].filter(Boolean);
+  return new Promise((ok) => {
+    let left = names.length;
+    names.forEach((sn) => zProbeOne(e, tr, sn).then((v) => { if (v) { if (sn === "mal") zMalWorks = true; ok(true); } else if (--left === 0) ok(false); }));
+  });
+}
+/* Dub: known instantly from the stored dub count (admin "Update counts"); anything unknown is checked in the background, all tracks at once, and cached. */
+function zProbeTracks(e) {
   if (!zAny()) return;
+  const dubN = Number(a.dub);
   for (const tr of ["dub", "hsub"]) {
-    const key = e.number + ":" + tr; if (zAvail.has(key)) continue; zAvail.set(key, false);
-    let good = false;
-    for (const sn of [zMal ? "mal" : "", "anilist"].filter(Boolean)) { if (await zProbeOne(e, tr, sn)) { good = true; break; } }
-    zAvail.set(key, good); if (good && ep === e.number) renderServers();
+    const key = e.number + ":" + tr; if (zAvail.has(key)) continue;
+    if (tr === "dub" && dubN > 0) { zAvail.set(key, e.number <= dubN); continue; }
+    const ck = a.anilistId + ":" + key, c = zCacheGet(ck);
+    if (c !== undefined) { zAvail.set(key, c); continue; }
+    zAvail.set(key, false);
+    zProbeAny(e, tr).then((good) => { zAvail.set(key, good); zCacheSet(ck, good); if (good && ep === e.number) renderServers(); });
   }
 }
 
