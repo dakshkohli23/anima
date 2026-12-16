@@ -38,6 +38,7 @@ const V = "13.4.0";
     if (!ok) { $("app").style.display = "none"; $("denied").style.display = "grid"; return; }
     $("me").textContent = user.email;
     await loadAll();
+    autoCounts();
   });
 })();
 
@@ -149,7 +150,7 @@ function vAnime() {
   if (srcFilter !== "all") r = r.filter((x) => srcFilter === "hidden" ? x.isHidden : !!x.editorPick);
   if (ql) r = r.filter((x) => `${x.name || ""} ${x.jname || ""} ${x.animeId}`.toLowerCase().includes(ql));
   const page = r.slice(0, shown);
-  return `<div class="top"><div><h1>Anime</h1><p class="sub">${r.length} title${r.length === 1 ? "" : "s"}</p></div><div style="display:flex;gap:8px"><button class="btn o" data-act="import"><i class="icon-download" aria-hidden="true"></i> Import from API</button><button class="btn" data-act="add">+ Add anime</button></div></div>
+  return `<div class="top"><div><h1>Anime</h1><p class="sub">${r.length} title${r.length === 1 ? "" : "s"}</p></div><div style="display:flex;gap:8px"><button class="btn o" data-act="counts" title="Refresh Sub and Dub episode numbers shown on cards"><i class="icon-refresh-cw" aria-hidden="true"></i> Update counts</button><button class="btn o" data-act="import"><i class="icon-download" aria-hidden="true"></i> Import from API</button><button class="btn" data-act="add">+ Add anime</button></div></div>
     <div class="tools"><input type="search" id="q" placeholder="Search title or ID…" value="${esc(q)}" aria-label="Search">
       <select id="srcf" aria-label="Filter"><option value="all">All</option><option value="hidden">Hidden</option><option value="pick">Editor's picks</option></select></div>
     <div class="tablewrap"><table><thead><tr><th></th><th>Title</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>
@@ -405,13 +406,85 @@ async function alAdd(id) {
   toast(`Added “${doc.name}”` + (draft ? " (hidden)" : "")); render();
 }
 
+
+/* ---------------- episode counts (cards) ---------------- */
+/* Sub = episodes released on AniList. Dub = highest episode with a working dub on ZokoAnime (found by hidden player checks). */
+async function updateCounts(withDub) {
+  const list = [...custom.values()].filter((m) => m.anilistId);
+  if (!list.length) return { changed: 0, dubbed: 0, total: 0 };
+  const info = new Map();
+  for (let i = 0; i < list.length; i += 50) {
+    const ids = list.slice(i, i + 50).map((m) => Number(m.anilistId));
+    const d = await anilist("query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id idMal status episodes nextAiringEpisode{episode}}}}", { ids });
+    for (const x of d.Page.media) info.set(x.id, x);
+  }
+  let changed = 0;
+  for (const m of list) {
+    const x = info.get(Number(m.anilistId)); if (!x) continue;
+    m._mal = x.idMal || 0;
+    const rel = x.status === "FINISHED" ? (x.episodes || 0) : x.nextAiringEpisode ? x.nextAiringEpisode.episode - 1 : (x.episodes || 0);
+    const sub = rel > 0 ? String(rel) : "", tot = x.episodes ? String(x.episodes) : "";
+    if (sub && (sub !== String(m.sub || "") || tot !== String(m.totalEpisodes || ""))) {
+      try { await F.updateDoc(F.doc(db, "anime", m.animeId), { sub, totalEpisodes: tot, updatedAt: Date.now() }); m.sub = sub; m.totalEpisodes = tot; changed++; } catch (e) { console.warn("counts", m.animeId, e); }
+    }
+  }
+  let dubbed = 0;
+  const zb = String(settings.zokoBase || "").trim().replace(/\/*$/, "/");
+  if (withDub && /^https:\/\/[^\s]+\/$/i.test(zb)) {
+    let o = ""; try { o = new URL(zb).origin; } catch {}
+    let malWorks = false;
+    const probe = (srcName, id, n) => new Promise((ok) => {
+      const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.allow = "";
+      f.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:180px;border:0;opacity:0;pointer-events:none";
+      let done = false, iv = 0;
+      const fin = (v) => { if (done) return; done = true; clearInterval(iv); clearTimeout(tm); removeEventListener("message", on); f.remove(); ok(v); };
+      const on = (ev) => { if (ev.source !== f.contentWindow) return; const d = ev.data; if (!d || d.channel !== "zokoanime") return; if (d.type === "error") return fin(false); if (Number(d.duration) > 0) fin(true); };
+      const tm = setTimeout(() => fin(false), 7000);
+      addEventListener("message", on);
+      f.src = `${zb}stream/${srcName}/${id}/${n}/dub?autoplay=0&muted=1`;
+      f.onload = () => { iv = setInterval(() => { try { f.contentWindow.postMessage({ channel: "zokoanime", type: "state" }, o); } catch {} }, 1000); };
+      document.body.appendChild(f);
+    });
+    const has = async (m, n) => {
+      if (m._mal && await probe("mal", m._mal, n)) { malWorks = true; return true; }
+      if (malWorks) return false;
+      return await probe("anilist", m.anilistId, n);
+    };
+    const jobs = list.filter((m) => Number(m.sub) > 0);
+    let k = 0, doneN = 0;
+    const worker = async () => {
+      while (k < jobs.length) {
+        const m = jobs[k++], n = Number(m.sub);
+        try {
+          let best = 0;
+          if (await has(m, n)) best = n;
+          else if (await has(m, 1)) { let lo = 1, hi = n; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (await has(m, mid)) lo = mid; else hi = mid; } best = lo; }
+          if (best > 0 && String(best) !== String(m.dub || "")) { await F.updateDoc(F.doc(db, "anime", m.animeId), { dub: String(best), updatedAt: Date.now() }); m.dub = String(best); dubbed++; }
+        } catch (e) { console.warn("dub check", m.animeId, e); }
+        toast(`Checking dubs… ${++doneN}/${jobs.length}`);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+  }
+  return { changed, dubbed, total: list.length };
+}
+async function autoCounts() {
+  try {
+    const last = Number(localStorage.getItem("AniPulseCnt")) || 0;
+    if (Date.now() - last < 6 * 3600 * 1000) return;
+    localStorage.setItem("AniPulseCnt", String(Date.now()));
+    const r = await updateCounts(false);
+    if (r.changed) { toast("Updated sub counts on " + r.changed + " titles"); render(); }
+  } catch (e) { console.warn("auto counts", e); }
+}
+
 async function alSync(id) {
   const c = custom.get(id);
   if (!c?.anilistId) return toast("Add an AniList ID in Edit first.");
   toast("Syncing…");
   const m = (await anilist(MEDIA_Q, { id: c.anilistId })).Media;
   const d = mapMedia(m);
-  const full = { ...c, ...d, name: c.name, jname: c.jname || d.jname, sub: c.sub || d.sub, dub: c.dub || "", hindi: c.hindi || "", episodes: epsFrom(m, c.episodes || []), updatedAt: Date.now() };
+  const full = { ...c, ...d, name: c.name, jname: c.jname || d.jname, sub: d.sub || c.sub || "", dub: c.dub || "", hindi: c.hindi || "", episodes: epsFrom(m, c.episodes || []), updatedAt: Date.now() };
   await F.setDoc(F.doc(db, "anime", id), full); custom.set(id, full); toast("Synced from AniList"); render();
 }
 
@@ -488,6 +561,7 @@ async function act(a, id, b_i) {
     if (a === "reload") return loadAll();
     if (a === "import") return importApi();
     if (a === "aladd") return await alAdd(Number(id));
+    if (a === "counts") { toast("Updating counts…"); const r = await updateCounts(true); localStorage.setItem("AniPulseCnt", String(Date.now())); try { sessionStorage.removeItem("ap_lib_v3"); } catch {} toast(`Done: sub updated on ${r.changed}, dub updated on ${r.dubbed} (of ${r.total})`); return render(); }
     if (a === "sync") return await alSync(id);
     if (a === "heroadd") { heroItems.push({ animeId: id, label: "", banner: "" }); return render(); }
     if (a === "herorm") { heroItems.splice(Number(b_i), 1); return render(); }
