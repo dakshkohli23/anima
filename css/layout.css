@@ -373,3 +373,5 @@ button,.btn,.chip,.cc{-webkit-tap-highlight-color:transparent}
   .hero3{min-height:560px!important}
   .h3-grid{padding-bottom:110px!important}
 }
+
+@media(max-width:1000px){.bnav{background:rgba(255,255,255,.94)!important}}
