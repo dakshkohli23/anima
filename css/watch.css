@@ -195,3 +195,17 @@ body.theater .wt-eps{max-height:420px}
 .pposter .pp-btn i{margin-left:5px}
 .pposter:hover .pp-btn,.pposter:focus-visible .pp-btn{transform:scale(1.1)}
 .pposter .pp-t{position:absolute;left:18px;bottom:16px;right:18px;text-align:left;font-weight:800;font-size:15px;text-shadow:0 2px 10px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Mobile: neat control grid, safe comment text */
+.cb{overflow-wrap:anywhere}
+@media(max-width:700px){
+  #controls{display:grid;grid-template-columns:1fr;gap:8px;padding:8px}
+  #controls .grp{display:grid;gap:6px;flex:none}
+  #controls .grp:nth-child(1){grid-template-columns:repeat(4,1fr)}
+  #controls .grp:nth-child(1) .ctrl{flex-direction:column;height:54px;gap:4px;padding:0 2px;font-size:11px;justify-content:center;text-align:center}
+  #controls .grp:nth-child(2){grid-template-columns:1fr 1fr}
+  #controls .ctrl{justify-content:center;min-width:0}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:1000px){
+  .wt{padding-top:76px}
+}

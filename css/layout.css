@@ -334,3 +334,42 @@ body.sov-open{overflow:hidden}
 .king-head-nav-a{white-space:nowrap;gap:6px}
 @media(max-width:1500px){.king-head-nav-a{font-size:13.5px;padding-inline:9px}.king-head-nav-a>i[class^="icon-"]{font-size:15px}}
 @media(max-width:1280px){.king-head-nav-a>i[class^="icon-"]:not(:only-child){display:none}.king-head-nav-a small i{display:inline!important}}
+
+/* Tablet / small laptop: keep the header on one line (nav + search + avatar must fit) */
+@media(min-width:1001px) and (max-width:1300px){
+  .hsearch{width:42px;padding:0;justify-content:center}.hsearch span,.hsearch kbd{display:none}
+  .king-head-nav-a{font-size:12.5px;padding-inline:6px;gap:4px}
+  .hbar{gap:10px}
+}
+@media(min-width:1001px) and (max-width:1120px){
+  .king-head-nav-a{font-size:12px;padding-inline:4px}
+  .king-head-nav-a small{display:none}
+}
+
+/* ===== Mobile hardening ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,svg,canvas{max-width:100%}
+h1,h2,h3,.card h3,.cb,.crumb,.a3 h1{overflow-wrap:anywhere}
+.card h3{overflow-wrap:break-word}
+button,.btn,.chip,.cc{-webkit-tap-highlight-color:transparent}
+@media(max-width:700px){
+  .bnav a,.bnav button{min-width:0}
+  .bnav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .grid-all{grid-template-columns:repeat(auto-fill,minmax(min(130px,44%),1fr))}
+}
+@media(max-width:360px){
+  .brand{font-size:17px}
+  .card h3{font-size:13px}
+  .bnav{left:8px;right:8px}
+  .bnav a,.bnav button{font-size:10px}
+}
+/* phones in landscape: shrink the fixed bottom bar and the tall heroes */
+@media(max-height:520px) and (orientation:landscape) and (max-width:1000px){
+  .bnav{height:50px;bottom:calc(6px + env(safe-area-inset-bottom))}
+  .bnav a,.bnav button{flex-direction:row;gap:6px;font-size:11px}
+  .bnav i{font-size:16px}
+  #page{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .king-leftmenu{max-height:60vh;bottom:calc(64px + env(safe-area-inset-bottom))}
+  .hero3{min-height:560px!important}
+  .h3-grid{padding-bottom:110px!important}
+}
