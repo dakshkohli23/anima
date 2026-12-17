@@ -245,3 +245,16 @@ body.theater .wt-eps{max-height:420px}
   .winfo .wbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
   .winfo .wbtn .btn{width:100%;min-height:42px;justify-content:center;padding:0 10px;font-size:13.5px}
 }
+
+/* ===== Header / footer fixes on watch page ===== */
+body.wpg .king-header{margin-bottom:-72px}
+body.wpg footer .container{max-width:1200px;padding:30px clamp(14px,4vw,28px)}
+@media(max-width:700px){
+  .wt{padding-top:84px}
+  .wt-top{margin-bottom:10px}
+  .crumb{font-size:12px;gap:6px;padding:6px 12px 6px 8px}
+  .crumb i{font-size:13px}
+  .wt-top .badge,.wt-top .epn,.wt-top>*:last-child:not(.crumb){font-size:11.5px}
+  body.wpg footer{padding-bottom:84px}
+}
+@media(max-width:700px){.epcount{font-size:11.5px!important;padding:5px 12px!important}}
