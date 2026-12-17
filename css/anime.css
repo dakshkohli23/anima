@@ -327,3 +327,24 @@ html,body{overflow-x:hidden}
 .rel .rs{font-style:normal;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#2B6F8A}
 .rel.ext{opacity:.9}.rel.ext .rs{color:#8a9fa9}
 @media(max-width:760px){.chars.grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.rels{grid-template-columns:1fr}}
+
+/* ===== Mobile polish v2: compact hero, 5-per-row episodes, tiny estimate ===== */
+.next,#next .next{font-size:12px;font-weight:700;opacity:.85}
+@media(max-width:760px){
+  .a3{padding:78px 0 22px;margin-top:-66px}
+  .a3-grid{gap:12px}
+  .a3-poster{width:112px}
+  .a3-poster img,.a3-poster .pimg{border-radius:16px;border-width:2px}
+  .a3-st{left:6px;top:6px;font-size:10px;padding:3px 8px}
+  .a3-kick{font-size:11.5px;gap:6px}.a3-kick span{padding:3px 10px}
+  .a3-info h1{margin:8px 0 4px;font-size:clamp(22px,6.6vw,30px);line-height:1.08}
+  .a3-chips{gap:6px;margin-top:10px}
+  .a3 .cc{height:26px;font-size:11px;padding:0 9px}
+  #next{margin-top:6px}#next .next{font-size:10.5px;font-weight:600;opacity:.75}
+  .a3-desc{margin-top:10px;font-size:13px;-webkit-line-clamp:2}
+  .a3 .btn{min-height:44px;border-radius:14px}.a3 .btn.big{padding:0 22px;font-size:14px}
+  .a3-meta{margin-top:12px;gap:10px}
+  .eplist.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .eplist.grid .ep{height:40px;font-size:13px;border-radius:10px;padding:0}
+}
+@media(max-width:360px){.a3-poster{width:96px}.eplist.grid{gap:5px}.eplist.grid .ep{height:38px;font-size:12px}}

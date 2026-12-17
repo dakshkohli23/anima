@@ -209,3 +209,26 @@ body.theater .wt-eps{max-height:420px}
 @media(max-height:520px) and (orientation:landscape) and (max-width:1000px){
   .wt{padding-top:76px}
 }
+
+/* ===== Mobile polish v2 ===== */
+@media(max-width:700px){
+  .episodes.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:6px 8px 10px}
+  #eplist.grid .ep{height:40px;border-radius:10px;padding:0;justify-content:center}
+  #eplist.grid .ep .t,#eplist.grid .ep i,#eplist.grid .ep .eth{display:none}
+  #eplist.grid .ep .n{background:none;min-width:0;height:auto;font-size:13px}
+  #eplist.grid .ep.active .n{background:none}
+  #eplist.grid .ep.visited{background:rgba(124,240,176,.18)}
+  .wt-eps{max-height:340px}
+  .wt{padding:78px 0 16px}
+  .kbd{display:none}
+  .ps-status{flex-wrap:wrap;gap:4px 12px;font-size:12px}
+  .wt-body{padding-left:10px;padding-right:10px}
+  .wcard{padding:14px 12px;border-radius:20px}
+  .winfo{flex-direction:row;text-align:left;align-items:flex-start;gap:12px}
+  .wposter{width:84px}.wposter img{border-radius:12px}
+  .winfo .a3-chips,.winfo .gchips,.wbtn{justify-content:flex-start}
+  .winfo .a3-chips{margin-top:8px;gap:6px}.winfo .gchips{margin-top:8px;gap:6px}
+  .gchips a{padding:5px 10px;font-size:11.5px}
+  .winfo .cc{height:26px;font-size:11px}
+  #next .next,.winfo .next{font-size:10.5px}
+}

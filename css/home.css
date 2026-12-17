@@ -267,3 +267,20 @@
 .h3-grid{padding-bottom:130px}.h3-ctrl{bottom:84px}
 .quick-wrap{margin-top:-64px}
 @media(max-width:900px){.hero3{min-height:780px}.h3-grid{padding-bottom:140px}.h3-ctrl{bottom:76px}}
+
+/* ===== Mobile polish v2: compact hero slider ===== */
+@media(max-width:900px){
+  .hero3{min-height:0;height:auto;padding-bottom:0}
+  .h3-grid{padding-top:76px;padding-bottom:96px}
+  .cf{height:250px;perspective:900px;margin-bottom:6px}
+  .cf-card{width:128px;border-radius:16px}
+  .cf-card .rk{font-size:24px}
+  .h3-info .title{font-size:clamp(24px,7.4vw,34px);margin:8px 0}
+  .h3-meta{gap:6px;font-size:12px}.h3-tags{gap:6px;margin-top:8px}
+  .h3-info .desc{font-size:12.5px;margin-top:8px}
+  .h3-info .bottom{margin-top:12px;gap:10px}
+  .h3-info .btn{min-height:42px}.h3-info .btn.big{padding:0 22px;font-size:14px}
+  .h3-ctrl{bottom:52px}
+  .quick-wrap{margin-top:-40px}
+}
+@media(max-width:400px){.cf{height:220px}.cf-card{width:112px}}

@@ -68,10 +68,10 @@ function layout(lib) {
         </div>
         <aside class="wt-eps" id="episodes">
           <div class="eh"><h2><i class="icon-clapperboard" aria-hidden="true"></i> Episodes <small>${eps.length}</small></h2>
-            <div class="seg" id="epview" role="group" aria-label="Episode layout"><button type="button" data-v="grid" title="Numbers"><i class="icon-layout-grid"></i></button><button type="button" data-v="list" class="on" title="Names"><i class="icon-list"></i></button></div></div>
+            <div class="seg" id="epview" role="group" aria-label="Episode layout"><button type="button" data-v="grid"${matchMedia("(max-width:700px)").matches ? ' class="on"' : ""} title="Numbers"><i class="icon-layout-grid"></i></button><button type="button" data-v="list"${matchMedia("(max-width:700px)").matches ? "" : ' class="on"'} title="Names"><i class="icon-list"></i></button></div></div>
           <div class="etools"><form id="goto"><i class="icon-search" aria-hidden="true"></i><input id="gn" inputmode="numeric" maxlength="5" placeholder="Jump to episode…" aria-label="Go to episode"><button class="go" type="submit" aria-label="Go"><i class="icon-arrow-right"></i></button></form>
             <div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range"><i class="icon-chevron-left"></i></button>' : ""}<select id="range" aria-label="Episode range"${eps.length > CHUNK ? "" : " hidden"}></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range"><i class="icon-chevron-right"></i></button>' : ""}</div></div>
-          <ul class="episodes list" id="eplist"></ul>
+          <ul class="episodes ${matchMedia("(max-width:700px)").matches ? "grid" : "list"}" id="eplist"></ul>
         </aside>
       </div>
     </div>
