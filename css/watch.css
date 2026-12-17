@@ -1,5 +1,5 @@
 /* ===== Watch page v2 ===== */
-body.wpg .container{max-width:none;padding:0}
+body.wpg .container:not(.hbar){max-width:none;padding:0}
 body.wpg #content{padding-top:0}
 .wt{position:relative;color:#fff;padding:96px 0 34px;border-radius:0 0 34px 34px;overflow:hidden;isolation:isolate;background:#0b1c28}
 .wt-bg{position:absolute;inset:-30px;z-index:-2;background:center/cover no-repeat;filter:blur(26px) saturate(1.25);transform:scale(1.1);opacity:.85}
@@ -258,3 +258,6 @@ body.wpg footer .container{max-width:1200px;padding:30px clamp(14px,4vw,28px)}
   body.wpg footer{padding-bottom:84px}
 }
 @media(max-width:700px){.epcount{font-size:11.5px!important;padding:5px 12px!important}}
+/* header: reserve its box so nothing shifts when it / fonts load */
+body.wpg .king-header .hbar{box-sizing:border-box;overflow:hidden}
+body.wpg .king-header .brand{flex:none}
