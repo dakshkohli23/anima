@@ -75,12 +75,12 @@ body.lights-off #w-media,body.lights-off #controls{position:relative;z-index:30}
 #eplist .ep.soon{opacity:.45;cursor:not-allowed}
 #eplist .ep.active{background:linear-gradient(135deg,#A7E1E3,#64CACC);color:#0f2838;box-shadow:0 8px 22px rgba(100,202,204,.35)}
 #eplist .ep.active .n{background:#fff;color:#0f2838}#eplist .ep.active i{opacity:1}
-.@@G #eplist .ep{height:46px;justify-content:center;padding:0}
-.@@G #eplist .ep .t,.@@G #eplist .ep i,.@@G #eplist .ep .eth{display:none}
-.@@G #eplist .ep .n{background:none;min-width:0;height:auto;font-size:14px}
-.@@G #eplist .ep.active .n{background:none}
-.@@G #eplist .ep.visited{background:rgba(124,240,176,.18)}
-.@@G #eplist .ep.active{background:linear-gradient(135deg,#A7E1E3,#64CACC)}
+#eplist.grid .ep{height:46px;justify-content:center;padding:0}
+#eplist.grid .ep .t,#eplist.grid .ep i,#eplist.grid .ep .eth{display:none}
+#eplist.grid .ep .n{background:none;min-width:0;height:auto;font-size:14px}
+#eplist.grid .ep.active .n{background:none}
+#eplist.grid .ep.visited{background:rgba(124,240,176,.18)}
+#eplist.grid .ep.active{background:linear-gradient(135deg,#A7E1E3,#64CACC)}
 /* theater */
 body.theater .wt-grid{grid-template-columns:1fr}
 body.theater .wt-eps{max-height:420px}
@@ -328,3 +328,10 @@ body.wpg .king-header .brand{flex:none}
   #controls .grp:nth-child(1) .ctrl.tg i{font-size:14px}
 }
 .ib i,.ib i::before{color:inherit!important}
+
+/* dropdown must sit above the pill row; grid episodes: number only, 5-8 per row */
+.pctl{position:relative;z-index:6}
+#controls{position:relative;z-index:1}
+.wt-left{position:relative}
+#eplist.grid .ep{height:44px;padding:0;justify-content:center}
+#eplist.grid .ep .n{pointer-events:none}
