@@ -1,3 +1,4 @@
+import { applyCachedTitles, fetchEpisodeTitles } from "./eptitles.js";
 import { mountRating, mountComments } from "./social.js";
 import { $, esc, safeUrl, plain, genresOf, card, row, init, loadLibrary, slugOk, fail, bumpView, waShare, getWL, setWL } from "./common.js";
 
@@ -27,6 +28,7 @@ const markSeen = (id, n) => { markLast(id, n); const s = seen(); s.add(id + ":" 
     lib = await loadLibrary(ctx);
   } catch (e) { fail("watch", e); return msg("Couldn't load this title.", "Try again in a moment. (" + (e.code || "error") + ")"); }
   if (a.hidden && !ctx.isAdmin) return msg("Anime not found.", "It may have been removed.");
+  applyCachedTitles(a);
   eps = (Array.isArray(a.episodes) ? a.episodes : []).slice().sort((x, y) => x.number - y.number);
   if (!eps.length) return msg("No episodes yet.", "Episodes for this title haven't been added.");
   ep = Number(qs.get("ep")) || (eps.find((e) => e.server1 || e.server2 || e.video || zAny()) || eps[0]).number;
@@ -91,6 +93,7 @@ function layout(lib) {
     ${rel.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-sparkles" aria-hidden="true"></i> You may also like</h2></div><div class="wrow">${rel.map(card).join("")}</div></section>` : ""}
   </div>`;
   fillRange();
+  fetchEpisodeTitles(a).then((ch) => { if (!ch) return; fillRange(); const e = eps.find((x) => x.number === ep), nm = $("ep-name"); if (e && nm) nm.textContent = `Ep ${ep}${e.title ? " - " + e.title : ""}`; const pt = document.querySelector(".pp-t"); if (e && pt) pt.textContent = `Ep ${ep}${e.title ? " · " + e.title : ""}`; }).catch(() => {});
   setAmbient(localStorage.getItem("AniPulseAmb") !== "0");
   mountRating(ctx, a); loadCmts = mountComments(ctx, a); loadCmts(ep);
   loadSeasons(lib);

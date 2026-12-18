@@ -348,3 +348,9 @@ html,body{overflow-x:hidden}
   .eplist.grid .ep{height:40px;font-size:13px;border-radius:10px;padding:0}
 }
 @media(max-width:360px){.a3-poster{width:96px}.eplist.grid{gap:5px}.eplist.grid .ep{height:38px;font-size:12px}}
+
+/* scrollbars: theme teal */
+.eplist,.chars,.mlrow{scrollbar-width:thin;scrollbar-color:#64CACC transparent}
+.eplist::-webkit-scrollbar,.chars::-webkit-scrollbar{width:8px;height:8px}
+.eplist::-webkit-scrollbar-thumb,.chars::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#A7E1E3,#64CACC);border-radius:8px;border:0}
+.eplist::-webkit-scrollbar-track,.chars::-webkit-scrollbar-track{background:transparent}

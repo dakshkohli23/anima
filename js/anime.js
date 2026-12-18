@@ -1,3 +1,4 @@
+import { applyCachedTitles, fetchEpisodeTitles } from "./eptitles.js";
 import { $, esc, safeUrl, fmtDate, getWL, setWL, slugOk, genresOf, card, init, loadLibrary, bumpView, waShare } from "./common.js";
 
 const HOME_PAGE = "home", WATCH_PAGE = "watch";   // watch?id=<animeId>&ep=<number>
@@ -22,7 +23,9 @@ async function load(isAdmin) {
   } catch (e) { return msg("Couldn't load this title.", "Try again in a moment. (" + (e.code || "error") + ")"); }
   if (!anime || (anime.hidden && !isAdmin)) return msg("Anime not found.", "It may have been removed.");
   document.title = anime.name + " · AniPulse";
+  applyCachedTitles(anime);
   render();
+  fetchEpisodeTitles(anime).then((ch) => { if (ch) render(); }).catch(() => {});
   nextEpisode();
   const el = document.getElementById("av"), vp = document.getElementById("vp");
   try { el.textContent = Number(await bumpView(ctx, anime.animeId)).toLocaleString("en-US"); }
