@@ -243,7 +243,7 @@ function showPoster(e, n) {
   if (!p) { p = document.createElement("button"); p.id = "pposter"; p.type = "button"; p.className = "pposter"; p.setAttribute("aria-label", "Play"); $("player").appendChild(p); }
   const im = safeUrl(e.image) || safeUrl(a.cover) || safeUrl(a.imgUrl) || "";
   p.style.backgroundImage = im ? `url('${im.replace(/'/g, "%27")}')` : "";
-  p.innerHTML = `<span class="pp-btn"><i class="icon-play" aria-hidden="true"></i></span><span class="pp-t">Ep ${esc(n)}${e.title ? " · " + esc(e.title) : ""}</span>`;
+  p.innerHTML = `<span class="pp-btn"><i class="icon-play" aria-hidden="true"></i></span>`;
   p.hidden = false;
 }
 const hidePoster = () => { const p = $("pposter"); if (p) p.hidden = true; };
