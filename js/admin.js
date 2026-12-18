@@ -6,6 +6,27 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const httpsOk = (u) => /^https:\/\/\S+$/i.test(u);
 const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); };
+
+/* ---- persistent progress panel (stays until finished; shows %, done/total, remaining, ETA) ---- */
+const prog = (() => {
+  let el, t0 = 0, hide = 0;
+  const mk = () => { if (el) return el; el = document.createElement("div"); el.id = "prog"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+    el.innerHTML = '<div class="pg-h"><b class="pg-t"></b><span class="pg-p">0%</span><button type="button" class="pg-x" aria-label="Close">×</button></div><div class="pg-bar"><i></i></div><div class="pg-s"></div>';
+    el.querySelector(".pg-x").onclick = () => el.classList.remove("show"); document.body.appendChild(el); return el; };
+  const q = (c) => mk().querySelector(c);
+  const fmt = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60 ? s + "s" : Math.floor(s / 60) + "m " + (s % 60) + "s"; };
+  return {
+    start(title) { clearTimeout(hide); t0 = Date.now(); const e = mk(); e.classList.remove("done"); e.classList.add("show"); q(".pg-t").textContent = title; this.set(0, "Starting…"); },
+    /* frac 0..1 overall, detail = text line (e.g. "Dub check · 12 of 40 · 28 remaining") */
+    set(frac, detail, st) {
+      const f = Math.max(0, Math.min(1, frac)); q(".pg-p").textContent = Math.round(f * 100) + "%"; q(".pg-bar i").style.width = (f * 100) + "%";
+      const el2 = Date.now() - (st ? st.t : t0), g = st ? st.f : f, eta = g > 0 && g < 1 && (st || f > 0.04) ? " · about " + fmt(el2 / g * (1 - g)) + " left" : "";
+      q(".pg-s").textContent = detail + eta;
+    },
+    end(msg, autoHide) { const e = mk(); e.classList.add("show", "done"); q(".pg-p").textContent = "100%"; q(".pg-bar i").style.width = "100%"; q(".pg-s").textContent = msg + " · took " + fmt(Date.now() - t0); clearTimeout(hide); if (autoHide) hide = setTimeout(() => e.classList.remove("show"), 5000); },
+    fail(msg) { const e = mk(); e.classList.add("show", "done"); q(".pg-s").textContent = msg; }
+  };
+})();
 const adultOf = (c) => c.isAdult === true || String(c.isAdult).toUpperCase() === "TRUE";
 const genresOf = (c) => { if (Array.isArray(c.genres)) return c.genres; try { const g = JSON.parse(c.genres); return Array.isArray(g) ? g : []; } catch { return []; } };
 
@@ -412,14 +433,18 @@ async function alAdd(id) {
 async function updateCounts(withDub, quiet, onlyEmptyDub) {
   const list = [...custom.values()].filter((m) => m.anilistId);
   if (!list.length) return { changed: 0, dubbed: 0, total: 0 };
+  prog.start(quiet ? "Auto-updating episode counts" : "Updating episode counts");
+  const W1 = withDub ? 0.3 : 1; /* share of the bar used by the AniList stage */
   const info = new Map();
   for (let i = 0; i < list.length; i += 50) {
+    prog.set(W1 * 0.5 * (i / list.length), `Step 1 · Reading AniList · ${Math.min(i + 50, list.length)} of ${list.length} titles`);
     const ids = list.slice(i, i + 50).map((m) => Number(m.anilistId));
     const d = await anilist("query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id idMal status episodes nextAiringEpisode{episode}}}}", { ids });
     for (const x of d.Page.media) info.set(x.id, x);
   }
-  let changed = 0;
+  let changed = 0, wi = 0;
   for (const m of list) {
+    prog.set(W1 * (0.5 + 0.5 * (wi++ / list.length)), `Step 1 · Saving sub counts · ${wi} of ${list.length} titles · ${list.length - wi} remaining`);
     const x = info.get(Number(m.anilistId)); if (!x) continue;
     m._mal = x.idMal || 0;
     const rel = x.status === "FINISHED" ? (x.episodes || 0) : x.nextAiringEpisode ? x.nextAiringEpisode.episode - 1 : (x.episodes || 0);
@@ -452,6 +477,8 @@ async function updateCounts(withDub, quiet, onlyEmptyDub) {
     };
     const jobs = list.filter((m) => Number(m.sub) > 0 && (!onlyEmptyDub || !m.dub));
     let k = 0, doneN = 0;
+    const t2 = Date.now();
+    prog.set(W1, `Step 2 · Checking dubs · 0 of ${jobs.length} titles · calculating time…`, { f: 0, t: t2 });
     const worker = async () => {
       while (k < jobs.length) {
         const m = jobs[k++], n = Number(m.sub);
@@ -461,11 +488,12 @@ async function updateCounts(withDub, quiet, onlyEmptyDub) {
           else if (await has(m, 1)) { let lo = 1, hi = n; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (await has(m, mid)) lo = mid; else hi = mid; } best = lo; }
           if (best > 0 && String(best) !== String(m.dub || "")) { await F.updateDoc(F.doc(db, "anime", m.animeId), { dub: String(best), updatedAt: Date.now() }); m.dub = String(best); dubbed++; }
         } catch (e) { console.warn("dub check", m.animeId, e); }
-        ++doneN; if (!quiet) toast(`Checking dubs… ${doneN}/${jobs.length}`);
+        ++doneN; prog.set(W1 + (1 - W1) * (doneN / jobs.length), `Step 2 · Checking dubs · ${doneN} of ${jobs.length} titles · ${jobs.length - doneN} remaining`, { f: doneN / jobs.length, t: t2 });
       }
     };
     await Promise.all([worker(), worker(), worker()]);
   }
+  prog.end(`Done · sub updated on ${changed}, dub updated on ${dubbed} (of ${list.length} titles)`, quiet);
   return { changed, dubbed, total: list.length };
 }
 async function autoCounts() {
@@ -475,7 +503,7 @@ async function autoCounts() {
     localStorage.setItem("AniPulseCnt", String(Date.now()));
     const r = await updateCounts(true, true, true);
     if (r.changed || r.dubbed) { toast("Updated sub/dub counts on " + (r.changed + r.dubbed) + " titles"); render(); }
-  } catch (e) { console.warn("auto counts", e); }
+  } catch (e) { console.warn("auto counts", e); prog.fail("Counts update stopped: " + (e.message || e)); }
 }
 
 async function alSync(id) {
@@ -561,7 +589,7 @@ async function act(a, id, b_i) {
     if (a === "reload") return loadAll();
     if (a === "import") return importApi();
     if (a === "aladd") return await alAdd(Number(id));
-    if (a === "counts") { toast("Updating counts…"); const r = await updateCounts(true); localStorage.setItem("AniPulseCnt", String(Date.now())); try { sessionStorage.removeItem("ap_lib_v3"); } catch {} toast(`Done: sub updated on ${r.changed}, dub updated on ${r.dubbed} (of ${r.total})`); return render(); }
+    if (a === "counts") { let r; try { r = await updateCounts(true); } catch (ex) { prog.fail("Counts update failed: " + (ex.message || ex)); throw ex; } localStorage.setItem("AniPulseCnt", String(Date.now())); try { sessionStorage.removeItem("ap_lib_v3"); } catch {} return render(); }
     if (a === "sync") return await alSync(id);
     if (a === "heroadd") { heroItems.push({ animeId: id, label: "", banner: "" }); return render(); }
     if (a === "herorm") { heroItems.splice(Number(b_i), 1); return render(); }

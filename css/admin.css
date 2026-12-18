@@ -106,3 +106,15 @@
 /* narrow screens */
 .top>div[style*="display:flex"]{flex-wrap:wrap}
 @media(max-width:480px){.top{align-items:flex-start}}
+
+/* progress panel */
+#prog{position:fixed;left:50%;bottom:78px;transform:translate(-50%,16px);width:min(540px,calc(100vw - 24px));z-index:90;background:#12303f;color:#fff;border:1px solid rgba(167,225,227,.35);border-radius:20px;padding:14px 16px 13px;box-shadow:0 18px 50px rgba(8,24,34,.45);opacity:0;pointer-events:none;transition:.25s}
+#prog.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#prog .pg-h{display:flex;align-items:center;gap:10px}
+#prog .pg-t{flex:1;min-width:0;font-size:14px;font-weight:800}
+#prog .pg-p{font-weight:900;font-size:15px;color:#A7E1E3;font-variant-numeric:tabular-nums}
+#prog .pg-x{border:0;background:rgba(255,255,255,.14);color:#fff;width:26px;height:26px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer}
+#prog .pg-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);margin:10px 0 8px;overflow:hidden}
+#prog .pg-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#A7E1E3,#64CACC);transition:width .35s ease}
+#prog .pg-s{font-size:12.5px;color:rgba(255,255,255,.78);font-weight:600;overflow-wrap:anywhere}
+#prog.done .pg-bar i{background:linear-gradient(90deg,#7CF0B0,#64CACC)}
