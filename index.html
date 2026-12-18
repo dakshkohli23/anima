@@ -13,18 +13,25 @@
 </head>
 <body>
 <div class="bg" aria-hidden="true">
-  <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
-  <div class="grid"></div>
-  <div class="ghost g1"><span>ANIME · SERIES · FILMS · ANIME · SERIES · FILMS · ANIME · SERIES · FILMS ·&nbsp;</span><span>ANIME · SERIES · FILMS · ANIME · SERIES · FILMS · ANIME · SERIES · FILMS ·&nbsp;</span></div>
-  <div class="ghost g2"><span>MEMBERS ONLY · MEMBERS ONLY · MEMBERS ONLY · MEMBERS ONLY · MEMBERS ONLY ·&nbsp;</span><span>MEMBERS ONLY · MEMBERS ONLY · MEMBERS ONLY · MEMBERS ONLY · MEMBERS ONLY ·&nbsp;</span></div>
+  <div class="wall" id="wall"></div>
+  <div class="tint"></div>
+  <div class="dots"></div>
+  <div class="speed"></div>
   <div class="vignette"></div>
 </div>
 
 <div class="stage">
+  <section class="hero" aria-hidden="true">
+    <span class="tag"><i class="icon-lock"></i> Invite only</span>
+    <p class="jp">おかえり</p>
+    <p class="big">Your next<br><b>obsession</b><br>is waiting.</p>
+    <svg class="pulse" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 20h92l14-16 20 34 18-28 12 10h164" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <ul class="chips"><li><i class="icon-tv"></i> Anime &amp; series</li><li><i class="icon-clapperboard"></i> Films</li><li><i class="icon-sparkles"></i> Sub · Dub</li></ul>
+  </section>
   <main id="main" class="card">
     <a class="brand" href="./" aria-label="AniPulse"><i></i>ANIPULSE</a>
-    <p class="eyebrow">Members only</p>
-    <h1>Welcome <span>back</span></h1>
+    <p class="eyebrow"><i class="icon-play"></i> Members only</p>
+    <h1>Welcome <span>back</span>, nakama</h1>
     <p class="lead">A small, curated library of anime, series and films.</p>
 
     <form id="form" novalidate>
@@ -58,5 +65,6 @@
 </div>
 
 <script type="module" src="js/index.js"></script>
+<script type="module" src="js/wall.js"></script>
 </body>
 </html>
