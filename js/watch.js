@@ -59,18 +59,25 @@ function layout(lib) {
       <div class="wt-grid">
         <div class="wt-left">
           <div id="w-media"><div class="amb" id="amb"></div><div id="w-player"><div id="player"><iframe id="video1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="Player"></iframe><div id="dwrap" hidden></div><div id="pmsg" class="pmsg" hidden></div></div></div></div>
+          <div class="ps-status"><span>You're watching <b id="ep-name"></b></span><span class="vw"><i class="icon-eye" aria-hidden="true"></i> <b id="views">–</b> views</span></div>
+          <div class="pctl" id="pctl">
+            <div class="prow"><span class="plbl">Audio</span>
+              <div class="aud" id="audio" role="group" aria-label="Audio"></div>
+              <span class="pmeta" id="srcn"></span>
+              <div class="pic"><button class="ib" id="dl" type="button" title="Download" aria-label="Download"><i class="icon-download" aria-hidden="true"></i></button><button class="ib" id="reload" type="button" title="Reload player" aria-label="Reload player"><i class="icon-refresh-cw" aria-hidden="true"></i></button><a class="ib" id="share" target="_blank" rel="noopener" title="Share" aria-label="Share" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-share-2" aria-hidden="true"></i></a><a class="ib" id="report" target="_blank" rel="noopener" title="Report a problem" aria-label="Report a problem" href="${safeUrl(cfg.telegramUrl) ? esc(cfg.telegramUrl) : "request"}"><i class="icon-flag" aria-hidden="true"></i></a></div></div>
+            <div class="prow"><span class="plbl">Server</span>
+              <div class="ssel"><button class="srvsel" id="srvsel" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="smenu" id="servers" role="listbox" hidden></div></div></div>
+          </div>
           <div id="controls">
-            <div class="grp"><button class="ctrl tg" id="auto" aria-pressed="false" title="Auto-play next episode (timer based)"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl tg" id="light"><i class="icon-lightbulb" aria-hidden="true"></i> Light</button><button class="ctrl tg" id="theater" title="Wide player (T)"><i class="icon-monitor-play" aria-hidden="true"></i> Theater</button><button class="ctrl tg" id="ambtn" title="Ambient glow (M)"><i class="icon-wand-sparkles" aria-hidden="true"></i> Ambient</button></div>
-            <div class="grp"><button class="ctrl" id="dl"><i class="icon-download" aria-hidden="true"></i> Download</button><a class="ctrl" id="share" target="_blank" rel="noopener" href="${esc(waShare("Watch " + a.name + " online in HD with Sub/Dub free on AniPulse"))}"><i class="icon-share-2" aria-hidden="true"></i> Share</a>${safeUrl(cfg.telegramUrl) ? `<a class="ctrl" id="report" target="_blank" rel="noopener" href="${esc(cfg.telegramUrl)}"><i class="icon-flag" aria-hidden="true"></i> Report</a>` : ""}</div>
+            <div class="grp"><button class="ctrl tg" id="auto" aria-pressed="false" title="Auto-play next episode"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl tg" id="askip" aria-pressed="false" title="Auto-skip intro / outro (ZokoAnime)"><i class="icon-fast-forward" aria-hidden="true"></i> Auto-skip</button><button class="ctrl tg" id="light" title="Dim the page (L)"><i class="icon-focus" aria-hidden="true"></i> Focus</button><button class="ctrl tg" id="theater" title="Wide player (T)"><i class="icon-monitor-play" aria-hidden="true"></i> Theater</button><button class="ctrl tg" id="ambtn" title="Ambient glow (M)"><i class="icon-wand-sparkles" aria-hidden="true"></i> Ambient</button></div>
             <div class="grp nav"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="icon-skip-back" aria-hidden="true"></i> Prev</button><button class="ctrl nx" id="next" aria-label="Next episode">Next <i class="icon-skip-forward" aria-hidden="true"></i></button></div>
           </div>
-          <div class="player-servers"><div class="ps-status"><span>You're watching <b id="ep-name"></b></span><span class="vw"><i class="icon-eye" aria-hidden="true"></i> <b id="views">–</b> views</span></div>
-            <div class="kbd" aria-label="Keyboard shortcuts"><i class="icon-keyboard" aria-hidden="true"></i> <kbd>N</kbd> next <kbd>P</kbd> prev <kbd>T</kbd> theater <kbd>L</kbd> light <kbd>M</kbd> ambient</div>
-            <div class="servers" id="servers"></div></div>
+          <div class="kbd" aria-label="Keyboard shortcuts"><i class="icon-keyboard" aria-hidden="true"></i> <kbd>N</kbd> next <kbd>P</kbd> prev <kbd>T</kbd> theater <kbd>L</kbd> focus <kbd>M</kbd> ambient</div>
         </div>
         <aside class="wt-eps" id="episodes">
-          <div class="eh"><h2><i class="icon-clapperboard" aria-hidden="true"></i> Episodes <small>${eps.length}</small></h2>
+          <div class="eh"><h2><i class="icon-clapperboard" aria-hidden="true"></i> Episodes <small>${eps.length} aired</small></h2>
             <div class="seg" id="epview" role="group" aria-label="Episode layout"><button type="button" data-v="grid"${matchMedia("(max-width:700px)").matches ? ' class="on"' : ""} title="Numbers"><i class="icon-layout-grid"></i></button><button type="button" data-v="list"${matchMedia("(max-width:700px)").matches ? "" : ' class="on"'} title="Names"><i class="icon-list"></i></button></div></div>
+          <div class="eseas" id="eseas" hidden></div>
           <div class="etools"><form id="goto"><i class="icon-search" aria-hidden="true"></i><input id="gn" inputmode="numeric" maxlength="5" placeholder="Jump to episode…" aria-label="Go to episode"><button class="go" type="submit" aria-label="Go"><i class="icon-arrow-right"></i></button></form>
             <div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range"><i class="icon-chevron-left"></i></button>' : ""}<select id="range" aria-label="Episode range"${eps.length > CHUNK ? "" : " hidden"}></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range"><i class="icon-chevron-right"></i></button>' : ""}</div></div>
           <ul class="episodes ${matchMedia("(max-width:700px)").matches ? "grid" : "list"}" id="eplist"></ul>
@@ -92,6 +99,7 @@ function layout(lib) {
     ${picks.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-award" aria-hidden="true"></i> Editor's Choice</h2></div><div class="wrow">${picks.map(card).join("")}</div></section>` : ""}
     ${rel.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-sparkles" aria-hidden="true"></i> You may also like</h2></div><div class="wrow">${rel.map(card).join("")}</div></section>` : ""}
   </div>`;
+  syncSkip();
   fillRange();
   fetchEpisodeTitles(a).then((ch) => { if (!ch) return; fillRange(); const e = eps.find((x) => x.number === ep), nm = $("ep-name"); if (e && nm) nm.textContent = `Ep ${ep}${e.title ? " - " + e.title : ""}`; const pt = document.querySelector(".pp-t"); if (e && pt) pt.textContent = `Ep ${ep}${e.title ? " · " + e.title : ""}`; }).catch(() => {});
   setAmbient(localStorage.getItem("AniPulseAmb") !== "0");
@@ -199,7 +207,7 @@ const zPick = (e, s) => { const id = String(a.anilistId || ""); const src = [zMa
 function zUrl(e, s) {
   const b = base(cfg.zokoBase), src = b ? zPick(e, s) : ""; if (!src) return "";
   const id = src === "mal" ? zMal : a.anilistId;
-  return `${b}stream/${src}/${id}/${encodeURIComponent(e.number)}/${s.slice(2)}?color=64cacc&asi=1&autonext=${autoOn ? 1 : 0}`;
+  return `${b}stream/${src}/${id}/${encodeURIComponent(e.number)}/${s.slice(2)}?color=64cacc&asi=${asiOn ? 1 : 0}&autonext=${autoOn ? 1 : 0}`;
 }
 /* AniList -> MAL id (cached), so the embed can use the exact example format from the ZokoAnime docs. */
 async function zResolve() {
@@ -258,12 +266,20 @@ function loadSource(e, n) {
   }
   return src;
 }
+let lastSub = 3;
 function renderServers() {
   const e = eps.find((x) => x.number === ep); if (!e) return;
-  const btn = (s2) => `<button class="srv${server === s2 ? " active" : ""}" data-srv="${s2}">${srvName(s2)}</button>`;
   const zOk = (s2) => hasSrv(e, s2) && (s2 === "z:sub" || s2 === server || zAvail.get(e.number + ":" + s2.slice(2)) === true);
-  const groups = [["Servers", "server", [3, 1, 2].filter((s2) => hasSrv(e, s2))], ["Sub", "captions", ["z:sub"].filter(zOk)], ["Dub", "mic", ["z:dub"].filter(zOk)]];
-  $("servers").innerHTML = groups.filter((g) => g[2].length).map((g) => `<div class="srvg"><span class="lbl"><i class="icon-${g[1]}" aria-hidden="true"></i> ${g[0]}</span><div class="srvbtns">${g[2].map(btn).join("")}</div></div>`).join("");
+  const subL = [3, 1, 2, "z:sub"].filter((s2) => s2 === "z:sub" ? zOk(s2) : hasSrv(e, s2)), dubL = ["z:dub"].filter(zOk);
+  const isDub = server === "z:dub"; if (!isDub) lastSub = server;
+  const list = isDub ? dubL : subL, n = list.length;
+  $("audio").innerHTML = `<button type="button" data-aud="sub" class="${isDub ? "" : "on"}">Sub</button>${dubL.length || isDub ? `<button type="button" data-aud="dub" class="${isDub ? "on" : ""}">Dub</button>` : ""}`;
+  $("srcn").textContent = n ? `${n} source${n > 1 ? "s" : ""}` : "";
+  const badge = (s2) => s2 === 3 ? "HLS" : isZ(s2) ? "ZOKO" : "EMBED";
+  $("srvsel").innerHTML = n ? `<i class="sdot"></i><span class="bd">${badge(server)}</span>${server === list[0] ? '<span class="pk"><i class="icon-star" aria-hidden="true"></i> Pick</span>' : ""}<b>${srvName(server)}</b><i class="icon-chevron-down chev" aria-hidden="true"></i>` : "<b>No server yet</b>";
+  $("srvsel").disabled = !n;
+  $("servers").innerHTML = list.map((s2) => `<button type="button" role="option" class="srv${server === s2 ? " active" : ""}" data-srv="${s2}"><i class="sdot"></i><span class="bd">${badge(s2)}</span>${s2 === list[0] ? '<span class="pk"><i class="icon-star" aria-hidden="true"></i> Pick</span>' : ""}<b>${srvName(s2)}</b></button>`).join("");
+  $("servers").hidden = true; $("srvsel").setAttribute("aria-expanded", "false");
 }
 /* Dub button only appear once a hidden background check shows the track really has a video. */
 const zAvail = new Map();
@@ -337,6 +353,8 @@ async function countView() {
 }
 /* Auto-next: the players are third-party iframes that do not report "ended", so this is timer based.
    When on, a "Next episode in 15s" prompt appears shortly before the usual episode length is over. */
+let asiOn = localStorage.getItem("AniPulseSkip") !== "0";
+function syncSkip() { const b = $("askip"); if (b) { b.setAttribute("aria-pressed", String(asiOn)); b.classList.toggle("on", asiOn); } }
 let autoOn = localStorage.getItem("AniPulseAuto") === "1", autoT = null, autoC = null;
 function clearAuto() { clearTimeout(autoT); clearInterval(autoC); const b = $("autob"); if (b) b.remove(); }
 function armAuto() {
@@ -359,7 +377,12 @@ const step = (d) => { gate = false; const i = eps.findIndex((x) => x.number === 
 
 document.addEventListener("click", (e) => {
   if (e.target.closest("#pposter")) { gate = false; return play(ep); }
-  if (e.target.closest("[data-ep],[data-srv],#next,#prev")) gate = false;
+  if (e.target.closest("[data-ep],[data-srv],[data-aud],#next,#prev,#reload")) gate = false;
+  if (e.target.closest("#srvsel")) { const m = $("servers"), open = m.hidden; m.hidden = !open; $("srvsel").setAttribute("aria-expanded", String(open)); return; }
+  if (!e.target.closest(".ssel")) { const m = $("servers"); if (m && !m.hidden) { m.hidden = true; $("srvsel").setAttribute("aria-expanded", "false"); } }
+  { const ab = e.target.closest("[data-aud]"); if (ab) { if (ab.dataset.aud === "dub") return play(ep, "z:dub"); return play(ep, lastSub === "z:dub" ? 3 : lastSub); } }
+  if (e.target.closest("#reload")) { try { $("video1").removeAttribute("src"); } catch {} return play(ep, server); }
+  if (e.target.closest("#askip")) { asiOn = !asiOn; localStorage.setItem("AniPulseSkip", asiOn ? "1" : "0"); syncSkip(); if (isZ(server)) { try { $("video1").removeAttribute("src"); } catch {} gate = false; play(ep, server); } return; }
   const b = e.target.closest("[data-ep]"); if (b) return play(Number(b.dataset.ep));
   const s = e.target.closest("[data-srv]"); if (s) return play(ep, /^\d+$/.test(s.dataset.srv) ? Number(s.dataset.srv) : s.dataset.srv);
   if (e.target.closest("#prev")) return step(-1);
@@ -367,12 +390,12 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#next")) return step(1);
   if (e.target.closest("#rprev")) { range = Math.max(0, range - 1); return fillRange(); }
   if (e.target.closest("#rnext")) { range = Math.min(Math.ceil(eps.length / CHUNK) - 1, range + 1); return fillRange(); }
-  if (e.target.closest("#light")) { const on = document.body.classList.toggle("lights-off"); $("light").classList.toggle("on", on); $("light").innerHTML = on ? '<i class="icon-lightbulb"></i> Light off' : '<i class="icon-lightbulb"></i> Light'; return; }
+  if (e.target.closest("#light")) { const on = document.body.classList.toggle("lights-off"); $("light").classList.toggle("on", on); $("light").innerHTML = on ? '<i class="icon-focus"></i> Focus on' : '<i class="icon-focus"></i> Focus'; return; }
   if (e.target.closest("#theater")) { const on = document.body.classList.toggle("theater"); $("theater").classList.toggle("on", on); return; }
   if (e.target.closest("#epview")) { const b2 = e.target.closest("#epview button"); if (b2) { $("eplist").className = "episodes " + b2.dataset.v; [...$("epview").children].forEach((x) => x.classList.toggle("on", x === b2)); } return; }
   if (e.target.closest("#wl")) { const id = a.animeId, on = getWL().includes(id); setWL(on ? getWL().filter((x) => x !== id) : [...getWL(), id]); $("wl").innerHTML = on ? '<i class="icon-plus"></i> Add to List' : '<i class="icon-check"></i> In List'; return; }
   if (e.target.closest("#dl")) { if (zOn) return; if (dplyr) { const du = directUrl(eps.find((x) => x.number === ep)); if (du && !/\.m3u8(\?|$)/i.test(du)) window.open(du, "_blank", "noopener"); return; } const src = $("video1").getAttribute("src"); if (src) window.open(src.replace("/e/", "/d/"), "_blank", "noopener"); return; }
-  if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").classList.remove("on"); $("light").innerHTML = '<i class="icon-lightbulb"></i> Light'; }
+  if (document.body.classList.contains("lights-off") && !e.target.closest("#w-media")) { document.body.classList.remove("lights-off"); $("light").classList.remove("on"); $("light").innerHTML = '<i class="icon-focus"></i> Focus'; }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "range") { range = Number(e.target.value); fillRange(); } });
 document.addEventListener("submit", (e) => {
@@ -404,18 +427,19 @@ document.addEventListener("keydown", (e) => {
 /* seasons / movies from AniList relations (only titles that are in the library) */
 async function loadSeasons(lib) {
   const box = $("seasons"); if (!box || !a.anilistId) return;
-  const key = "ap_ext_" + a.anilistId; let d = null;
+  const key = "ap_ext2_" + a.anilistId; let d = null;
   try { d = JSON.parse(sessionStorage.getItem(key)); } catch {}
   if (!d) {
     try {
-      const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: "query($id:Int){Media(id:$id,type:ANIME){relations{edges{relationType(version:2) node{id type format status episodes seasonYear title{romaji english} coverImage{large}}}}}}", variables: { id: Number(a.anilistId) } }) });
-      const j = (await r.json())?.data?.Media?.relations?.edges || [];
-      d = { rels: j.filter((e) => e.node && e.node.type === "ANIME").map((e) => ({ rel: e.relationType, id: e.node.id, format: e.node.format, name: e.node.title.english || e.node.title.romaji })), cast: [] };
+      const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: "query($id:Int){Media(id:$id,type:ANIME){format seasonYear startDate{year} relations{edges{relationType(version:2) node{id type format status episodes seasonYear startDate{year} title{romaji english} coverImage{large}}}}}}", variables: { id: Number(a.anilistId) } }) });
+      const md = (await r.json())?.data?.Media || {}, j = md.relations?.edges || [];
+      d = { y: md.seasonYear || md.startDate?.year || 0, f: md.format || "", rels: j.filter((e) => e.node && e.node.type === "ANIME").map((e) => ({ rel: e.relationType, id: e.node.id, format: e.node.format, y: e.node.seasonYear || e.node.startDate?.year || 0, name: e.node.title.english || e.node.title.romaji })), cast: [] };
     } catch { return; }
   }
   const by = new Map(lib.filter((c) => c.anilistId).map((c) => [Number(c.anilistId), c]));
   const own = (d.rels || []).map((r) => ({ r, c: by.get(r.id) })).filter((x) => x.c);
   if (!own.length) return;
+  seasonChips(own, d);
   box.hidden = false;
   box.innerHTML = `<div class="rh"><h2 class="serif"><i class="icon-layers" aria-hidden="true"></i> Seasons &amp; movies</h2><span>${own.length}</span></div><div class="slist">${own.map(({ r, c }) => `<a class="sl" href="watch?id=${encodeURIComponent(c.animeId)}">${safeUrl(c.imgUrl) ? `<img src="${esc(c.imgUrl)}" alt="" loading="lazy">` : "<span></span>"}<span class="st"><b>${esc(c.name)}</b><small>${esc((r.rel || "").replace("_", " ").toLowerCase())}${r.format ? " · " + esc(String(r.format).replace("_", " ")) : ""}</small></span><i class="icon-play"></i></a>`).join("")}</div>`;
 }
@@ -430,3 +454,16 @@ async function loadSeasons(lib) {
   const start = () => { const l = document.querySelector(".wt-left"); if (!l) return setTimeout(start, 300); fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(l); addEventListener("resize", fit); document.addEventListener("click", (e) => { if (e.target.closest("#theater")) setTimeout(fit, 50); }); };
   start();
 })();
+
+/* season chips above the episode list: S1, S2 … / Movie / OVA, current one highlighted */
+function seasonChips(own, d) {
+  const box = $("eseas"); if (!box) return;
+  const seen = new Set(), items = [];
+  [...own.map(({ r, c }) => ({ c, y: r.y || 0, f: r.format || "" })), { c: a, y: d.y || 0, f: d.f || "TV", cur: true }].forEach((x) => { if (seen.has(x.c.animeId)) return; seen.add(x.c.animeId); items.push(x); });
+  if (items.length < 2) return;
+  items.sort((p, q) => (p.y || 9999) - (q.y || 9999));
+  let n = 0, mv = 0;
+  items.forEach((x) => { const f = String(x.f).toUpperCase(); x.l = f === "TV" || f === "TV_SHORT" ? "S" + ++n : f === "MOVIE" ? (items.filter((z) => String(z.f).toUpperCase() === "MOVIE").length > 1 ? "Movie " + ++mv : "Movie") : f === "SPECIAL" ? "Special" : f || "Other"; });
+  box.hidden = false;
+  box.innerHTML = items.map((x) => `<a class="sch${x.cur ? " on" : ""}" href="watch?id=${encodeURIComponent(x.c.animeId)}" title="${esc(x.c.name)}"${x.cur ? ' aria-current="true"' : ""}>${safeUrl(x.c.imgUrl) ? `<img src="${esc(x.c.imgUrl)}" alt="" loading="lazy">` : ""}<b>${esc(x.l)}</b></a>`).join("");
+}
