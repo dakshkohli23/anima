@@ -354,3 +354,4 @@ html,body{overflow-x:hidden}
 .eplist::-webkit-scrollbar,.chars::-webkit-scrollbar{width:8px;height:8px}
 .eplist::-webkit-scrollbar-thumb,.chars::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#A7E1E3,#64CACC);border-radius:8px;border:0}
 .eplist::-webkit-scrollbar-track,.chars::-webkit-scrollbar-track{background:transparent}
+.eplist .ep .eth{display:none!important}

@@ -114,7 +114,7 @@ function fillRange() {
   const seenSet = seen();
   $("eplist").innerHTML = eps.slice(range * CHUNK, (range + 1) * CHUNK).map((e) => {
     const ok = e.server1 || e.server2 || e.video || zAny(), im = safeUrl(e.image), done = seenSet.has(a.animeId + ":" + e.number);
-    return `<li><button class="ep${e.number === ep ? " active" : ""}${done ? " visited" : ""}${ok ? "" : " soon"}" data-ep="${e.number}" title="${esc(e.title || "Episode " + e.number)}${ok ? "" : " (coming soon)"}">${im ? `<span class="eth"><img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<span class="n">${e.number}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : " <small>soon</small>"}</span>${done ? '<i class="icon-check ck" aria-hidden="true"></i>' : '<i class="icon-play pl" aria-hidden="true"></i>'}</button></li>`;
+    return `<li><button class="ep${e.number === ep ? " active" : ""}${done ? " visited" : ""}${ok ? "" : " soon"}" data-ep="${e.number}" title="${esc(e.title || "Episode " + e.number)}${ok ? "" : " (coming soon)"}"><span class="n">${e.number}</span><span class="t">${esc(e.title || "Episode " + e.number)}${ok ? "" : " <small>soon</small>"}</span>${done ? '<i class="icon-check ck" aria-hidden="true"></i>' : '<i class="icon-play pl" aria-hidden="true"></i>'}</button></li>`;
   }).join("");
   const act = $("eplist").querySelector(".ep.active"); if (act && $("eplist").scrollTo) { const box = $("eplist"); box.scrollTop = Math.max(0, act.offsetTop - box.clientHeight / 2 + act.clientHeight / 2 - box.offsetTop); }
 }

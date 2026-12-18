@@ -335,3 +335,4 @@ body.wpg .king-header .brand{flex:none}
 .wt-left{position:relative}
 #eplist.grid .ep{height:44px;padding:0;justify-content:center}
 #eplist.grid .ep .n{pointer-events:none}
+#eplist .ep .eth,.eplist .ep .eth{display:none!important}
