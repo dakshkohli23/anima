@@ -336,3 +336,13 @@ body.wpg .king-header .brand{flex:none}
 #eplist.grid .ep{height:44px;padding:0;justify-content:center}
 #eplist.grid .ep .n{pointer-events:none}
 #eplist .ep .eth,.eplist .ep .eth{display:none!important}
+
+/* seasons: own section under the player */
+.seasbar{padding:14px 16px 16px}
+.seasbar[hidden]{display:none}
+.sch-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin;scrollbar-color:#64CACC transparent}
+.seasbar .sch{height:44px;padding:0 18px 0 5px;font-size:13.5px;gap:10px;background:#EAF3F5;border:1px solid #D5E6EA;color:#1C2A37}
+.seasbar .sch img{width:34px;height:34px}
+.seasbar .sch:not(:has(img)){padding-left:18px}
+.seasbar .sch:hover{background:#DDF1F3;border-color:#64CACC}
+.seasbar .sch.on{background:linear-gradient(135deg,#A7E1E3,#64CACC);border-color:#64CACC;color:#0f2838}

@@ -77,7 +77,6 @@ function layout(lib) {
         <aside class="wt-eps" id="episodes">
           <div class="eh"><h2><i class="icon-clapperboard" aria-hidden="true"></i> Episodes <small>${eps.length} aired</small></h2>
             <div class="seg" id="epview" role="group" aria-label="Episode layout"><button type="button" data-v="grid"${matchMedia("(max-width:700px)").matches ? ' class="on"' : ""} title="Numbers"><i class="icon-layout-grid"></i></button><button type="button" data-v="list"${matchMedia("(max-width:700px)").matches ? "" : ' class="on"'} title="Names"><i class="icon-list"></i></button></div></div>
-          <div class="eseas" id="eseas" hidden></div>
           <div class="etools"><form id="goto"><i class="icon-search" aria-hidden="true"></i><input id="gn" inputmode="numeric" maxlength="5" placeholder="Jump to episode…" aria-label="Go to episode"><button class="go" type="submit" aria-label="Go"><i class="icon-arrow-right"></i></button></form>
             <div class="range">${eps.length > CHUNK ? '<button id="rprev" aria-label="Previous range"><i class="icon-chevron-left"></i></button>' : ""}<select id="range" aria-label="Episode range"${eps.length > CHUNK ? "" : " hidden"}></select>${eps.length > CHUNK ? '<button id="rnext" aria-label="Next range"><i class="icon-chevron-right"></i></button>' : ""}</div></div>
           <ul class="episodes ${matchMedia("(max-width:700px)").matches ? "grid" : "list"}" id="eplist"></ul>
@@ -86,6 +85,7 @@ function layout(lib) {
     </div>
   </section>
   <div class="wt-body">
+    <section class="wcard seasbar" id="eseas" hidden></section>
     <section class="wcard winfo"><div class="wposter">${safeUrl(a.imgUrl) ? `<img src="${esc(a.imgUrl)}" alt="${esc(a.name)}">` : ""}</div>
       <div class="wtext"><h1>${esc(a.name)}</h1>${a.jname && a.jname !== a.name ? `<div class="alias">${esc([a.jname, ...(a.synonyms || [])].join(", "))}</div>` : ""}
         <div class="a3-chips">${a.score ? `<span class="cc sc"><i class="icon-star"></i>${(Number(a.score) / 10).toFixed(1)}</span>` : ""}${stLabel ? `<span class="cc st${stt === "RELEASING" ? " live" : ""}"><i class="dot"></i>${esc(stLabel)}</span>` : ""}${a.type ? `<span class="cc"><i class="icon-tv"></i>${esc(String(a.type).toUpperCase())}</span>` : ""}${a.duration ? `<span class="cc"><i class="icon-clock"></i>${esc(a.duration)} min</span>` : ""}<span class="cc hd">HD</span>${a.sub ? `<span class="cc l-sub"><i class="icon-captions"></i>Sub ${esc(a.sub)}</span>` : ""}${a.dub ? `<span class="cc l-dub"><i class="icon-mic"></i>Dub ${esc(a.dub)}</span>` : ""}${a.hindi ? `<span class="cc l-hin"><i class="icon-languages"></i>Hindi ${esc(a.hindi)}</span>` : ""}</div>
@@ -465,5 +465,5 @@ function seasonChips(own, d) {
   let n = 0, mv = 0;
   items.forEach((x) => { const f = String(x.f).toUpperCase(); x.l = f === "TV" || f === "TV_SHORT" ? "S" + ++n : f === "MOVIE" ? (items.filter((z) => String(z.f).toUpperCase() === "MOVIE").length > 1 ? "Movie " + ++mv : "Movie") : f === "SPECIAL" ? "Special" : f || "Other"; });
   box.hidden = false;
-  box.innerHTML = items.map((x) => `<a class="sch${x.cur ? " on" : ""}" href="watch?id=${encodeURIComponent(x.c.animeId)}" title="${esc(x.c.name)}"${x.cur ? ' aria-current="true"' : ""}>${safeUrl(x.c.imgUrl) ? `<img src="${esc(x.c.imgUrl)}" alt="" loading="lazy">` : ""}<b>${esc(x.l)}</b></a>`).join("");
+  box.innerHTML = `<div class="rh"><h2 class="serif"><i class="icon-layers" aria-hidden="true"></i> Seasons</h2><span>${items.length}</span></div><div class="sch-row">` + items.map((x) => `<a class="sch${x.cur ? " on" : ""}" href="watch?id=${encodeURIComponent(x.c.animeId)}" title="${esc(x.c.name)}"${x.cur ? ' aria-current="true"' : ""}>${safeUrl(x.c.imgUrl) ? `<img src="${esc(x.c.imgUrl)}" alt="" loading="lazy">` : ""}<b>${esc(x.l)}</b></a>`).join("") + "</div>";
 }
