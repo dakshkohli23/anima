@@ -101,7 +101,7 @@ function render() {
           <div class="rh"><h2 class="serif"><i class="icon-clapperboard" aria-hidden="true"></i> Episodes</h2><span>${playable.length} available${eps.length !== playable.length ? " · " + (eps.length - playable.length) + " soon" : ""}</span></div>
           ${resume ? `<a class="resume" href="${WATCH_PAGE}?id=${encodeURIComponent(a.animeId)}&ep=${first.number}"><span class="rp"><i class="icon-play" aria-hidden="true"></i></span><span class="rt"><small>Continue watching</small><b>Episode ${esc(first.number)}${first.title ? " · " + esc(first.title) : ""}</b></span><i class="icon-chevron-right" aria-hidden="true"></i></a>` : ""}
           <div class="eptools">
-            <div class="seg" id="epview" role="group" aria-label="Episode layout"><button type="button" data-v="grid" class="on" title="Numbers"><i class="icon-layout-grid"></i></button><button type="button" data-v="list" title="List"><i class="icon-list"></i></button>${eps.some((e) => safeUrl(e.image)) ? '<button type="button" data-v="thumb" title="Thumbnails"><i class="icon-images"></i></button>' : ""}</div>
+            <div class="seg" id="epview" role="group" aria-label="Episode layout"><button type="button" data-v="grid" class="on" title="Numbers"><i class="icon-layout-grid"></i></button><button type="button" data-v="list" title="List"><i class="icon-list"></i></button></div>
             <label class="jump"><i class="icon-search" aria-hidden="true"></i><input id="epq" type="search" inputmode="numeric" placeholder="Jump to episode…" autocomplete="off"></label>
             <div class="rng" id="eprng"></div>
           </div>
