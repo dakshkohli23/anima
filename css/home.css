@@ -284,3 +284,22 @@
   .quick-wrap{margin-top:-40px}
 }
 @media(max-width:400px){.cf{height:220px}.cf-card{width:112px}}
+
+/* live weather chip in the search card */
+.quick{position:relative}
+.wx{position:relative;display:flex;justify-content:center;margin:0 0 12px;z-index:3}
+.wx-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 14px;border-radius:999px;border:1px solid rgba(60,143,168,.28);background:rgba(255,255,255,.7);color:#1C2A37;font:700 13px Nunito,sans-serif;cursor:pointer;transition:.18s}
+.wx-chip:hover{background:#fff;border-color:#64CACC;box-shadow:0 6px 18px rgba(60,143,168,.2)}
+.wx-chip>i{font-size:18px;color:#3C8FA8;flex:none}.wx-chip b{font-size:15px;font-weight:900}
+.wx-city{font-weight:800}.wx-mute{color:#5b7585;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-mute i{font-size:12px;vertical-align:-1px;margin-right:2px}
+.wx-pop{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));padding:12px;border-radius:18px;background:#fff;border:1px solid #cfe3e8;box-shadow:0 20px 50px rgba(30,70,90,.3);text-align:left}
+.wx-pop form{display:flex;align-items:center;gap:8px;background:#EAF3F5;border-radius:12px;padding:0 8px 0 12px}
+.wx-pop input{flex:1;min-width:0;height:42px;border:0;background:none;font:700 14px Nunito,sans-serif;color:#1C2A37;outline:none}
+.wx-x{border:0;background:none;width:30px;height:30px;border-radius:50%;cursor:pointer;color:#5b7585}
+.wx-res{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px;max-height:240px;overflow:auto}
+.wx-res button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:9px 10px;border-radius:10px;font:600 13px Nunito,sans-serif;color:#1C2A37;cursor:pointer}
+.wx-res button:hover{background:#EAF3F5}.wx-res span{color:#5b7585;font-size:12px;margin-left:auto;white-space:nowrap}
+.wx-note{padding:8px 10px;color:#5b7585;font-size:13px}
+.wx-clear{margin-top:6px;border:0;background:none;color:#b4233f;font:800 12px Nunito,sans-serif;cursor:pointer;padding:6px 10px}
+@media(max-width:600px){.wx-more{display:none}.wx-chip{padding:7px 12px}}

@@ -1,4 +1,5 @@
 import { mountSchedule } from "./schedule.js";
+import { mountWeather } from "./weather.js";
 import { $, esc, safeUrl, genresOf, plain, card, row, init, loadLibrary, fail, getWL, setWL } from "./common.js";
 
 const PAGE = 36;
@@ -39,12 +40,13 @@ function renderSpotlight() {
   for (const c of lib) for (const g of genresOf(c)) genreCount.set(g, (genreCount.get(g) || 0) + 1);
   const gtop = [...genreCount].sort((x, y) => y[1] - x[1]).slice(0, 6);
   const quick = `<div class="container quick-wrap"><div class="quick gl">
+      <div class="wx" id="wx"></div>
       <p class="eyebrow">${lib.length} titles • ${genreCount.size} genres</p>
       <h2>What are we watching today?</h2>
       <form class="qform" action="browse" role="search"><i class="icon-search" aria-hidden="true"></i><input name="q" type="search" placeholder="Search anime, movies, genres..." maxlength="80" aria-label="Search anime" autocomplete="off"><button class="btn p" type="submit">Search</button></form>
       <div class="qchips">${gtop.map(([g]) => `<a href="browse?genre=${encodeURIComponent(g)}">${esc(g)}</a>`).join("")}<button type="button" class="surprise" id="surprise"><i class="icon-dices" aria-hidden="true"></i> Surprise me</button></div>
     </div></div>`;
-  if (!picks.length) { box.innerHTML = quick; return; }
+  if (!picks.length) { box.innerHTML = quick; mountWeather($("wx")); return; }
   const n = picks.length, pad = (x) => String(x).padStart(2, "0");
   const ring = (s) => { const p = Math.max(0, Math.min(100, Number(s) || 0)); return `<span class="ring" style="--p:${p}"><b>${p}</b><small>%</small></span>`; };
   box.innerHTML = `<section id="spotlight-anime" aria-label="Trending spotlight"><div class="swiper hero3" tabindex="-1">
@@ -71,6 +73,7 @@ function renderSpotlight() {
     </div>
     ${n > 1 ? `<div class="h3-ctrl"><button class="nav prev" aria-label="Previous"><i class="icon-arrow-left" aria-hidden="true"></i></button><div class="cnt"><b id="h3n">01</b><span>/ ${pad(n)}</span></div><div class="bar"><span class="fill"></span></div><button class="nav next" aria-label="Next"><i class="icon-arrow-right" aria-hidden="true"></i></button></div>` : ""}
   </div></section>${quick}`;
+  mountWeather($("wx"));
   const st = box.querySelector(".swiper");
   placeCards();
   if (matchMedia("(hover:hover)").matches) { const cf = box.querySelector(".cf"); st.addEventListener("mousemove", (e) => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; cf.style.transform = `perspective(1200px) rotateY(${x * -8}deg) rotateX(${y * 6}deg)`; }); st.addEventListener("mouseleave", () => { cf.style.transform = ""; }); }
