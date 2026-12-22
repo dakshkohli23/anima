@@ -1,0 +1,30 @@
+.chp{padding-top:22px}
+.back{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#2B6F8A;text-decoration:none;margin-bottom:14px}
+.back:hover{text-decoration:underline}
+.chsk{height:360px;border-radius:28px;background:linear-gradient(90deg,#e6f0f2,#f4fafb,#e6f0f2);background-size:200% 100%;animation:tsk 1.2s linear infinite}
+.chhero{display:grid;grid-template-columns:260px minmax(0,1fr);gap:30px;padding:26px;border-radius:30px;align-items:start;box-shadow:0 24px 60px rgba(60,143,168,.22)}
+.chpic{border-radius:24px;overflow:hidden;aspect-ratio:3/4;background:linear-gradient(160deg,#cfe4e8,#a9cdd6);box-shadow:0 18px 40px rgba(40,90,110,.35)}
+.chpic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.chinfo{min-width:0}
+.chinfo .eyebrow{display:flex;align-items:center;gap:7px;width:max-content;font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#2B6F8A;margin:0}
+.chinfo h1{font-size:clamp(28px,4vw,44px);line-height:1.1;font-weight:900;margin:8px 0 2px;color:#1C2A37;overflow-wrap:anywhere}
+.chjp{font-size:17px;font-weight:700;color:#5f7b89;margin:0 0 14px}
+.chchips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;background:#EBF3F5;border:1px solid #dbe8ec;font-weight:800;font-size:13px;color:#1C2A37}
+.chip small{font-size:11px;font-weight:800;color:#5f7b89;text-transform:uppercase;letter-spacing:.06em}
+.chip.chfav{background:#ffe6ed;border-color:#ffc6d5;color:#b4233f}.chip.chfav i{color:#e0446f}
+.chalt{margin:14px 0 0;font-size:13.5px;color:#4b6b7a;font-weight:600}.chalt b{color:#1C2A37;margin-right:6px}
+.chdesc{margin-top:16px;font-size:15px;line-height:1.7;color:#2c3e4a;max-height:9.5em;overflow:hidden;position:relative}
+.chdesc:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3em;background:linear-gradient(0deg,rgba(247,252,252,.95),transparent);pointer-events:none}
+.chdesc.open{max-height:none}
+.chmore{margin-top:8px;border:0;background:none;color:#2B6F8A;font:900 13.5px Nunito,sans-serif;cursor:pointer;padding:6px 0}
+.chmore[hidden]{display:none}
+.chh{display:flex;align-items:center;gap:10px;margin:34px 0 4px;font-size:21px;font-weight:900;color:#1C2A37}
+.chh i{color:#2B6F8A}.chh span{font-size:13px;font-weight:800;color:#5f7b89;background:#EBF3F5;border-radius:999px;padding:3px 11px}
+.chmedia .rtag{position:absolute;left:8px;top:8px;z-index:2;padding:4px 10px;border-radius:999px;background:rgba(10,30,42,.72);backdrop-filter:blur(6px);color:#fff;font-weight:800;font-size:11.5px}
+.vagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.va{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;background:rgba(255,255,255,.9);border:1px solid #fff;box-shadow:0 8px 22px rgba(60,143,168,.14);min-width:0}
+.va img,.va>i{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:#cfe4e8}
+.va b{display:block;font-weight:900;font-size:14.5px;color:#1C2A37}.va span{font-size:12.5px;color:#5f7b89;font-weight:700}
+.va div{min-width:0}
+@media(max-width:760px){.chhero{grid-template-columns:1fr;padding:18px;gap:18px;justify-items:center;text-align:center}.chpic{width:min(220px,62%)}.chinfo .eyebrow{margin:0 auto}.chchips{justify-content:center}.chdesc{text-align:left}.chh{font-size:18px}}

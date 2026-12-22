@@ -31,7 +31,7 @@ async function getList(key, fetcher) {
   const byAl = new Map(lib.filter((c) => c.anilistId).map((c) => [String(c.anilistId), c]));
   let sort = "score";
   const head = (sub) => `<div class="head"><div class="title"><i class="${CHARS ? "icon-crown" : "icon-trophy"}" aria-hidden="true"></i> ${CHARS ? "Top 100 Characters" : "Top 100 Anime"}</div><span class="count">${sub}</span></div>`;
-  const skeleton = () => `<section class="browse top">${head("Loading…")}<div class="toplist">${Array.from({ length: 8 }, () => '<div class="tr sk"></div>').join("")}</div></section>`;
+  const skeleton = () => `<section class="browse top">${head("Loading…")}<div class="topgrid">${Array.from({ length: 12 }, () => '<div class="tc sk"></div>').join("")}</div></section>`;
 
   async function show() {
     box.innerHTML = skeleton();
@@ -41,21 +41,20 @@ async function getList(key, fetcher) {
         : await getList("anime_" + sort, async (p) => (await gql(Q_ANIME, { p, s: [SORTS[sort][0]] })).Page.media);
     } catch (e) { fail("top", e); box.innerHTML = `<section class="browse top">${head("")}<div class="empty"><h2>Couldn't load the list</h2><p>AniList isn't reachable right now. Please try again in a minute.</p><p style="margin-top:16px"><button class="btn p" id="retry">Try again</button></p></div></section>`; return; }
     const tabs = CHARS ? "" : `<div class="ttabs" role="tablist">${Object.entries(SORTS).map(([k, v]) => `<button type="button" role="tab" data-sort="${k}" aria-selected="${k === sort}" class="${k === sort ? "on" : ""}">${v[1]}</button>`).join("")}</div>`;
+    const medal = (i) => (i < 3 ? " m" + (i + 1) : "");
     const rows = CHARS ? items.map((c, i) => {
-      const m = c.media?.nodes?.[0], mt = m ? (m.title.english || m.title.romaji) : "", lc = m ? byAl.get(String(m.id)) : null;
-      return `<div class="tr ch"><span class="rk r${i < 3 ? i + 1 : 0}">${i + 1}</span><div class="tp round">${safeUrl(c.image?.large) ? `<img src="${esc(c.image.large)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
-        <div class="tin"><b class="tn">${esc(c.name.full)}</b>${c.name.native ? `<span class="tj">${esc(c.name.native)}</span>` : ""}<div class="tm">${mt ? (lc ? `<a class="tag lib" href="anime?id=${encodeURIComponent(lc.animeId)}"><i class="icon-play" aria-hidden="true"></i> ${esc(mt)}</a>` : `<span class="tag">${esc(mt)}</span>`) : ""}</div></div>
-        <div class="tsc"><i class="icon-heart" aria-hidden="true"></i><b>${fmt(c.favourites || 0)}</b><small>favourites</small></div></div>`;
+      const m = c.media?.nodes?.[0], mt = m ? (m.title.english || m.title.romaji) : "";
+      return `<a class="tc ch${medal(i)}" href="character?id=${c.id}" title="${esc(c.name.full)}"><div class="tcp">${safeUrl(c.image?.large) ? `<img src="${esc(c.image.large)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="rk">${i + 1}</span><span class="fav"><i class="icon-heart" aria-hidden="true"></i>${fmt(c.favourites || 0)}</span></div>
+        <div class="tcb"><b class="tn">${esc(c.name.full)}</b>${c.name.native ? `<span class="tj">${esc(c.name.native)}</span>` : ""}${mt ? `<span class="tfrom">${esc(mt)}</span>` : ""}</div></a>`;
     }) : items.map((a, i) => {
       const t = a.title.english || a.title.romaji, lc = byAl.get(String(a.id)), sc = a.averageScore ? (a.averageScore / 10).toFixed(1) : "–";
-      const inner = `<div class="tp">${safeUrl(a.coverImage?.large) ? `<img src="${esc(a.coverImage.large)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>`;
-      return `<div class="tr"><span class="rk r${i < 3 ? i + 1 : 0}">${i + 1}</span>${lc ? `<a class="tpl" href="anime?id=${encodeURIComponent(lc.animeId)}">${inner}</a>` : inner}
-        <div class="tin">${lc ? `<a class="tn" href="anime?id=${encodeURIComponent(lc.animeId)}">${esc(t)}</a>` : `<b class="tn">${esc(t)}</b>`}
-          <div class="tm"><span class="tag">${esc(FMT[a.format] || a.format || "")}</span>${a.seasonYear ? `<span class="tag">${a.seasonYear}</span>` : ""}${a.episodes ? `<span class="tag">${a.episodes} ep</span>` : ""}${(a.genres || []).slice(0, 3).map((g) => `<span class="tag g">${esc(g)}</span>`).join("")}</div></div>
-        <div class="tsc">${lc ? `<a class="btn p sm" href="anime?id=${encodeURIComponent(lc.animeId)}"><i class="icon-play" aria-hidden="true"></i> Watch</a>` : '<span class="nolib">Not in library</span>'}<div class="sc"><i class="icon-star" aria-hidden="true"></i><b>${sc}</b></div></div></div>`;
+      const meta = [FMT[a.format] || a.format || "", a.seasonYear || "", a.episodes ? a.episodes + " ep" : ""].filter(Boolean).join(" · ");
+      const inner = `<div class="tcp">${safeUrl(a.coverImage?.large) ? `<img src="${esc(a.coverImage.large)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="rk">${i + 1}</span><span class="fav sc"><i class="icon-star" aria-hidden="true"></i>${sc}</span>${lc ? '<span class="inlib"><i class="icon-play" aria-hidden="true"></i> Watch</span>' : ""}</div>
+        <div class="tcb"><b class="tn">${esc(t)}</b><span class="tj">${esc(meta)}</span><span class="tg">${esc((a.genres || []).slice(0, 2).join(" · "))}</span></div>`;
+      return lc ? `<a class="tc${medal(i)} lib" href="anime?id=${encodeURIComponent(lc.animeId)}" title="${esc(t)}">${inner}</a>` : `<div class="tc${medal(i)} off" title="${esc(t)} — not in library">${inner}</div>`;
     });
     const inLib = CHARS ? 0 : items.filter((a) => byAl.has(String(a.id))).length;
-    box.innerHTML = `<section class="browse top">${head(CHARS ? "by AniList favourites" : `${inLib} in your library`)}${tabs}<div class="toplist">${rows.join("")}</div><p class="tsrc">Data from AniList · refreshed hourly</p></section>`;
+    box.innerHTML = `<section class="browse top">${head(CHARS ? "by AniList favourites" : `${inLib} in your library`)}${tabs}<div class="topgrid">${rows.join("")}</div><p class="tsrc">Data from AniList · refreshed hourly</p></section>`;
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-sort]"); if (t && t.dataset.sort !== sort) { sort = t.dataset.sort; show(); }
