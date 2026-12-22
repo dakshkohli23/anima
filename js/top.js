@@ -3,7 +3,7 @@ import { $, esc, safeUrl, init, loadLibrary, fail, MONTHS } from "./common.js";
 
 const here = (location.pathname.split("/").pop() || "").replace(/\.html$/, "");
 const CHARS = here === "top-characters";
-const Q_ANIME = `query($p:Int,$s:[MediaSort]){Page(page:$p,perPage:50){media(type:ANIME,sort:$s,isAdult:false){id format episodes seasonYear averageScore popularity genres status title{romaji english} coverImage{large color}}}}`;
+const Q_ANIME = `query($p:Int,$s:[MediaSort]){Page(page:$p,perPage:50){media(type:ANIME,sort:$s,isAdult:false){id format episodes duration season seasonYear averageScore popularity favourites genres status studios(isMain:true){nodes{name}} title{romaji english native} coverImage{large color}}}}`;
 const Q_CHAR = `query($p:Int){Page(page:$p,perPage:50){characters(sort:FAVOURITES_DESC){id favourites name{full native} image{large} gender age bloodType dateOfBirth{month day} media(perPage:1,sort:POPULARITY_DESC){edges{characterRole voiceActors(language:JAPANESE,sort:RELEVANCE){name{full}} node{id title{romaji english}}}}}}}`;
 const SORTS = { score: ["SCORE_DESC", "Top rated"], pop: ["POPULARITY_DESC", "Most popular"], trend: ["TRENDING_DESC", "Trending"] };
 const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K" : String(n);
@@ -38,7 +38,7 @@ async function getList(key, fetcher) {
     let items;
     try {
       items = CHARS ? await getList("chars2", async (p) => (await gql(Q_CHAR, { p })).Page.characters)
-        : await getList("anime_" + sort, async (p) => (await gql(Q_ANIME, { p, s: [SORTS[sort][0]] })).Page.media);
+        : await getList("anime2_" + sort, async (p) => (await gql(Q_ANIME, { p, s: [SORTS[sort][0]] })).Page.media);
     } catch (e) { fail("top", e); box.innerHTML = `<section class="browse top">${head("")}<div class="empty"><h2>Couldn't load the list</h2><p>AniList isn't reachable right now. Please try again in a minute.</p><p style="margin-top:16px"><button class="btn p" id="retry">Try again</button></p></div></section>`; return; }
     const tabs = CHARS ? "" : `<div class="ttabs" role="tablist">${Object.entries(SORTS).map(([k, v]) => `<button type="button" role="tab" data-sort="${k}" aria-selected="${k === sort}" class="${k === sort ? "on" : ""}">${v[1]}</button>`).join("")}</div>`;
     const medal = (i) => (i < 3 ? " m" + (i + 1) : "");
@@ -52,9 +52,14 @@ async function getList(key, fetcher) {
         <div class="tcb"><b class="tn">${esc(c.name.full)}</b>${c.name.native ? `<span class="tj">${esc(c.name.native)}</span>` : ""}<div class="dls">${line("clapperboard", mt, "an")}${line("mic", va)}${line(gi, gl)}${line("cake", bd)}</div></div></a>`;
     }) : items.map((a, i) => {
       const t = a.title.english || a.title.romaji, lc = byAl.get(String(a.id)), sc = a.averageScore ? (a.averageScore / 10).toFixed(1) : "–";
-      const meta = [FMT[a.format] || a.format || "", a.seasonYear || "", a.episodes ? a.episodes + " ep" : ""].filter(Boolean).join(" · ");
-      const inner = `<div class="tcp">${safeUrl(a.coverImage?.large) ? `<img src="${esc(a.coverImage.large)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="rk">${i + 1}</span><span class="fav sc"><i class="icon-star" aria-hidden="true"></i>${sc}</span>${lc ? '<span class="inlib"><i class="icon-play" aria-hidden="true"></i> Watch</span>' : ""}</div>
-        <div class="tcb"><b class="tn">${esc(t)}</b><span class="tj">${esc(meta)}</span><span class="tg">${esc((a.genres || []).slice(0, 2).join(" · "))}</span></div>`;
+      const line = (ic, txt, cls = "") => txt ? `<span class="dl ${cls}"><i class="icon-${ic}" aria-hidden="true"></i><em>${esc(txt)}</em></span>` : "";
+      const fm = FMT[a.format] || a.format || "", fmeta = [fm, a.episodes ? a.episodes + " ep" : "", a.duration ? a.duration + " min" : ""].filter(Boolean).join(" · ");
+      const se = [a.season ? a.season[0] + a.season.slice(1).toLowerCase() : "", a.seasonYear || ""].filter(Boolean).join(" ");
+      const studio = a.studios?.nodes?.[0]?.name || "";
+      const st = a.status === "RELEASING" ? ["Airing", "live"] : a.status === "NOT_YET_RELEASED" ? ["Upcoming", "soon"] : a.status === "FINISHED" ? ["Finished", "done"] : null;
+      const gen = (a.genres || []).slice(0, 2);
+      const inner = `<div class="tcp">${safeUrl(a.coverImage?.large) ? `<img src="${esc(a.coverImage.large)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="rk">${i + 1}</span>${st ? `<span class="rtag st ${st[1]}">${st[1] === "live" ? "<s></s>" : ""}${st[0]}</span>` : ""}<span class="fav sc"><i class="icon-star" aria-hidden="true"></i>${sc}</span>${lc ? '<span class="inlib"><i class="icon-play" aria-hidden="true"></i> Watch</span>' : ""}</div>
+        <div class="tcb"><b class="tn">${esc(t)}</b>${a.title.native ? `<span class="tj">${esc(a.title.native)}</span>` : ""}<div class="dls">${line("tv", fmeta, "an")}${line("calendar", se)}${line("building-2", studio)}${line("users", a.popularity ? fmt(a.popularity) + " members" : "")}${line("heart", a.favourites ? fmt(a.favourites) + " favourites" : "", "hf")}</div>${gen.length ? `<div class="gens">${gen.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : ""}</div>`;
       return lc ? `<a class="tc${medal(i)} lib" href="anime?id=${encodeURIComponent(lc.animeId)}" title="${esc(t)}">${inner}</a>` : `<div class="tc${medal(i)} off" title="${esc(t)} — not in library">${inner}</div>`;
     });
     const inLib = CHARS ? 0 : items.filter((a) => byAl.has(String(a.id))).length;

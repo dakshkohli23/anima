@@ -40,3 +40,12 @@ a.tc:hover .tn{color:#2B6F8A}
 .dl em{font-style:normal;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dl.an{color:#1C2A37;font-weight:800}
 .dl .icon-mars{color:#3b82d6}.dl .icon-venus{color:#e0589c}.dl .icon-cake{color:#f08a3c}.dl .icon-mic{color:#8a63d2}
+
+/* anime card details */
+.dl .icon-tv{color:#3C8FA8}.dl .icon-calendar{color:#f08a3c}.dl .icon-building-2{color:#8a63d2}.dl .icon-users{color:#2f9e7a}.dl .icon-heart{color:#ff6b8f}
+.rtag.st{display:inline-flex;align-items:center;gap:6px}
+.rtag.st.live{background:rgba(22,140,96,.9)}.rtag.st.soon{background:rgba(214,130,30,.92)}
+.rtag.st s{width:7px;height:7px;border-radius:50%;background:#7dffc2;box-shadow:0 0 0 0 rgba(125,255,194,.8);animation:stp 1.4s infinite;text-decoration:none}
+@keyframes stp{70%{box-shadow:0 0 0 6px rgba(125,255,194,0)}100%{box-shadow:0 0 0 0 rgba(125,255,194,0)}}
+.gens{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.gens span{padding:3px 9px;border-radius:999px;background:rgba(100,202,204,.18);color:#2B6F8A;font-size:11px;font-weight:800;white-space:nowrap}

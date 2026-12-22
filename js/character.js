@@ -65,7 +65,6 @@ const desc = (t) => esc(String(t || "").replace(/~!.*?!~/gs, "").replace(/<[^>]*
         </div>
         <div class="chchips">${facts.map((f) => { const k = f[0], ic = k === "Gender" ? (/^f/i.test(f[1]) ? "venus" : /^m/i.test(f[1]) ? "mars" : "user") : k === "Age" ? "hourglass" : k === "Birthday" ? "cake" : "droplet"; return `<span class="chip"><i class="icon-${ic}" aria-hidden="true"></i><small>${esc(k)}</small> ${esc(f[1])}</span>`; }).join("")}</div>
         ${alts.length ? `<p class="chalt"><i class="icon-tag" aria-hidden="true"></i> <b>Also known as</b> ${alts.map(esc).join(" · ")}</p>` : ""}
-        ${safeUrl(c.siteUrl) ? `<a class="chlink" href="${esc(c.siteUrl)}" target="_blank" rel="noopener noreferrer"><i class="icon-external-link" aria-hidden="true"></i> View on AniList</a>` : ""}
       </div>
     </div>
     ${attrs.length ? `<h2 class="chh"><i class="icon-id-card" aria-hidden="true"></i> Profile</h2>
