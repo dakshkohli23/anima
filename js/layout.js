@@ -60,13 +60,13 @@ export function renderLayout(ctx) {
         <li class="has-dd" id="dd-genres-w" hidden><a class="king-head-nav-a" href="browse" aria-haspopup="true"><i class="icon-tags" aria-hidden="true"></i> Genres <small><i class="icon-chevron-down" aria-hidden="true"></i></small></a>
           <div class="king-nav-dropdown"><div class="cols" id="dd-genres"></div></div></li>
         <li id="nav-az" hidden><a class="king-head-nav-a" href="browse?az=*"${here === "browse" && params.get("az") ? ' aria-current="page"' : ""}><i class="icon-arrow-down-a-z" aria-hidden="true"></i> A-Z List</a></li>
-        <li><a class="king-head-nav-a" href="home#editor"><i class="icon-sparkles" aria-hidden="true"></i> Spotlight</a></li>
         <li><a class="king-head-nav-a" href="editor-pick"><i class="icon-award" aria-hidden="true"></i> Editor's Pick</a></li>
-        <li><a class="king-head-nav-a" href="watchlist"${cur("watchlist")}><i class="icon-heart" aria-hidden="true"></i> Watchlist</a></li>
-        <li><a class="king-head-nav-a" href="history"${cur("history")}><i class="icon-history" aria-hidden="true"></i> History</a></li>
+        <li><a class="king-head-nav-a" href="top-anime"${cur("top-anime")}><i class="icon-trophy" aria-hidden="true"></i> Top 100 Anime</a></li>
+        <li><a class="king-head-nav-a" href="top-characters"${cur("top-characters")}><i class="icon-crown" aria-hidden="true"></i> Top 100 Characters</a></li>
       </ul></nav>
       <div class="sp"></div>
       <button class="hsearch" id="hsbtn" type="button" aria-label="Search anime" aria-haspopup="dialog"><i class="icon-search" aria-hidden="true"></i><span>Search</span><kbd>Ctrl K</kbd></button>
+      <a class="hicon" href="watchlist" aria-label="Watchlist" title="Watchlist"${cur("watchlist")}><i class="icon-heart" aria-hidden="true"></i></a>
       <div class="menu">
         <button class="avatar header-login" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${esc(name.trim().charAt(0).toUpperCase())}</button>
         <div class="pop" id="pop" role="menu">
@@ -78,7 +78,7 @@ export function renderLayout(ctx) {
       </div>
     </div>
     <nav class="king-leftmenu" id="mmenu" aria-label="Menu" hidden>
-      <a href="home">Home</a><a href="browse?az=*">A-Z List</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a href="watchlist">Watchlist</a><a href="history">History</a><a href="request">Request</a>
+      <a href="home">Home</a><a href="browse?az=*">A-Z List</a><a href="editor-pick">Editor's Pick</a><a href="top-anime">Top 100 Anime</a><a href="top-characters">Top 100 Characters</a><a href="watchlist">Watchlist</a><a href="history">History</a><a href="request">Request</a>
       <div id="mm-types-w" hidden><h5>Types</h5><div class="chips" id="mm-types"></div></div>
       <div id="mm-genres-w" hidden><h5>Genres</h5><div class="chips" id="mm-genres"></div></div>
     </nav>
@@ -122,7 +122,7 @@ export function renderLayout(ctx) {
       <div class="inline-links" id="ft-az-w" hidden><label>A-Z List</label><div id="ft-az" class="ft-list"></div></div>
       <div class="inline-links" id="ft-types-w" hidden><label>Types</label><div id="ft-types" class="ft-list"></div></div>
       <div class="inline-links" id="ft-genres-w" hidden><label>Genres</label><div id="ft-genres" class="ft-list"></div></div>
-      <div class="foot-links"><a href="home">Home</a><a href="watchlist">Watchlist</a><a href="request">Request</a><a href="home#editor">Spotlight</a><a href="editor-pick">Editor's Pick</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="icon-message-circle" aria-hidden="true"></i> Share AniPulse</a></div>
+      <div class="foot-links"><a href="home">Home</a><a href="watchlist">Watchlist</a><a href="request">Request</a><a href="editor-pick">Editor's Pick</a><a href="top-anime">Top 100 Anime</a><a href="top-characters">Top 100 Characters</a><a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("Watch anime in HD on AniPulse\n\n" + location.origin + location.pathname.replace(/[^/]*$/, ""))}"><i class="icon-message-circle" aria-hidden="true"></i> Share AniPulse</a></div>
       <p class="disclaimer">AniPulse is a private, invite-only library. Titles are shown to approved members only.</p>
       <p class="copyright">© ${new Date().getFullYear()} AniPulse · members only</p>
     </div>

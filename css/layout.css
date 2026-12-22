@@ -375,3 +375,9 @@ button,.btn,.chip,.cc{-webkit-tap-highlight-color:transparent}
 }
 
 @media(max-width:1000px){.bnav{background:rgba(255,255,255,.94)!important}}
+
+/* watchlist icon next to search */
+.hicon{width:42px;height:42px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid rgba(60,143,168,.25);background:rgba(255,255,255,.75);color:var(--violet-deep,#2B6F8A);text-decoration:none;font-size:18px;transition:.18s;flex:none}
+.hicon:hover,.hicon[aria-current]{background:#fff;color:#e0446f;box-shadow:0 6px 18px rgba(60,143,168,.25);transform:translateY(-1px)}
+@media(max-width:1000px){.hicon{display:none}}
+.hsearch kbd{white-space:nowrap}
