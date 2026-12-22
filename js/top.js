@@ -1,10 +1,10 @@
 /* Top 100 Anime / Top 100 Characters — live from AniList, cached 1 hour. */
-import { $, esc, safeUrl, init, loadLibrary, fail } from "./common.js";
+import { $, esc, safeUrl, init, loadLibrary, fail, MONTHS } from "./common.js";
 
 const here = (location.pathname.split("/").pop() || "").replace(/\.html$/, "");
 const CHARS = here === "top-characters";
 const Q_ANIME = `query($p:Int,$s:[MediaSort]){Page(page:$p,perPage:50){media(type:ANIME,sort:$s,isAdult:false){id format episodes seasonYear averageScore popularity genres status title{romaji english} coverImage{large color}}}}`;
-const Q_CHAR = `query($p:Int){Page(page:$p,perPage:50){characters(sort:FAVOURITES_DESC){id favourites name{full native} image{large} gender media(perPage:1,sort:POPULARITY_DESC){nodes{id title{romaji english}}}}}}`;
+const Q_CHAR = `query($p:Int){Page(page:$p,perPage:50){characters(sort:FAVOURITES_DESC){id favourites name{full native} image{large} gender age bloodType dateOfBirth{month day} media(perPage:1,sort:POPULARITY_DESC){edges{characterRole voiceActors(language:JAPANESE,sort:RELEVANCE){name{full}} node{id title{romaji english}}}}}}}`;
 const SORTS = { score: ["SCORE_DESC", "Top rated"], pop: ["POPULARITY_DESC", "Most popular"], trend: ["TRENDING_DESC", "Trending"] };
 const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K" : String(n);
 const FMT = { TV: "TV", TV_SHORT: "TV Short", MOVIE: "Movie", OVA: "OVA", ONA: "ONA", SPECIAL: "Special", MUSIC: "Music" };
@@ -37,15 +37,19 @@ async function getList(key, fetcher) {
     box.innerHTML = skeleton();
     let items;
     try {
-      items = CHARS ? await getList("chars", async (p) => (await gql(Q_CHAR, { p })).Page.characters)
+      items = CHARS ? await getList("chars2", async (p) => (await gql(Q_CHAR, { p })).Page.characters)
         : await getList("anime_" + sort, async (p) => (await gql(Q_ANIME, { p, s: [SORTS[sort][0]] })).Page.media);
     } catch (e) { fail("top", e); box.innerHTML = `<section class="browse top">${head("")}<div class="empty"><h2>Couldn't load the list</h2><p>AniList isn't reachable right now. Please try again in a minute.</p><p style="margin-top:16px"><button class="btn p" id="retry">Try again</button></p></div></section>`; return; }
     const tabs = CHARS ? "" : `<div class="ttabs" role="tablist">${Object.entries(SORTS).map(([k, v]) => `<button type="button" role="tab" data-sort="${k}" aria-selected="${k === sort}" class="${k === sort ? "on" : ""}">${v[1]}</button>`).join("")}</div>`;
     const medal = (i) => (i < 3 ? " m" + (i + 1) : "");
     const rows = CHARS ? items.map((c, i) => {
-      const m = c.media?.nodes?.[0], mt = m ? (m.title.english || m.title.romaji) : "";
-      return `<a class="tc ch${medal(i)}" href="character?id=${c.id}" title="${esc(c.name.full)}"><div class="tcp">${safeUrl(c.image?.large) ? `<img src="${esc(c.image.large)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="rk">${i + 1}</span><span class="fav"><i class="icon-heart" aria-hidden="true"></i>${fmt(c.favourites || 0)}</span></div>
-        <div class="tcb"><b class="tn">${esc(c.name.full)}</b>${c.name.native ? `<span class="tj">${esc(c.name.native)}</span>` : ""}${mt ? `<span class="tfrom">${esc(mt)}</span>` : ""}</div></a>`;
+      const e0 = c.media?.edges?.[0], m = e0?.node, mt = m ? (m.title.english || m.title.romaji) : "", va = e0?.voiceActors?.[0]?.name?.full || "";
+      const g = String(c.gender || "").toLowerCase(), gi = g.startsWith("f") ? "venus" : g.startsWith("m") ? "mars" : "user";
+      const gl = [c.gender, c.age ? c.age + " yrs" : ""].filter(Boolean).join(" · "), bd = c.dateOfBirth?.month ? MONTHS[c.dateOfBirth.month - 1] + (c.dateOfBirth.day ? " " + c.dateOfBirth.day : "") : "";
+      const line = (ic, txt, cls = "") => txt ? `<span class="dl ${cls}"><i class="icon-${ic}" aria-hidden="true"></i><em>${esc(txt)}</em></span>` : "";
+      const role = e0?.characterRole === "MAIN" ? "Main" : e0?.characterRole === "SUPPORTING" ? "Supporting" : "";
+      return `<a class="tc ch${medal(i)}" href="character?id=${c.id}" title="${esc(c.name.full)}"><div class="tcp">${safeUrl(c.image?.large) ? `<img src="${esc(c.image.large)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="rk">${i + 1}</span>${role ? `<span class="rtag">${role}</span>` : ""}<span class="fav"><i class="icon-heart" aria-hidden="true"></i>${fmt(c.favourites || 0)}</span></div>
+        <div class="tcb"><b class="tn">${esc(c.name.full)}</b>${c.name.native ? `<span class="tj">${esc(c.name.native)}</span>` : ""}<div class="dls">${line("clapperboard", mt, "an")}${line("mic", va)}${line(gi, gl)}${line("cake", bd)}</div></div></a>`;
     }) : items.map((a, i) => {
       const t = a.title.english || a.title.romaji, lc = byAl.get(String(a.id)), sc = a.averageScore ? (a.averageScore / 10).toFixed(1) : "–";
       const meta = [FMT[a.format] || a.format || "", a.seasonYear || "", a.episodes ? a.episodes + " ep" : ""].filter(Boolean).join(" · ");
