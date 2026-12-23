@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="AniPulse, a private invite-only anime library" width="100%">
+<img src="banner.svg" alt="AniPulse, a private invite-only anime library" width="100%">
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-895efa?style=for-the-badge&logo=javascript&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-5a3fc0?style=for-the-badge&logo=firebase&logoColor=white) ![No build step](https://img.shields.io/badge/No_build_step-64cacc?style=for-the-badge) ![Invite only](https://img.shields.io/badge/Invite_only-17112f?style=for-the-badge)
 
