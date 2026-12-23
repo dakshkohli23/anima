@@ -430,9 +430,12 @@ async function alAdd(id) {
 
 /* ---------------- episode counts (cards) ---------------- */
 /* Sub = episodes released on AniList. Dub = highest episode with a working dub on ZokoAnime (found by hidden player checks). */
-async function updateCounts(withDub, quiet, onlyEmptyDub) {
-  const list = [...custom.values()].filter((m) => m.anilistId);
-  if (!list.length) return { changed: 0, dubbed: 0, total: 0 };
+async function updateCounts(withDub, quiet, onlyEmptyDub, force) {
+  /* Titles marked "done" (AniList FINISHED + every episode dubbed) never change again, so they are skipped completely. Shift-click "Update counts" to force a full re-check. */
+  const all = [...custom.values()].filter((m) => m.anilistId);
+  const list = force ? all : all.filter((m) => !m.done);
+  const skipped = all.length - list.length;
+  if (!list.length) { prog.start("Episode counts"); prog.end(`Nothing to check · ${skipped} finished titles are fully dubbed`, quiet); return { changed: 0, dubbed: 0, total: 0 }; }
   prog.start(quiet ? "Auto-updating episode counts" : "Updating episode counts");
   const W1 = withDub ? 0.3 : 1; /* share of the bar used by the AniList stage */
   const info = new Map();
@@ -449,8 +452,13 @@ async function updateCounts(withDub, quiet, onlyEmptyDub) {
     m._mal = x.idMal || 0;
     const rel = x.status === "FINISHED" ? (x.episodes || 0) : x.nextAiringEpisode ? x.nextAiringEpisode.episode - 1 : (x.episodes || 0);
     const sub = rel > 0 ? String(rel) : "", tot = x.episodes ? String(x.episodes) : "";
-    if (sub && (sub !== String(m.sub || "") || tot !== String(m.totalEpisodes || ""))) {
-      try { await F.updateDoc(F.doc(db, "anime", m.animeId), { sub, totalEpisodes: tot, updatedAt: Date.now() }); m.sub = sub; m.totalEpisodes = tot; changed++; } catch (e) { console.warn("counts", m.animeId, e); }
+    const fin = x.status === "FINISHED", upd = {};
+    if (sub && (sub !== String(m.sub || "") || tot !== String(m.totalEpisodes || ""))) { upd.sub = sub; upd.totalEpisodes = tot; }
+    if (fin !== !!m.fin) upd.fin = fin;
+    const subNow = upd.sub || String(m.sub || ""), totNow = upd.totalEpisodes || String(m.totalEpisodes || "");
+    if (fin && subNow && subNow === totNow && Number(m.dub) >= Number(subNow) && !m.done) upd.done = true; /* finished and fully dubbed: never check again */
+    if (Object.keys(upd).length) {
+      try { await F.updateDoc(F.doc(db, "anime", m.animeId), { ...upd, updatedAt: Date.now() }); const sc = !!upd.sub; Object.assign(m, upd); if (sc) changed++; } catch (e) { console.warn("counts", m.animeId, e); }
     }
   }
   let dubbed = 0;
@@ -475,7 +483,9 @@ async function updateCounts(withDub, quiet, onlyEmptyDub) {
       if (malWorks) return false;
       return await probe("anilist", m.anilistId, n);
     };
-    const jobs = list.filter((m) => Number(m.sub) > 0 && (!onlyEmptyDub || !m.dub));
+    /* finished titles with a partial or missing dub are re-probed at most once a week; fully dubbed ones are "done" and already excluded */
+    const WEEK = 7 * 864e5;
+    const jobs = list.filter((m) => Number(m.sub) > 0 && !m.done && (!onlyEmptyDub || !m.dub) && !(m.fin && m.dubAt && Date.now() - m.dubAt < WEEK));
     let k = 0, doneN = 0;
     const t2 = Date.now();
     prog.set(W1, `Step 2 · Checking dubs · 0 of ${jobs.length} titles · calculating time…`, { f: 0, t: t2 });
@@ -484,16 +494,23 @@ async function updateCounts(withDub, quiet, onlyEmptyDub) {
         const m = jobs[k++], n = Number(m.sub);
         try {
           let best = 0;
+          const known = Number(m.dub) || 0; /* a dub never disappears, so start from what we already found */
           if (await has(m, n)) best = n;
-          else if (await has(m, 1)) { let lo = 1, hi = n; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (await has(m, mid)) lo = mid; else hi = mid; } best = lo; }
-          if (best > 0 && String(best) !== String(m.dub || "")) { await F.updateDoc(F.doc(db, "anime", m.animeId), { dub: String(best), updatedAt: Date.now() }); m.dub = String(best); dubbed++; }
+          else {
+            let lo = known > 0 ? Math.min(known, n) : ((await has(m, 1)) ? 1 : 0);
+            if (lo > 0) { let hi = n; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (await has(m, mid)) lo = mid; else hi = mid; } best = lo; }
+          }
+          const upd = {};
+          if (best > 0 && String(best) !== String(m.dub || "")) upd.dub = String(best);
+          if (m.fin) { upd.dubAt = Date.now(); if (best >= n && String(n) === String(m.totalEpisodes || "")) upd.done = true; }
+          if (Object.keys(upd).length) { await F.updateDoc(F.doc(db, "anime", m.animeId), { ...upd, updatedAt: Date.now() }); if (upd.dub) dubbed++; Object.assign(m, upd); }
         } catch (e) { console.warn("dub check", m.animeId, e); }
         ++doneN; prog.set(W1 + (1 - W1) * (doneN / jobs.length), `Step 2 · Checking dubs · ${doneN} of ${jobs.length} titles · ${jobs.length - doneN} remaining`, { f: doneN / jobs.length, t: t2 });
       }
     };
     await Promise.all([worker(), worker(), worker()]);
   }
-  prog.end(`Done · sub updated on ${changed}, dub updated on ${dubbed} (of ${list.length} titles)`, quiet);
+  prog.end(`Done · sub updated on ${changed}, dub updated on ${dubbed} (checked ${list.length} titles${skipped ? `, skipped ${skipped} finished & fully dubbed` : ""})`, quiet);
   return { changed, dubbed, total: list.length };
 }
 async function autoCounts() {
@@ -589,7 +606,7 @@ async function act(a, id, b_i) {
     if (a === "reload") return loadAll();
     if (a === "import") return importApi();
     if (a === "aladd") return await alAdd(Number(id));
-    if (a === "counts") { let r; try { r = await updateCounts(true); } catch (ex) { prog.fail("Counts update failed: " + (ex.message || ex)); throw ex; } localStorage.setItem("AniPulseCnt", String(Date.now())); try { sessionStorage.removeItem("ap_lib_v3"); } catch {} return render(); }
+    if (a === "counts") { let r; try { r = await updateCounts(true, false, false, shiftHeld); } catch (ex) { prog.fail("Counts update failed: " + (ex.message || ex)); throw ex; } localStorage.setItem("AniPulseCnt", String(Date.now())); try { sessionStorage.removeItem("ap_lib_v3"); } catch {} return render(); }
     if (a === "sync") return await alSync(id);
     if (a === "heroadd") { heroItems.push({ animeId: id, label: "", banner: "" }); return render(); }
     if (a === "herorm") { heroItems.splice(Number(b_i), 1); return render(); }
@@ -643,7 +660,9 @@ async function act(a, id, b_i) {
   } catch (ex) { console.error(ex); toast("Failed: " + (ex.code || ex.message)); }
 }
 
+let shiftHeld = false;
 document.addEventListener("click", (e) => {
+  shiftHeld = !!e.shiftKey;
   const n = e.target.closest("aside [data-view]");
   if (n) { view = n.dataset.view; shown = 50; if (view === "views") loadViews(); if (view === "requests") loadReqs(); return render(); }
   const b = e.target.closest("[data-act]");
