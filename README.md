@@ -1,25 +1,80 @@
-# AniPulse
+<div align="center">
 
-A private, invite-only anime library. It is a static site (HTML, CSS and vanilla JavaScript modules, no build step) backed by Firebase Authentication and Cloud Firestore.
+<img src="docs/banner.svg" alt="AniPulse, a private invite-only anime library" width="100%">
+
+![JavaScript](https://img.shields.io/badge/JavaScript-895efa?style=for-the-badge&logo=javascript&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-5a3fc0?style=for-the-badge&logo=firebase&logoColor=white) ![No build step](https://img.shields.io/badge/No_build_step-64cacc?style=for-the-badge) ![Invite only](https://img.shields.io/badge/Invite_only-17112f?style=for-the-badge)
+
+[Features](#features) | [How it works](#how-it-works) | [Setup](#setup) | [Admin guide](#admin-guide) | [Security](#security-notes)
+
+</div>
 
 ## Features
 
-**For members**
-- Email and password sign-in with password reset. There is no sign-up page.
-- Home page with a hero slider, airing schedule and live weather chip
-- Browse by type, genre or A–Z, with instant search (`Ctrl K` or `/`)
-- Anime pages, Editor's Pick, Top 100 Anime, Top 100 Characters and character profiles
-- Watch page with server and Sub/Dub switching, season links, theater, focus and ambient modes, and auto-next
-- Watchlist, watch history and resume position (saved in the browser)
-- Per-episode comments with spoiler tags, three-level reactions and view counts
-- Anime requests with status tracking
+<table>
+<tr>
+<td width="50%" valign="top">
 
-**For admins** (`admin.html`)
-- Add titles by searching AniList, or edit them by hand
-- Manage episodes, the hero slider and Editor's Picks
-- Refresh Sub and Dub episode counts
-- Approve, disable and remove members
-- Handle requests, view counters and player settings
+### 🎬 Watch
+- Server and Sub/Dub switching
+- Theater, focus and ambient modes
+- Auto-next and resume position
+- Season links
+
+</td>
+<td width="50%" valign="top">
+
+### 🔎 Discover
+- Browse by type, genre or A–Z
+- Instant search with `Ctrl K` or `/`
+- Top 100 anime and characters
+- Airing schedule and Editor’s Pick
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 💬 Community
+- Comments per episode, with spoiler tags
+- Three-level reactions and view counts
+- Anime requests with status
+- Watchlist and history, saved in the browser
+
+</td>
+<td valign="top">
+
+### 🛠️ Admin
+- Add titles from AniList
+- Manage episodes and the hero slider
+- Approve or remove members
+- Handle requests and player settings
+
+</td>
+</tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    U([Member]) --> S[Static site]
+    S --> A[Firebase Auth]
+    S --> D[(Cloud Firestore)]
+    S --> P[Video players]
+    S --> X[AniList and other APIs]
+    R{{Firestore rules}} -. guard .-> D
+```
+
+Every signed-in page passes the same access check:
+
+```mermaid
+flowchart LR
+    L[Sign in] --> Q{Admin?}
+    Q -- Yes --> O[Open library]
+    Q -- No --> M{Approved member?}
+    M -- Yes --> O
+    M -- No --> B[Access blocked]
+```
 
 ## Tech stack
 
@@ -33,6 +88,9 @@ A private, invite-only anime library. It is a static site (HTML, CSS and vanilla
 | Weather | Open-Meteo |
 
 ## Project structure
+
+<details>
+<summary>Show the file tree</summary>
 
 ```
 ├── index.html          Sign-in
@@ -52,6 +110,8 @@ A private, invite-only anime library. It is a static site (HTML, CSS and vanilla
 └── firebase/
     └── firestore.rules Access rules
 ```
+
+</details>
 
 ## Setup
 
@@ -96,6 +156,9 @@ Only the number is required. URLs must start with `https://`.
 
 ## Data model
 
+<details>
+<summary>Show Firestore collections and permissions</summary>
+
 | Path | Contents | Read | Write |
 |---|---|---|---|
 | `anime/{slug}` | Titles and episodes | Members | Admin |
@@ -106,6 +169,8 @@ Only the number is required. URLs must start with `https://`.
 | `requests/{id}` | Anime requests | Owner, admin | Members create, admin manages |
 | `comments/{id}` | Episode comments | Members | Members create; author or admin deletes |
 | `ratings/{slug__uid}` | Reactions | Members | Own reaction only |
+
+</details>
 
 ## Security notes
 
