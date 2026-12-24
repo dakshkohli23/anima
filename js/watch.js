@@ -69,7 +69,7 @@ function layout(lib) {
               <div class="ssel"><button class="srvsel" id="srvsel" type="button" aria-haspopup="listbox" aria-expanded="false"></button><div class="smenu" id="servers" role="listbox" hidden></div></div></div>
           </div>
           <div id="controls">
-            <div class="grp"><button class="ctrl tg" id="auto" aria-pressed="false" title="Auto-play next episode"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl tg" id="askip" aria-pressed="false" title="Auto-skip intro / outro (ZokoAnime)"><i class="icon-fast-forward" aria-hidden="true"></i> Auto-skip</button><button class="ctrl tg" id="light" title="Dim the page (L)"><i class="icon-focus" aria-hidden="true"></i> Focus</button><button class="ctrl tg" id="theater" title="Wide player (T)"><i class="icon-monitor-play" aria-hidden="true"></i> Theater</button><button class="ctrl tg" id="ambtn" title="Ambient glow (M)"><i class="icon-wand-sparkles" aria-hidden="true"></i> Ambient</button></div>
+            <div class="grp"><button class="ctrl tg" id="auto" aria-pressed="false" title="Auto-play next episode"><i class="icon-skip-forward" aria-hidden="true"></i> Auto-next</button><button class="ctrl tg" id="light" title="Dim the page (L)"><i class="icon-focus" aria-hidden="true"></i> Focus</button><button class="ctrl tg" id="theater" title="Wide player (T)"><i class="icon-monitor-play" aria-hidden="true"></i> Theater</button><button class="ctrl tg" id="ambtn" title="Ambient glow (M)"><i class="icon-wand-sparkles" aria-hidden="true"></i> Ambient</button></div>
             <div class="grp nav"><button class="ctrl" id="prev" aria-label="Previous episode"><i class="icon-skip-back" aria-hidden="true"></i> Prev</button><button class="ctrl nx" id="next" aria-label="Next episode">Next <i class="icon-skip-forward" aria-hidden="true"></i></button></div>
           </div>
           <div class="kbd" aria-label="Keyboard shortcuts"><i class="icon-keyboard" aria-hidden="true"></i> <kbd>N</kbd> next <kbd>P</kbd> prev <kbd>T</kbd> theater <kbd>L</kbd> focus <kbd>M</kbd> ambient</div>
@@ -99,7 +99,6 @@ function layout(lib) {
     ${picks.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-award" aria-hidden="true"></i> Editor's Choice</h2></div><div class="wrow">${picks.map(card).join("")}</div></section>` : ""}
     ${rel.length ? `<section class="wcard"><div class="rh"><h2 class="serif"><i class="icon-sparkles" aria-hidden="true"></i> You may also like</h2></div><div class="wrow">${rel.map(card).join("")}</div></section>` : ""}
   </div>`;
-  syncSkip();
   fillRange();
   fetchEpisodeTitles(a).then((ch) => { if (!ch) return; fillRange(); const e = eps.find((x) => x.number === ep), nm = $("ep-name"); if (e && nm) nm.textContent = `Ep ${ep}${e.title ? " - " + e.title : ""}`; const pt = document.querySelector(".pp-t"); if (e && pt) pt.textContent = `Ep ${ep}${e.title ? " · " + e.title : ""}`; }).catch(() => {});
   setAmbient(localStorage.getItem("AniPulseAmb") !== "0");
@@ -207,7 +206,7 @@ const zPick = (e, s) => { const id = String(a.anilistId || ""); const src = [zMa
 function zUrl(e, s) {
   const b = base(cfg.zokoBase), src = b ? zPick(e, s) : ""; if (!src) return "";
   const id = src === "mal" ? zMal : a.anilistId;
-  return `${b}stream/${src}/${id}/${encodeURIComponent(e.number)}/${s.slice(2)}?color=64cacc&asi=${asiOn ? 1 : 0}&autonext=${autoOn ? 1 : 0}`;
+  return `${b}stream/${src}/${id}/${encodeURIComponent(e.number)}/${s.slice(2)}?color=64cacc&autonext=${autoOn ? 1 : 0}`;
 }
 /* AniList -> MAL id (cached), so the embed can use the exact example format from the ZokoAnime docs. */
 async function zResolve() {
@@ -353,8 +352,6 @@ async function countView() {
 }
 /* Auto-next: the players are third-party iframes that do not report "ended", so this is timer based.
    When on, a "Next episode in 15s" prompt appears shortly before the usual episode length is over. */
-let asiOn = localStorage.getItem("AniPulseSkip") !== "0";
-function syncSkip() { const b = $("askip"); if (b) { b.setAttribute("aria-pressed", String(asiOn)); b.classList.toggle("on", asiOn); } }
 let autoOn = localStorage.getItem("AniPulseAuto") === "1", autoT = null, autoC = null;
 function clearAuto() { clearTimeout(autoT); clearInterval(autoC); const b = $("autob"); if (b) b.remove(); }
 function armAuto() {
@@ -382,7 +379,6 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".ssel")) { const m = $("servers"); if (m && !m.hidden) { m.hidden = true; $("srvsel").setAttribute("aria-expanded", "false"); } }
   { const ab = e.target.closest("[data-aud]"); if (ab) { if (ab.dataset.aud === "dub") return play(ep, "z:dub"); return play(ep, lastSub === "z:dub" ? 3 : lastSub); } }
   if (e.target.closest("#reload")) { try { $("video1").removeAttribute("src"); } catch {} return play(ep, server); }
-  if (e.target.closest("#askip")) { asiOn = !asiOn; localStorage.setItem("AniPulseSkip", asiOn ? "1" : "0"); syncSkip(); if (isZ(server)) { try { $("video1").removeAttribute("src"); } catch {} gate = false; play(ep, server); } return; }
   const b = e.target.closest("[data-ep]"); if (b) return play(Number(b.dataset.ep));
   const s = e.target.closest("[data-srv]"); if (s) return play(ep, /^\d+$/.test(s.dataset.srv) ? Number(s.dataset.srv) : s.dataset.srv);
   if (e.target.closest("#prev")) return step(-1);
